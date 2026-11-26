@@ -8,28 +8,15 @@
 //       (co2:pret). ?miroir : l'organigramme en symétrie d'axe vertical, à DROITE de la Terre (configOrganigramme.js
 //       TERRE_ECRAN.miroir, html.miroir). Chargé dans <head>, avant tout le reste : la config de l'organigramme le lit à sa
 //       construction.
-// Version 1.8.9
-// - 1.8.9 (2026-11-26): ETAT_VERSION 26 — glace de mer latitude par latitude (C51).
-// - 1.8.5 (2026-11-18): ETAT_VERSION 21 — nuages bas selon T (C43).
-// - 1.8.4 (2026-11-17): ETAT_VERSION 20 — phase mesurée (Hu 2010, C40).
-// - 1.8.3 (2026-11-17): ETAT_VERSION 19 — nuages moyens à leur phase (C40).
-// - 1.8.2 (2026-11-17): ETAT_VERSION 18 — moteur changé (sulfate industriel en panache, C39).
-// - 1.8.1 (2026-11-16): ETAT_VERSION 17 — moteur changé (océan profond 🧮.🌡️🌊, C34–C37) : les états gardés sont recalculés.
-// - 1.8.0 (2026-11-16): co2:calcul à chaque respiration du calcul (compteur de cycles chez l'hôte).
-// - 1.7.3 (2026-11-15): ETAT_VERSION 16 — moteur changé (concentration de la banquise, seuil de la stratosphère à l'Init).
-// - 1.7.2 (2026-11-07): ETAT_VERSION 15 — moteur changé (nuages hauts et bas mesurés, stratosphère, Init du solveur).
-// - 1.7.1 (2026-11-06): ETAT_VERSION 14 — moteur changé (stratosphère, O₃, N₂O, MT_CKD) : les états gardés sont recalculés.
-// - 1.7.0 (2026-11-05): l'état gardé dans IndexedDB (etats_gardes.js), plus localStorage — partagé par tout le site, plein, il
-//   lançait QuotaExceededError ; relu par relireEtat (loader_panels.js, la base lue avec ses fetch).
-// - 1.6.3 (2026-11-04): ETAT_VERSION 13 — 📜🔺⚖️🏭⏮, l'émission de la tranche précédente de 📱 (clics.js 1.5.0).
-// - 1.6.2 (2026-11-04): ETAT_VERSION 12 — la progression garde l'état au départ du dernier calcul (progression.js 1.3.0).
+// Version 1.9.0
+// - 1.9.0 (2026-11-26): ETAT_VERSION 27 — eau des nuages bas marins mesurée (C52).
 // Date: 2026-11-16
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
     const p = new URLSearchParams(location.search);
     /** L'état de l'organigramme gardé d'un chargement à l'autre (garderEtat) ; sa version : à monter si le moteur change */
-    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 26;
+    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 27;
     /** EMBARQUE.hote : le nom de la page hôte, ou null (page seule) ; EMBARQUE.miroir : organigramme à droite de la Terre */
     window.EMBARQUE = {
         hote: p.get('hote'),
