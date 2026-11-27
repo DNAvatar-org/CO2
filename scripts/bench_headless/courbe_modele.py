@@ -61,7 +61,7 @@ with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-
 lignes = []
 try:
     p = subprocess.Popen([sys.executable, '-u', os.path.join(HERE, 'run.py'), tmp, '--var', '__COURBE__',
-                          '--timeout', '10800', '--stream', '__PASSAGES__'],   # 🦣 : 159 clics 🐾, de 25 à 40 min
+                          '--timeout', '10800', '--stream', '__PASSAGES__'],   # 🦣 : 64 clics 🐾
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=os.path.join(HERE, '..', '..'))
     for l in p.stdout:
         if l.startswith('…'):

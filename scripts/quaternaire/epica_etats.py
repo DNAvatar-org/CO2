@@ -1,21 +1,22 @@
 # File: CO2/scripts/quaternaire/epica_etats.py
 # Desc: États 🔁 des chemins du Quaternaire (API_BILAN/config/configTimeline.js, 🦣 🕰.🛤) : masses de CO₂ et de CH₄ des carottes
 #       antarctiques à la date où chaque clic arrive — moyenne des mesures à ± 1 ka, interpolation linéaire entre les deux mesures
-#       voisines quand il n'y en a aucune. La fenêtre (± 1 ka) reste plus courte que le demi-pas de 🐾 (crash sinon) : deux clics
+#       voisines quand il n'y en a aucune. La fenêtre (± 1 ka) reste plus courte que le demi-pas le plus court de 🐾 (crash sinon) : deux clics
 #       voisins ne moyennent jamais la même mesure. Âges des fichiers « avant 1950 » (AN_REFERENCE d'astronomie.js) + (AN_PRESENT − 1950) =
 #       avant AN_PRESENT (config/configTimeline.js). Masses : fraction molaire d'air sec (N₂ 1 PAL et O₂ de 🦣, plus le CO₂ et le CH₄
 #       eux-mêmes) × masse molaire. Constantes LUES dans le moteur (une seule référence) : masses molaires CONST.M_* de
-#       physics/physics.js ; N2_1PAL_KG, ⚖️🫁 de 🦣, AN_PRESENT, BASE_HOLOCENE_AN et les dates du chemin 🐾 (CAROTTES_AGE,
-#       PAS_CAROTTES_AN) dans config/configTimeline.js ; AN_REFERENCE.
+#       physics/physics.js ; N2_1PAL_KG, ⚖️🫁 de 🦣, AN_PRESENT, BASE_HOLOCENE_AN et les dates du chemin 🐾 (DATES_CAROTTES_AN,
+#       extrema de la courbe cyan, quaternaire/dates_extrema.js) dans config/configTimeline.js ; AN_REFERENCE.
 #       Sources (CO2/scripts/sources/, copies de NOAA NCEI) :
 #         · antarctica2015co2composite.txt — CO₂, composite de Bereiter et al. 2015 (GRL 42:542), AICC2012
 #           (sha256 de57b3967758725b9650717a71bd665ebc87e23d41d3d3ad05c9095a6e7e393f) ;
 #         · edc-ch4-2008.txt — CH₄, EPICA Dome C, Loulergue et al. 2008 (Nature 453:383), EDC3
 #           (sha256 f4740dd8f69a50da3d6c0edd18dbc0afd8cc078a69360d697fe5349cc0887eaf).
 #       Usage (depuis CO2/scripts) : python3 -I quaternaire/epica_etats.py sources/antarctica2015co2composite.txt sources/edc-ch4-2008.txt
-#       Imprime les lignes de 🔁 à recopier dans la config — chemin 🐾 : de CAROTTES_AGE par pas de PAS_CAROTTES_AN jusqu'au dernier
-#       qui reste dans 🦣 (800 → 15 ka par 5 ka, 158 états ; le clic suivant passe à 🛖) ; chemin 🦘 : 21 ka — et deux contrôles.
-# Version 1.2.0
+#       Imprime les lignes de 🔁 à recopier dans la config — chemin 🐾 : l'état de la racine (805 ka), puis un état par date de
+#       DATES_CAROTTES_AN (800 → 15 ka ; le clic suivant passe à 🛖) ; chemin 🦘 : 21 ka — et deux contrôles.
+# Version 1.3.0
+# - v1.3.0 (2026-11-27): dates du chemin 🐾 lues dans DATES_CAROTTES_AN (extrema de la courbe cyan).
 # - v1.2.0 (2026-10-30): chemin 🐾 par pas de 5 ka ; ses dates lues dans la config.
 # - v1.1.0 (2026-10-29): masses molaires, N₂, O₂ et origines des âges lus dans le moteur (regex) ; âge avant AN_PRESENT.
 # - v1.0.0 (2026-10-26): états 🔁 des deux chemins du Quaternaire.
@@ -36,11 +37,13 @@ O2_KG = nombre(r"'⚖️🫁':\s*([\d.e+]+)", QUATERNAIRE)                      
 AN_PRESENT = nombre(r'window\.AN_PRESENT\s*=\s*(\d+)', TIMELINE)                                  # [an] origine des âges du moteur
 AN_REFERENCE = nombre(r'const AN_REFERENCE\s*=\s*(\d+)', ASTRONOMIE)                              # [an] « avant 1950 » des carottes
 BASE_HOLOCENE_AN = nombre(r'const BASE_HOLOCENE_AN\s*=\s*(-?\d+)', TIMELINE)                     # [an calendaire] ◀ de 🦣
-CAROTTES_AGE = nombre(r'const CAROTTES_AGE\s*=\s*([\d.e+]+)', TIMELINE)                          # [an] premier état de 🐾
-PAS_CAROTTES_AN = nombre(r'const PAS_CAROTTES_AN\s*=\s*(\d+)', TIMELINE)                         # [an] pas de 🐾
+DATES = [float(v) for v in re.search(r'const DATES_CAROTTES_AN\s*=\s*\[([^\]]*)\]', TIMELINE).group(1).split(',')]   # [an] dates de 🐾
 FENETRE = 1e3                                                                                      # [an] moyenne à ± FENETRE
-if not FENETRE < PAS_CAROTTES_AN / 2:
-    raise SystemExit('fenêtre ± %g ans ≥ demi-pas de 🐾 (%g ans) : deux clics voisins moyenneraient les mêmes mesures' % (FENETRE, PAS_CAROTTES_AN / 2))
+PAS = [a - b for a, b in zip(DATES, DATES[1:])]
+if min(PAS) <= 0 or DATES[-1] <= AN_PRESENT - BASE_HOLOCENE_AN:
+    raise SystemExit('DATES_CAROTTES_AN doit décroître et finir avant la base de l\'Holocène')
+if not FENETRE < min(PAS) / 2:
+    raise SystemExit('fenêtre ± %g ans ≥ demi-pas le plus court de 🐾 (%g ans) : deux clics voisins moyenneraient les mêmes mesures' % (FENETRE, min(PAS) / 2))
 
 co2 = [tuple(map(float, l.split()[:2])) for l in open(sys.argv[1]) if l[:1] in '-0123456789' and len(l.split()) == 3]
 ch4 = [(float(p[1]), float(p[2])) for p in (l.split() for l in open(sys.argv[2])) if len(p) == 5 and p[4] in ('b', 'g')]
@@ -65,13 +68,12 @@ def ligne(age):
         '%d ka' % round(age / 1e3), ('%.1f' % c).replace('.', ','), round(m), note)
 
 print('// contrôles : 240 ka', ligne(240e3), '— 21 ka', ligne(21e3))
-# 🐾 : les états des clics qui restent dans 🦣 — le premier (CAROTTES_AGE), puis N_PAS_CAROTTES pas de PAS_CAROTTES_AN (même
-# formule que la config ; elle crashe si le nombre d'états ne suit pas sa séquence) ; le clic suivant passe à 🛖.
-N_PAS = math.ceil((CAROTTES_AGE - (AN_PRESENT - BASE_HOLOCENE_AN)) / PAS_CAROTTES_AN) - 1
-print('// 🐾 : %d états' % (N_PAS + 1))
-for k in range(N_PAS + 1):
-    corps, com = ligne(CAROTTES_AGE - PAS_CAROTTES_AN * k)
-    print('                        ' + corps + (',' if k < N_PAS else ' ') + '   // ' + com)
+# 🐾 : les états des clics qui restent dans 🦣, un par date (la config crashe si le nombre d'états ne suit pas sa séquence) ; le clic
+# suivant passe à 🛖. L'état de la racine (805 ka, aucune mesure) n'est pas imprimé : il garde les masses de la racine.
+print('// 🐾 : %d états' % len(DATES))
+for k, age in enumerate(DATES):
+    corps, com = ligne(age)
+    print('                    ' + corps + (',' if k < len(DATES) - 1 else ' ') + '   // ' + com)
 print('// 🦘')
 corps, com = ligne(21e3)
 print('                        ' + corps + '    // ' + com)

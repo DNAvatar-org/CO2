@@ -155,7 +155,8 @@ const EPOCH_STORY = {
         'L\'orbite de la Terre oscille : l\'obliquité tous les 41 000 ans, la précession tous les 23 000, l\'excentricité ' +
         'tous les 100 000. Elle ne change presque rien au Soleil reçu par le globe, mais elle déplace l\'été boréal : quand il ' +
         'faiblit, la neige des terres arctiques survit, une calotte naît et grandit ; quand il revient, sa marge fond.\n\n' +
-        'Deux chemins au premier clic : 🐾 pas à pas, 5 000 ans par clic le long des carottes de glace antarctiques (la courbe ' +
+        'Deux chemins au premier clic : 🐾 pas à pas, d\'un sommet ou d\'un creux de la courbe des températures au suivant, le ' +
+        'long des carottes de glace antarctiques (la courbe ' +
         'orange de l\'onglet Histoire) ; 🦘 le saut, jusqu\'au dernier maximum glaciaire puis l\'Holocène (2 clics). Le ' +
         'CO₂ et le méthane de chaque clic sont ceux des carottes à cette date. Les calottes n\'ont que le temps du clic pour ' +
         'suivre : elles grandissent lentement et fondent vite.',
@@ -402,10 +403,11 @@ const EVENT_STORY = {
               'Avant 800 000 ans, aucune carotte : le CO₂ n\'est pas connu cycle par cycle. Ce premier clic franchit donc d\'un coup ' +
               '1,8 million d\'années avec le CO₂ et le méthane du début du Quaternaire, jusqu\'à 5 000 ans du plus vieil air piégé ' +
               'dans la glace antarctique ; le clic suivant y entre.\n\n' +
-              'Ensuite, chaque clic avance de 5 000 ans — un quart de cycle de précession, un huitième d\'oscillation de ' +
-              'l\'obliquité — avec le CO₂ et le méthane mesurés à cette date.',
-            courant: 'Pas à pas — 5 000 ans de plus\n\n' +
-              'Le CO₂ et le méthane sont ceux des carottes à la date où le clic arrive, l\'orbite celle de cette date. Quand l\'été ' +
+              'Ensuite, chaque clic va jusqu\'au prochain sommet ou creux de la courbe cyan de l\'onglet Histoire, de 3 000 à ' +
+              '24 000 ans plus tard, avec le CO₂ et le méthane mesurés à cette date.',
+            courant: 'Pas à pas — jusqu\'au prochain sommet ou creux\n\n' +
+              'Le CO₂ et le méthane sont ceux des carottes à la date où le clic arrive. Pendant le clic, les calottes suivent ' +
+              'l\'orbite de chaque instant et un climat qui passe de celui du départ à celui de l\'arrivée. Quand l\'été ' +
               'boréal faiblit et que le CO₂ baisse, la neige des terres arctiques survit à l\'été : une calotte peut naître, puis ' +
               's\'épaissir de quelques centimètres de glace par an. Quand l\'été revient, sa marge fond.\n\n' +
               'Comparez la courbe orange à la cyan dans l\'onglet Histoire : c\'est ce chemin qu\'elles partagent.',

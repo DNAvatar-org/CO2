@@ -9,7 +9,7 @@
 //       static/ui/progression.js) est écrit dans le flux ({ reprise }) tous les REPRISE_PAS clics et quand une erreur arrête la
 //       chaîne ; reprise.py en refait une sonde qui repart de là (window.__REPRISE__ : un seul départ, pas de frise).
 //       Usage : (echo "window.__FRISES__=['🚂']; window.__DEPARTS__=['🏔']; window.__FIN__='📱';"; cat quaternaire_chaine.js) > q.js
-//               python3 run.py q.js --var __PROG__ --stream __Q__ --timeout 7200 > q.out   (🦣 : 159 clics 🐾 de 25 à 40 min)
+//               python3 run.py q.js --var __PROG__ --stream __Q__ --timeout 7200 > q.out   (🦣 : 64 clics 🐾)
 //               python3 reprise.py q.out q.js > q2.js   (après un arrêt : repart du dernier état gardé)
 // Version 1.2.0
 // Date: [November 15, 2026]
