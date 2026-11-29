@@ -2136,10 +2136,11 @@ function setEpoch(epochName, options) {
     
     updateTimeline();
 
-    // 🔒 Mettre à jour DATA['⚖️'] (masses) AVANT updateFluxLabels pour que calculateAlbedo ait les bonnes valeurs (océan, etc.)
-    if (window.COMPUTE && window.COMPUTE.getMasses) {
-        window.COMPUTE.getMasses();
-    }
+    // Masses, composition et pression de la nouvelle époque AVANT updateFluxLabels : calculateAlbedo lit la capacité de l'air
+    // (pression 🎈) ; sans elle, en partant de ⚫ (sans atmosphère), les latitudes sans terre donnent 0/0.
+    window.COMPUTE.getMasses();
+    window.ATM.calculateAtmosphereComposition();
+    window.ATM.calculatePressureAtm();
 
     // Forcer la mise à jour des labels de flux (Soleil, Noyau, etc.) avec les paramètres de la nouvelle époque
     // Utiliser plotData.current si disponible (résultats du calcul), sinon plotData
