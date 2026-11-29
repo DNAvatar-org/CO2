@@ -42,3 +42,6 @@ Thumbs.db
 .~lock.paleoclimat_complet_750Ma_0Ma.ods\#
 *.ods
 .private/
+
+# sorties des sondes du banc
+scripts/bench_headless/_sondes/
