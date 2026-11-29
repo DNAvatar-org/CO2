@@ -15,7 +15,7 @@
     'use strict';
     const p = new URLSearchParams(location.search);
     /** L'état de l'organigramme gardé d'un chargement à l'autre (garderEtat) ; sa version : à monter si le moteur change */
-    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 30;   // 30 : grille méridienne 30/20/10, glace par latitude, transport océanique 🧮.🌊〰️
+    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 31;   // 31 : glace de mer par latitude 🪩.🍰📅🧊〰️, transport océanique de Held (structure de DATA changée après la 30)
     /** EMBARQUE.hote : le nom de la page hôte, ou null (page seule) ; EMBARQUE.miroir : organigramme à droite de la Terre */
     window.EMBARQUE = {
         hote: p.get('hote'),
