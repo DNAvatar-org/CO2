@@ -4,18 +4,21 @@
 //         · « équilibre » : la température que le modèle trouve ;
 //         · « T mesurée » : surface imposée à la graine de l'époque (📜🌡️🧮, milieu de la fourchette mesurée), stratosphère
 //           laissée à son équilibre (4 transferts) — l'écart de flux y dit ce qui manque ou déborde, sans rétroaction.
-//       Ciel clair « modèle » : nuages retirés de toutes les colonnes (fractions F_BAS, F_MOYEN, F_HAUT à 0, albédo et transfert
-//       refaits), à comparer à CERES + correction de Kato et al. 2013 (CONTROLES_MESURES.cielClairModele).
+//       Ciel clair « modèle » : la MÊME atmosphère et la même surface sans leurs nuages, à comparer à CERES + correction de
+//       Kato et al. 2013 (CONTROLES_MESURES.cielClairModele) :
+//         · infrarouge : transfert sous le retrait '⛅' (calculateFluxForT0, RETRAIT_COUCHE : τ des nuages à 0, profil, vapeur
+//           et stratosphère de l'état) ;
+//         · solaire : albédo au sommet du bilan méridien, Σ_z w_z A_z(Rg_z), aux albédos de surface Rg_z de l'état, colonne
+//           sans nuages (fractions à 0, MERIDIEN.tableColonne) — ni glace, ni vapeur, ni profil refaits.
 //       Usage : python3 scripts/bench_headless/run.py scripts/bench_headless/sondes/controles.js --timeout 1800
-// Version 1.0.1
-// - v1.0.1 (2026-11-06): nuages vus d'en haut recalculés à chaque état (🪩👁 était celui de l'état convergé de départ).
-// Date: [November 6, 2026]
+// Version 1.1.0
+// - v1.1.0 (2026-11-29): ciel clair sur la même atmosphère et la même surface (retrait '⛅', albédo méridien sans nuages).
+// Date: [November 29, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
 (async () => { try {
     const api = window.getBilanRadiatifAPI(function () {}), D = window.DATA, C = window.CONST;
     const M = window.CONTROLES_MESURES, CE = M.ceres, KC = M.cielClairModele, IS = window.ISCCP_H_2010;
-    const N = window.EARTH.NUAGES, CS = D['🎚️'].CLOUD_SW;
     window.CLICS.frise('📱'); await api.run({ epochId: '📱', animEnabled: false, precisionK: 0 });
     const T_eq = D['🧮']['🧮🌡️'], T_mes = D['📜']['🌡️🧮'];
     const pin = (T) => { D['🧮']['🧮🌡️'] = T; D['🧮']['🧮🌡️⏮'] = T; D['🧮']['🧮🌡️🚩'] = T; };
@@ -26,16 +29,29 @@ window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
     };
     const etat = async (nom, T) => {
         for (let k = 0; k < 4; k++) await evaluer(T, false);          // la stratosphère converge à T fixée
+        await evaluer(T, true);                                        // état mesuré : albédo, profil et transfert sous la même stratosphère
         const S = D['☀️']['🧲☀️🎱'], A = D['🪩']['🍰🪩📿'], olr = D['📊'].total_flux;
         const pr = window.RADIATIVE.profilAtmosphere(D['📊'].z_range);
         let pwv = 0; for (const c of pr.couches) pwv += c.n_H2O * c.delta_z_real * C.M_H2O * C.BOLTZMANN_KB / C.R_GAS;
         const vu = window.NUAGES_ISCCP.vusDenHaut(window.RADIATIVE.colonneNuageuse());   // vue ISCCP de CET état (🪩👁 n'est posé qu'en fin de calcul)
-        const f0 = { b: CS.F_BAS, m: N.F_MOYEN, h: CS.F_HAUT };
-        CS.F_BAS = 0; N.F_MOYEN = 0; CS.F_HAUT = 0;
-        await evaluer(T, true);                                        // ciel clair « modèle », même stratosphère
-        const Ac = D['🪩']['🍰🪩📿'], olrC = D['📊'].total_flux;
-        CS.F_BAS = f0.b; N.F_MOYEN = f0.m; CS.F_HAUT = f0.h;
-        await evaluer(T, true);
+        // Ciel clair solaire : l'albédo méridien de l'état (meridien.A, puis voile) recalculé à ses Rg de zone, avec et sans nuages.
+        const md = window._hystDiag.meridien, eps = D['📜']['⚾'], MER = window.MERIDIEN, SO = window.SOLAIRE;
+        const Q = MER.quadratureMu(eps), w = MER.poidsInsolation(eps), s = SO.facteurRayleigh(), u = SO.colonneOzone();
+        const albedoMeridien = (col) => {
+            const t = MER.tableColonne(col, Q, s, u);
+            let a = 0;
+            for (const z in t) a += w[z] * t[z].A(md.Rg[z]);
+            return window.applyVeilToPlanetaryAlbedo01(a);
+        };
+        const col = window.RADIATIVE.colonneNuageuse();
+        const Arefait = albedoMeridien(col);
+        if (Math.abs(Arefait - A) > 1e-9) throw new Error('albédo méridien refait ' + Arefait + ' ≠ 🍰🪩📿 ' + A + ' : le ciel clair ne serait pas celui de cet état');
+        const Ac = albedoMeridien(Object.assign({}, col, { fBas: 0, fMoyen: 0, fHaut: 0 }));
+        // Ciel clair infrarouge : même profil, nuages retirés du transfert ; puis le transfert de l'état, qui rend DATA['📊'].
+        await window.calculateFluxForT0('⛅', true);
+        const olrC = D['📊'].total_flux;
+        await window.calculateFluxForT0(null, true);
+        if (Math.abs(D['📊'].total_flux - olr) > 1e-9) throw new Error('OLR remis ' + D['📊'].total_flux + ' ≠ ' + olr);
         const r = (x) => +x.toFixed(2);
         const lignes = [
             ['OLR tous ciels', olr, CE.olr],
@@ -50,6 +66,7 @@ window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
             ['nuages vus bas', vu.niveaux.L.a, IS.niveaux.L.a],
             ['nuages vus moyens', vu.niveaux.M.a, IS.niveaux.M.a],
             ['nuages vus hauts', vu.niveaux.H.a, IS.niveaux.H.a],
+            ['τ vus moyens', vu.niveaux.M.tau, IS.niveaux.M.tau],
             ['τ vus hauts', vu.niveaux.H.tau, IS.niveaux.H.tau]
         ];
         window.__R6__.push({ etat: nom, T_C: r(T - C.T0_WATER), S: r(S), Tstrato: D['🫧']['🌡️🫧🛩'].map(r),

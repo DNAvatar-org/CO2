@@ -398,6 +398,14 @@
       "dest": "pages/bilan_radiatif/CO2/static/histoire/main.js"
     },
     {
+      "src": "static/histoire/causes_co2.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/causes_co2.js"
+    },
+    {
+      "src": "static/histoire/rendu_causes.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu_causes.js"
+    },
+    {
       "src": "static/histoire/rendu.js",
       "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu.js"
     },

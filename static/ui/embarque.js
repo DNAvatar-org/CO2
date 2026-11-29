@@ -8,15 +8,14 @@
 //       (co2:pret). ?miroir : l'organigramme en symétrie d'axe vertical, à DROITE de la Terre (configOrganigramme.js
 //       TERRE_ECRAN.miroir, html.miroir). Chargé dans <head>, avant tout le reste : la config de l'organigramme le lit à sa
 //       construction.
-// Version 1.9.0
-// - 1.9.0 (2026-11-26): ETAT_VERSION 27 — eau des nuages bas marins mesurée (C52).
-// Date: 2026-11-16
+// Version 1.10.0 — ETAT_VERSION 29 : clics portant leurs écarts de CO₂ et de CH₄ (config/clics_cyan.js).
+// Date: 2026-11-29
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
     const p = new URLSearchParams(location.search);
     /** L'état de l'organigramme gardé d'un chargement à l'autre (garderEtat) ; sa version : à monter si le moteur change */
-    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 28;
+    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 29;
     /** EMBARQUE.hote : le nom de la page hôte, ou null (page seule) ; EMBARQUE.miroir : organigramme à droite de la Terre */
     window.EMBARQUE = {
         hote: p.get('hote'),

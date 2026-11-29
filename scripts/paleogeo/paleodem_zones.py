@@ -17,7 +17,8 @@
 #       Écrit API_BILAN/data/paleogeo_zones.js.
 #       Usage : python3 -I paleodem_zones.py <dossier des CSV PaleoDEM> <sortie .js>
 #       Données : https://www.earthbyte.org/paleodem-resource-scotese-and-wright-2018/ (PaleoDEMS_long_lat_elev_csv_v2.zip)
-# Version 1.8.0
+# Version 1.9.0
+# - v1.9.0 (2026-11-29): glace posée de 0 Ma par cellule (glace0_part, glace0_surface_m), référence de la neige de la glace.
 # - v1.8.0 (2026-11-02): n_morceaux, nombre effectif de dômes (morceaux connexes de la calotte, union-find).
 # - v1.7.0 (2026-11-01): r_libre, distance de la terre libre à la côte selon la part de terre couverte par une calotte.
 # - v1.6.2 (2026-10-31): maille des trapèzes jusqu'au pôle (poids nul au pôle) ; seuil du continent écrit dans la table
@@ -463,6 +464,33 @@ for age, (z, present) in CARTES.items():
     libres[age] = {n: distance_libre(zu, w0, n) for n, _, _ in BANDES}
     morceaux_[age] = {n: morceaux(zu, w0, n, continent) for n, _, _ in BANDES}
 
+# GLACE POSÉE de 0 Ma par cellule (la surface que voit la mesure GPCP « terre », dont le masque compte la glace posée comme terre :
+# data/sources/gpcp_precipitation.py) : part de l'aire de la cellule couverte (Antarctique posé, H_ANT > 0 ; inlandsis du
+# Groenland) et altitude moyenne de la surface de cette glace [m] — Antarctique : socle chargé de la carte + H_ANT ; Groenland :
+# la carte (surface de l'inlandsis). La glace même qui est retirée du socle (DÉCHARGE). Lu par physics/calottes.js (référence de
+# la neige de la glace).
+GLACE0 = (ANT & pose) | INLANDSIS
+SURFACE0 = np.where(ANT & pose, Z0 + H_ANT, Z0)
+def glace0(n):
+    zu = np.where(EMPREINTE[0], SOCLE_U[0], Z0)
+    k = np.digitize(zu, SOCLE_BORNES_M, right=True)
+    A, G_, S_ = (np.zeros(TRANCHES * NCLASSES) for _ in range(3))
+    for j, p in enumerate(TR[n]):
+        w = W0 * p * ~np.isnan(zu)
+        c = CONTINENT0 & (w > 0)
+        g = c & GLACE0
+        sl = slice(j * NCLASSES, (j + 1) * NCLASSES)
+        A[sl] = np.bincount(k[c], weights=w[c], minlength=NCLASSES)
+        G_[sl] = np.bincount(k[g], weights=w[g], minlength=NCLASSES)
+        S_[sl] = np.bincount(k[g], weights=(w * SURFACE0)[g], minlength=NCLASSES)
+    assert np.allclose(A, tables[0][n][0]), f'{n} : cellules de la glace de 0 Ma ≠ celles de la table'
+    part = [round(float(gi / ai), 4) if gi > 0 else 0 for gi, ai in zip(G_, A)]
+    surf = [round(float(si / gi)) if gi > 0 else 0 for si, gi in zip(S_, G_)]
+    return part, surf
+GLACE0_ZONES = {n: glace0(n) for n, _, _ in BANDES}
+print('glace posée de 0 Ma (Mkm²) :', {n: round(float(sum(g * a for g, a in zip(GLACE0_ZONES[n][0], tables[0][n][0])) / 1e6), 3)
+                                       for n in ('S_pol', 'N_pol', 'N_mid')})
+
 # Contrôle de lecture, carte de 0 Ma : aire [Mkm²], socle moyen [m] et part du Groenland (sa terre, inlandsis compris) de chaque
 # cellule des bandes polaires — la place de la calotte nord, c'est le moteur qui la choisit par le bilan.
 print('cellules de 0 Ma (aire Mkm², socle m, part du Groenland) ; classes de socle ≤', SOCLE_BORNES_M, 'm :')
@@ -507,7 +535,8 @@ sortie = {'ages_Ma': ages, 'tau_Pa': round(TAU_PA), 'tranches': TRANCHES, 'socle
           'socle_bornes_m': SOCLE_BORNES_M,
           'fractions_libre': FRACTIONS_LIBRE, 'r_libre': {n: [libres[a][n] for a in ages] for n, _, _ in BANDES},
           'n_morceaux': {n: [morceaux_[a][n] for a in ages] for n, _, _ in BANDES},
-          'aire': {}, 'lat_deg': {}, 'socle_m': {}}
+          'aire': {}, 'lat_deg': {}, 'socle_m': {},
+          'glace0_part': {n: GLACE0_ZONES[n][0] for n, _, _ in BANDES}, 'glace0_surface_m': {n: GLACE0_ZONES[n][1] for n, _, _ in BANDES}}
 for n, _, _ in BANDES:
     t = [tables[a][n] for a in ages]
     # cellule vide (aire écrite nulle) : aire 0, latitude et socle 0 (sans objet)
@@ -535,7 +564,8 @@ entete = f"""// File: API_BILAN/data/paleogeo_zones.js
 //       quand une calotte couvre la part fractions_libre de la terre émergée de la bande, la plus froide d'abord (⚠️ classement
 //       T₂ P₂(sin φ) − Γ z), rapportée à celle de toute la terre émergée. n_morceaux : nombre effectif de dômes (Σ A)²/Σ A² des
 //       morceaux connexes que forme une calotte couvrant la part fractions_libre du continent de la bande, le plus froid d'abord. Avant {AGE_MAX} Ma (avant) : la terre émergée de toutes les bandes de la carte de {AGE_MAX} Ma, part (somme 1) et socle
-//       moyen de chaque classe.
+//       moyen de chaque classe. glace0_part, glace0_surface_m : glace posée de la carte de 0 Ma par cellule (part de l'aire de la
+//       cellule ; altitude moyenne de sa surface [m]) — la surface que voit la précipitation mesurée (GPCP).
 //       tau_Pa : seuil de la loi plastique sur socle d'Airy des calottes, dôme de rayon R = √(S/π), V = (8π/15) C R^(5/2),
 //       C = √(2 τ / (ρ_i g (1 − ρ_i/ρ_m))), fermé sur le volume et l'aire posés de l'Antarctique (Bedmap2 ; ⚠️ l'aire est une
 //       entrée ; ❔ τ effectif, uniforme) ; 🎯 le même dôme donne au Groenland {virgule(V_GR_PREDIT_KM3 / 1e6, '.2f')}e6 km³
@@ -546,7 +576,8 @@ entete = f"""// File: API_BILAN/data/paleogeo_zones.js
 //       (recalage en rotation), l'empreinte transportée de la calotte reçoit ce socle déchargé (⚠️ relief de la carte remplacé) :
 //       Antarctique {liste(CHARGEES)} Ma ; Groenland (socle chargé uniforme fermé sur BedMachine v3, ⚠️) {liste(GROENLAND_SURFACE_MA)} Ma.
 //       Lu par physics/calottes.js. Ne pas éditer à la main : régénérer.
-// Version 1.7.0
+// Version 1.8.0
+// - v1.8.0 (2026-11-29): glace0_part, glace0_surface_m, glace posée de 0 Ma par cellule.
 // - v1.7.0 (2026-11-02): n_morceaux, nombre effectif de dômes d'une calotte (morceaux connexes sur la carte).
 // - v1.6.0 (2026-11-01): r_libre, distance à la côte de la terre libre selon la part couverte par une calotte.
 // - v1.5.2 (2026-10-31): maille des trapèzes jusqu'au pôle (tranche 85–90° à son aire) ; seuil du continent (socle_continent_m).

@@ -191,7 +191,7 @@ function RecitSequence(t) { this.premier = t.premier; this.courant = t.courant; 
 
 /**
  * Récit par événement : EVENT_STORY[id époque][emoji bouton].
- * Valeur = texte, OU tableau de textes quand l'époque a des états 🕰.🔁 (index = numéro du clic à venir), OU RecitSequence (premier
+ * Valeur = texte, OU tableau de textes, un par clic de 🕰.order (index = numéro du clic à venir), OU RecitSequence (premier
  * clic, clics courants, dernier clic de la séquence de la config).
  * Ici le POURQUOI seulement : les chiffres (ce qui change) sont lus dans la config par buildEventAlt2sec().
  */
@@ -575,20 +575,15 @@ function eventClickIndex(eventKey) {
     return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-/** États 🔁 de la séquence que joue `eventKey` (sur une époque à chemins, 🕰.🛤, celle du chemin de ce bouton), ou null. */
-function cycleStates(epochId, eventKey) {
+/** Séquence (🕰.order) que joue `eventKey` : sur une époque à chemins (🕰.🛤), celle du chemin de ce bouton. */
+function sequenceOrder(epochId, eventKey) {
     const W = epochRowById(epochId)['🕰'];
-    return ('🛤' in W && eventKey in W['🛤']) ? W['🛤'][eventKey]['🔁'] : (Array.isArray(W['🔁']) ? W['🔁'] : null);
+    return ('🛤' in W && eventKey in W['🛤']) ? W['🛤'][eventKey].order : W.order;
 }
 
-/** État 🔁 que le PROCHAIN clic sur `eventKey` appliquera (index = 📿💫), ou null ; sur une époque à chemins (🕰.🛤), celui du
- *  chemin de ce bouton. */
-function nextCycleState(epochId, eventKey) {
-    const states = cycleStates(epochId, eventKey);
-    if (!states || !states.length) return null;
-    const tic = (window.DATA && window.DATA['📜'] && Number.isFinite(Number(window.DATA['📜']['📿💫'])))
-        ? Number(window.DATA['📜']['📿💫']) : 0;
-    return states[Math.min(tic, states.length - 1)];
+/** Entrée de 🕰.order que jouera le PROCHAIN clic sur `eventKey` (curseur 📜📿🕰) : ce qui change en lui (🔺⏳, 🔺⚖️🏭, 🔺⚖️🐄). */
+function nextOrderEntry(epochId, eventKey) {
+    return sequenceOrder(epochId, eventKey)[window.DATA['📜']['📿🕰']];
 }
 
 /**
@@ -599,7 +594,7 @@ function buildEventAlt2sec(epochId, eventKey) {
     const CONST = window.CONST;
     const row = epochRowById(epochId);
     const cfg = row && row['🕰'] ? row['🕰'][eventKey] : null;
-    const state = nextCycleState(epochId, eventKey);
+    const entree = window.CLICS.parTranche() ? null : nextOrderEntry(epochId, eventKey);
     const changes = [];
     let warmer = 0; // > 0 attendu plus chaud, < 0 plus froid
 
@@ -607,13 +602,13 @@ function buildEventAlt2sec(epochId, eventKey) {
     const stepMa = window.CLICS.pas(eventKey);
     changes.push(stepMa >= 1 ? '+' + (Math.round(stepMa * 10) / 10) + ' Ma' : '+' + Math.round(stepMa * 1e6).toLocaleString('fr-FR') + ' ans');
 
-    // Masses imposées par l'état de cycle (🔁) : on montre valeur courante → valeur visée
-    if (state) {
-        const gases = [['⚖️🏭', 'CO₂', CONST.M_CO2], ['⚖️🐄', 'CH₄', CONST.M_CH4]];
+    // Masses que change ce clic (🔺⚖️🏭, 🔺⚖️🐄 de son entrée de 🕰.order) : valeur courante → valeur à son arrivée
+    if (entree) {
+        const gases = [['⚖️🏭', 'CO₂', CONST.M_CO2, '🔺⚖️🏭'], ['⚖️🐄', 'CH₄', CONST.M_CH4, '🔺⚖️🐄']];
         for (const g of gases) {
-            if (!Number.isFinite(Number(state[g[0]]))) continue;
+            if (!(g[3] in entree)) continue;
             const now = ppmFromMass(window.DATA['⚖️'][g[0]], g[2]);
-            const next = ppmFromMass(Number(state[g[0]]), g[2]);
+            const next = ppmFromMass(window.DATA['⚖️'][g[0]] + entree[g[3]], g[2]);
             if (next === null) continue;
             if (now !== null && fmtPpm(now) === fmtPpm(next)) continue; // inchangé : rien à annoncer
             changes.push(g[1] + ' ' + (now === null ? '' : fmtPpm(now) + ' → ') + fmtPpm(next) + ' ppm');
@@ -658,13 +653,13 @@ function buildEventAlt2sec(epochId, eventKey) {
         changes.push('+' + window.CLICS.eauDuClic().toExponential(1) + ' kg d\'eau');   // masse portée par l'entrée de 🕰.order
     }
 
-    // Récit : texte simple, tableau indexé par le numéro du clic à venir (époques à états 🕰.🔁), ou récit de séquence
+    // Récit : texte simple, tableau indexé par le numéro du clic à venir, ou récit de séquence
     // { premier, courant, dernier } choisi par le rang du clic à venir dans la séquence de la config (sans compte écrit ici)
     let why = EVENT_STORY[epochId] ? EVENT_STORY[epochId][eventKey] : undefined;
     if (Array.isArray(why)) {
         why = why[Math.min(eventClickIndex(eventKey), why.length - 1)];
     } else if (why instanceof RecitSequence) {
-        const i = eventClickIndex(eventKey), n = cycleStates(epochId, eventKey).length;
+        const i = eventClickIndex(eventKey), n = sequenceOrder(epochId, eventKey).length;
         why = i === 0 ? why.premier : (i >= n - 1 ? why.dernier : why.courant);
     }
     // Ce clic termine-t-il l'époque ? (durée |▶−◀| vs temps écoulé + un pas) → annoncer la suite
