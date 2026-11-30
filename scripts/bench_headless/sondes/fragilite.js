@@ -4,12 +4,24 @@
 //       Transports en x = sin φ signé (positif vers le nord) : vers le pôle, N = f(x), S = −f(−x).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
-(async()=>{ try { const api=window.getBilanRadiatifAPI(function(){}), D=window.DATA, C=window.CONST, K=C.T0_WATER, H=D['📜'];
+(async()=>{ try { if (window.__CFG__.zones) {   // DIAGNOSTIC (sonde seule) : nuages de chaque zone tirés d'ISCCP-H 2010 (quantité, τ) ; moteur non modifié
+   const Z=window.__CFG__.zones, colz=new WeakMap();
+   window.__COLZ__=(c,z)=>{ if(!Z[z]) return c; let m=colz.get(c); if(!m){ m={}; colz.set(c,m); } if(!m[z]){ const f=Z[z]; m[z]=Object.assign({},c,{fBas:Math.min(1,c.fBas*f.rB),fMoyen:Math.min(1,c.fMoyen*f.rM),fHaut:Math.min(1,c.fHaut*f.rH),__kB:f.kB,__kM:f.kM,__kH:f.kH}); } return m[z]; };
+   const src=async(f)=>(await (await fetch(window.__API__+f+'?z='+Date.now())).text());
+   let so=await src('radiative/solaire.js'), me=await src('physics/meridien.js');
+   const r1="const e = etatNuage(pop.tranches, u);", r2="const o = optiqueNuage(h.tau, 0, 0);\n            return nuageDeColonne(h.poids, null, (q) => [h.tau,", r3="window.SOLAIRE.albedoMu(q.mu, r, colonne, s, u)";
+   if(!so.includes(r1)||!so.includes(r2)||!me.includes(r3)) throw new Error('patch zones : motif absent');
+   so=so.replace(r1,"const e0 = etatNuage(pop.tranches, u), kk = fLiq === null ? (colonne.__kB || 1) : (colonne.__kM || 1), e = Object.assign({}, e0, { tauSW: e0.tauSW * kk, tauIR: e0.tauIR * kk, tauLiq: e0.tauLiq * kk, tauRLiq: e0.tauRLiq * kk });")
+     .replace(r2,"const ht = h.tau * (colonne.__kH || 1), o = optiqueNuage(ht, 0, 0);\n            return nuageDeColonne(h.poids, null, (q) => [ht,");
+   me=me.replace(r3,"window.SOLAIRE.albedoMu(q.mu, r, window.__COLZ__(colonne, z.cle), s, u)");
+   (0,eval)(so); (0,eval)(me);
+ }
+ const api=window.getBilanRadiatifAPI(function(){}), D=window.DATA, C=window.CONST, K=C.T0_WATER, H=D['📜'];
  const G=window.__CFG__, KEYS=['🍰📅🧊','🍰☀️🧊','🍰☀️🪩🧊'], cl=(o)=>JSON.parse(JSON.stringify(o));
  const fs0=window.ORBITE.facteurSoleil; let sF=1; window.ORBITE.facteurSoleil=(a)=>fs0(a)*sF;
  const L0=cl(window.TRENBERTH_CARON_OHT.lignes);
  const rec=(lab)=>{ const m=D['⚖️'], nn=m['⚖️💨']/C.M_N2+m['⚖️🫁']/C.M_O2+m['⚖️🏭']/C.M_CO2+m['⚖️🐄']/C.M_CH4, md=window._hystDiag.meridien, g=D['🪩']['🍰📅🧊'];
-   const r={lab, arret:md.arret, saut:+md.saut.toFixed(3), iter:md.iterations, ppm:+(m['⚖️🏭']/C.M_CO2/nn*1e6).toFixed(0), S:+D['☀️']['🧲☀️🎱'].toFixed(2), T:+(D['🧮']['🧮🌡️']-K).toFixed(2), A:+D['🪩']['🍰🪩📿'].toFixed(4), T2:+D['🧮']['🌡️🎱'].toFixed(2),
+   const r={lab, stop:D['🧮']['🧮🛑'], arret:md.arret, saut:+md.saut.toFixed(3), iter:md.iterations, ppm:+(m['⚖️🏭']/C.M_CO2/nn*1e6).toFixed(0), S:+D['☀️']['🧲☀️🎱'].toFixed(2), T:+(D['🧮']['🧮🌡️']-K).toFixed(2), A:+D['🪩']['🍰🪩📿'].toFixed(4), T2:+D['🧮']['🌡️🎱'].toFixed(2),
     OLR:+D['📊'].total_flux.toFixed(2), coA:Object.fromEntries(Object.entries(md.coAlbedo).map(([k,v])=>[k,+v.toFixed(3)])),
     mer:Object.fromEntries(Object.entries(g).map(([k,v])=>[k,+v.mer.toFixed(2)])), terre:Object.fromEntries(Object.entries(g).map(([k,v])=>[k,+v.terre.toFixed(2)])),
     cal:Object.fromEntries(Object.entries(D['🗻']['🧮🍰🗻🧊']).filter(([k,v])=>v>0).map(([k,v])=>[k,+v.toFixed(3)])), etendue:+window.MERIDIEN.etendueGlace().toFixed(3), oht:(()=>{ const k=2*Math.PI*(D['📜']['📐']*1000)**2/1e15, f=(x)=>window.MERIDIEN.oceanique(x)*k; return {N:[0,15,30,45,60].map(l=>+f(Math.sin(l*Math.PI/180)).toFixed(3)), S:[0,15,30,45,60].map(l=>+(-f(-Math.sin(l*Math.PI/180))).toFixed(3))}; })(), Rg:Object.fromEntries(Object.entries(md.Rg).map(([k,v])=>[k,+v.toFixed(3)])), fBas:+window.RADIATIVE.colonneNuageuse().fBas.toFixed(3), nu:(()=>{ const n=window.RADIATIVE.colonneNuageuse(); return {W:+n.W.toFixed(4), tauSW:+n.tauSW.toFixed(2), tauIR:+n.tauIR.toFixed(2), sommet:+n.sommet.toFixed(0), base:+n.base.toFixed(0), fMoyen:+n.fMoyen.toFixed(3), fLiqMoyen:+n.fLiqMoyen.toFixed(3), fHaut:+n.fHaut.toFixed(3), tHaut:+(+n.tHaut).toFixed(2), pops:(n.populations||[]).map(p=>Object.fromEntries(Object.entries(p).filter(([k,v])=>typeof v==='number').map(([k,v])=>[k,+v.toPrecision(4)])))}; })(), oc:+window.ALBEDO.fractionMaritime().toFixed(3), aht:(()=>{ const M=window.MERIDIEN, R=D['📜']['📐']*1000, k=2*Math.PI*R*R/1e15, o={N:{},S:{}};
