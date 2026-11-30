@@ -49,6 +49,7 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
    const e=D["📅"]['🕰'].order[2], x=G.ppm*1e-6;
    const n=(D["📅"]['⚖️💨']/C.M_N2+D["📅"]['⚖️🫁']/C.M_O2+(D["📅"]['⚖️🐄']+H['🔺⚖️🐄'])/C.M_CH4)/(1-x);
    e['🔺⚖️🏭'] = x*n*C.M_CO2 - (D["📅"]['⚖️🏭']+H['🔺⚖️🏭']); sF=G.s;
+   if (G.cap) window.CONFIG_COMPUTE.maxSearchStepK=G.cap;
    if (G.trace) { const r0=window.MERIDIEN.resoudre; let n=0; window.MERIDIEN.resoudre=function(){ const m=r0.apply(this,arguments); n++;
      window.__R6__.push({lab:'tr', n, T0:+(D['🧮']['🧮🌡️']-K).toFixed(2), T2:+D['🧮']['🌡️🎱'].toFixed(2), A:+m.A.toFixed(4), ext:+window.MERIDIEN.etendueGlace().toFixed(3), arret:m.arret, it:m.iterations, t:D['📅']['📅']}); return m; }; }
    window.CLICS.jouer('💫'); window.__PROG__='clic 441'; await api.run({ epochId:'🪼', animEnabled:true, precisionK:0 }); rec('440,83 Ma');
