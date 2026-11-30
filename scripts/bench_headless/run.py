@@ -1,7 +1,8 @@
 # File: run.py - Banc headless API_BILAN (Chrome + CDP, sans interface)
 # Desc: Lance Chrome headless sur host.html servi par le serveur local permanent (8001), injecte un script de mesure,
 #       attend, imprime. Sert à mesurer le modèle sans ouvrir de navigateur — bench 19 époques, sondes, balayages de jauges.
-# Version 1.4.0
+# Version 1.5.0
+# - 1.5.0 : --hote m4, Chrome tourne sur une autre machine (hote_m4.local.json, non versionné) : rien n'y est copié ; tunnel SSH, la page lit le moteur sur le 8001 du M1.
 # - 1.4.0 : --api, un autre moteur (chemin sous site/) — l'avant / après d'une modification du moteur.
 # logs :
 #   - v1.3.0: plus aucun serveur ouvert ici : host.html et API_BILAN viennent de _outward/start_local.sh (port 8001) ;
@@ -25,7 +26,7 @@ son résultat dans une variable window.__XXX__ que --var nomme (défaut : __R6__
 
 Pré-requis : Google Chrome installé, python3. Aucune dépendance pip (client CDP maison, cdp.py).
 """
-import argparse, json, os, shutil, subprocess, sys, tempfile, time, urllib.request
+import argparse, json, os, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cdp
 
@@ -55,6 +56,7 @@ def main():
     ap.add_argument('--var', default='__R6__', help='variable window.* à lire en sortie')
     ap.add_argument('--timeout', type=int, default=1800, help='secondes')
     ap.add_argument('--api', default=None, help='autre moteur : chemin sous site/ terminé par /, ex. bilan_radiatif/_api_avant/ (avant / après)')
+    ap.add_argument('--hote', default=None, choices=['m4'], help='m4 : Chrome sur une autre machine (hote_m4.local.json, non versionné) ; le 8001 du M1 y est relayé par un tunnel SSH permanent (tunnel_m4.sh)')
     ap.add_argument('--stream', default=None, help='tableau window.* dont chaque nouvel élément est imprimé AU FIL DE L\'EAU (ligne « § » + JSON)')
     a = ap.parse_args()
 
@@ -67,12 +69,21 @@ def main():
         raise SystemExit('serveur local 8001 injoignable (' + str(e) + ') : _outward/start_local.sh doit tourner')
     profile = tempfile.mkdtemp(prefix='banc-chrome-')
     cb = '%d' % int(time.time() * 1000)
-    chrome = subprocess.Popen([CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
-                               '--user-data-dir=' + profile, '--remote-debugging-port=0',
-                               HOST_URL + '?cb=' + cb + ('' if a.api is None else '&api=' + a.api)],
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    url = HOST_URL + '?cb=' + cb + ('' if a.api is None else '&api=' + a.api)
+    if a.hote is None:
+        chrome = subprocess.Popen([CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
+                                   '--user-data-dir=' + profile, '--remote-debugging-port=0', url],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:   # Chrome sur le M4 (adresse et chemin dans hote_m4.local.json, NON versionné) : port de débogage fixe, relayé ici par ssh -L ; -tt : la fin du ssh tue Chrome là-bas
+        m4 = json.load(open(os.path.join(HERE, 'hote_m4.local.json'), encoding='utf-8'))
+        s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+        prof = '/tmp/banc-chrome-' + cb
+        chrome = subprocess.Popen(['ssh', '-tt', '-o', 'BatchMode=yes', '-o', 'ExitOnForwardFailure=yes', '-L', '%d:127.0.0.1:%d' % (port, port), m4['ssh'],
+                                   "trap 'rm -rf %s' EXIT; '%s' --headless=new --disable-gpu --no-first-run --user-data-dir=%s --remote-debugging-port=%d '%s'"
+                                   % (prof, m4['chrome'], prof, port, url)],
+                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        c = cdp.attach(port=port_devtools(profile), url_filter='host.html?cb=' + cb, tries=60)
+        c = cdp.attach(port=port_devtools(profile) if a.hote is None else port, url_filter='host.html?cb=' + cb, tries=60)
         for _ in range(120):
             if c.eval('window.__READY__'):
                 break

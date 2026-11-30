@@ -45,3 +45,6 @@ Thumbs.db
 
 # sorties des sondes du banc
 scripts/bench_headless/_sondes/
+
+# Machines locales (adresses privées, jamais publiées)
+*.local.json
