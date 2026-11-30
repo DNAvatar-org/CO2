@@ -37,12 +37,19 @@ fr = lambda x, d: ('%.' + str(d) + 'f') % x
 def date(a):
     return (fr(a / 1e6, 3).replace('.', ',') + ' Ma') if a >= 1e6 else ('%d ka' % round(a / 1e3)) if a >= 1e3 else '%d ans' % round(a)
 
-def bloc(seq, retrait):
+# O₂ porté par un clic [kg] : (époque, date d'arrivée en Ma) → (écart, note). Fourchettes publiées dans l'encadré O₂ de 🪼 (configTimeline.js).
+DELTA_O2 = {('🪼', 440.83): (2.8294e17, 'O₂ 9 → 14 % (oxygénation ordovicienne, encadré O₂ de 🪼 dans configTimeline.js)')}
+
+def bloc(ep, seq, retrait):
     lignes = []
     for k, e in enumerate(seq['clics']):
         n = e['note']
         corps = "{ '🕰': '%s', '🔺⏳': %r, '🔺⚖️🏭': %s, '🔺⚖️🐄': %s }" % (e['🕰'], e['🔺⏳'], ('%.4e' % e['🔺⚖️🏭']), ('%.4e' % e['🔺⚖️🐄']))
         com = '→ %s : CO₂ %s ppm (%s), CH₄ %s ppb' % (date(n['age']), fr(n['co2'], 1).replace('.', ','), n['src'], round(n['ch4']))
+        o2 = DELTA_O2.get((ep, round(n['age'] / 1e6, 3)))
+        if o2 is not None:
+            corps = corps[:-2] + ", '🔺⚖️🫁': %.4e }" % o2[0]
+            com += ', ' + o2[1]
         lignes.append(retrait + corps + (',' if k < len(seq['clics']) - 1 else ' ') + '   // ' + com)
         print('%s %s' % (e['🕰'], com), file=sys.stderr)
     return '\n'.join(lignes)
@@ -52,11 +59,11 @@ for ep, v in res.items():
     if 'clics' in v:
         rc = v['racine']
         out.append("    '%s': [   // racine : CO₂ %s ppm (règle à ▶ : %s), CH₄ %d ppb ; %d clics\n%s\n    ]" % (
-            ep, fr(rc['co2'], 1).replace('.', ','), fr(rc['regle'], 1).replace('.', ','), round(rc['ch4']), len(v['clics']), bloc(v, '        ')))
+            ep, fr(rc['co2'], 1).replace('.', ','), fr(rc['regle'], 1).replace('.', ','), round(rc['ch4']), len(v['clics']), bloc(ep, v, '        ')))
     else:
         chemins = []
         for ch, s in v.items():
-            chemins.append("        '%s': [   // %d clics\n%s\n        ]" % (ch, len(s['clics']), bloc(s, '            ')))
+            chemins.append("        '%s': [   // %d clics\n%s\n        ]" % (ch, len(s['clics']), bloc(ep, s, '            ')))
         rc = next(iter(v.values()))['racine']
         out.append("    '%s': {   // racine : CO₂ %s ppm (règle à ▶ : %s), CH₄ %d ppb\n%s\n    }" % (
             ep, fr(rc['co2'], 1).replace('.', ','), fr(rc['regle'], 1).replace('.', ','), round(rc['ch4']), ',\n'.join(chemins)))
@@ -65,7 +72,7 @@ entete = """// File: API_BILAN/config/clics_cyan.js
 // Desc: SÉQUENCES DE CLICS des époques à clics de la courbe cyan (🪼 🍄 🦕 🦤 🐊 🏔 🦣 — chemins 🐾 et 🦘), lues par
 //       config/configTimeline.js (🕰.order) : un clic par date de la règle — les ▶ des époques (points violets), les extrema de la
 //       cyan dont elle s'éloigne ensuite d'au moins 2 °C, le milieu de chaque petit contre-mouvement de 1 à 2 °C entre deux extrema ;
-//       le dernier clic arrive à ◀. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma], 🔺⚖️🏭 et 🔺⚖️🐄 [kg], l'écart des masses de
+//       le dernier clic arrive à ◀. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma], 🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼), l'écart des masses de
 //       CO₂ et de CH₄ mesurées entre son départ et son arrivée (le premier part de la racine de l'époque) ; CLICS.jouer les cumule,
 //       getMasses les ajoute à la racine. CO₂ : carottes antarctiques (Bereiter et al. 2015, ± 1 ka) jusqu'à 805,7 ka, PhanDA
 //       (Judd et al. 2024, CO2_50 en ln entre étages) au-delà ; CH₄ : carottes (Loulergue et al. 2008) sur 🦣, règle de Beerling et
