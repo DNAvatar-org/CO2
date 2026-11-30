@@ -4,7 +4,8 @@
 //       Transports en x = sin φ signé (positif vers le nord) : vers le pôle, N = f(x), S = −f(−x).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
-(async()=>{ try { if (window.__CFG__.zones) {   // DIAGNOSTIC (sonde seule) : nuages de chaque zone tirés d'ISCCP-H 2010 (quantité, τ) ; moteur non modifié
+(async()=>{ try { if (window.__CFG__.bary) window.TUNING.applyTuningPayload({ baryByGroup: window.__CFG__.bary });
+ if (window.__CFG__.zones) {   // DIAGNOSTIC (sonde seule) : nuages de chaque zone tirés d'ISCCP-H 2010 (quantité, τ) ; moteur non modifié
    const Z=window.__CFG__.zones, colz=new WeakMap();
    window.__COLZ__=(c,z)=>{ if(!Z[z]) return c; let m=colz.get(c); if(!m){ m={}; colz.set(c,m); } if(!m[z]){ const f=Z[z]; m[z]=Object.assign({},c,{fBas:Math.min(1,c.fBas*f.rB),fMoyen:Math.min(1,c.fMoyen*f.rM),fHaut:Math.min(1,c.fHaut*f.rH),__kB:f.kB,__kM:f.kM,__kH:f.kH}); } return m[z]; };
    const src=async(f)=>(await (await fetch(window.__API__+f+'?z='+Date.now())).text());
