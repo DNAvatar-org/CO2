@@ -9,7 +9,7 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
  const fs0=window.ORBITE.facteurSoleil; let sF=1; window.ORBITE.facteurSoleil=(a)=>fs0(a)*sF;
  const L0=cl(window.TRENBERTH_CARON_OHT.lignes);
  const rec=(lab)=>{ const m=D['⚖️'], nn=m['⚖️💨']/C.M_N2+m['⚖️🫁']/C.M_O2+m['⚖️🏭']/C.M_CO2+m['⚖️🐄']/C.M_CH4, md=window._hystDiag.meridien, g=D['🪩']['🍰📅🧊'];
-   const r={lab, ppm:+(m['⚖️🏭']/C.M_CO2/nn*1e6).toFixed(0), S:+D['☀️']['🧲☀️🎱'].toFixed(2), T:+(D['🧮']['🧮🌡️']-K).toFixed(2), A:+D['🪩']['🍰🪩📿'].toFixed(4), T2:+D['🧮']['🌡️🎱'].toFixed(2),
+   const r={lab, arret:md.arret, saut:+md.saut.toFixed(3), iter:md.iterations, ppm:+(m['⚖️🏭']/C.M_CO2/nn*1e6).toFixed(0), S:+D['☀️']['🧲☀️🎱'].toFixed(2), T:+(D['🧮']['🧮🌡️']-K).toFixed(2), A:+D['🪩']['🍰🪩📿'].toFixed(4), T2:+D['🧮']['🌡️🎱'].toFixed(2),
     OLR:+D['📊'].total_flux.toFixed(2), coA:Object.fromEntries(Object.entries(md.coAlbedo).map(([k,v])=>[k,+v.toFixed(3)])),
     mer:Object.fromEntries(Object.entries(g).map(([k,v])=>[k,+v.mer.toFixed(2)])), terre:Object.fromEntries(Object.entries(g).map(([k,v])=>[k,+v.terre.toFixed(2)])),
     cal:Object.fromEntries(Object.entries(D['🗻']['🧮🍰🗻🧊']).filter(([k,v])=>v>0).map(([k,v])=>[k,+v.toFixed(3)])), etendue:+window.MERIDIEN.etendueGlace().toFixed(3), oht:(()=>{ const k=2*Math.PI*(D['📜']['📐']*1000)**2/1e15, f=(x)=>window.MERIDIEN.oceanique(x)*k; return {N:[0,15,30,45,60].map(l=>+f(Math.sin(l*Math.PI/180)).toFixed(3)), S:[0,15,30,45,60].map(l=>+(-f(-Math.sin(l*Math.PI/180))).toFixed(3))}; })(), Rg:Object.fromEntries(Object.entries(md.Rg).map(([k,v])=>[k,+v.toFixed(3)])), fBas:+window.RADIATIVE.colonneNuageuse().fBas.toFixed(3), nu:(()=>{ const n=window.RADIATIVE.colonneNuageuse(); return {W:+n.W.toFixed(4), tauSW:+n.tauSW.toFixed(2), tauIR:+n.tauIR.toFixed(2), sommet:+n.sommet.toFixed(0), base:+n.base.toFixed(0), fMoyen:+n.fMoyen.toFixed(3), fLiqMoyen:+n.fLiqMoyen.toFixed(3), fHaut:+n.fHaut.toFixed(3), tHaut:+(+n.tHaut).toFixed(2), pops:(n.populations||[]).map(p=>Object.fromEntries(Object.entries(p).filter(([k,v])=>typeof v==='number').map(([k,v])=>[k,+v.toPrecision(4)])))}; })(), oc:+window.ALBEDO.fractionMaritime().toFixed(3), aht:(()=>{ const M=window.MERIDIEN, R=D['📜']['📐']*1000, k=2*Math.PI*R*R/1e15, o={N:{},S:{}};
@@ -49,6 +49,8 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
    const e=D["📅"]['🕰'].order[2], x=G.ppm*1e-6;
    const n=(D["📅"]['⚖️💨']/C.M_N2+D["📅"]['⚖️🫁']/C.M_O2+(D["📅"]['⚖️🐄']+H['🔺⚖️🐄'])/C.M_CH4)/(1-x);
    e['🔺⚖️🏭'] = x*n*C.M_CO2 - (D["📅"]['⚖️🏭']+H['🔺⚖️🏭']); sF=G.s;
+   if (G.trace) { const r0=window.MERIDIEN.resoudre; let n=0; window.MERIDIEN.resoudre=function(){ const m=r0.apply(this,arguments); n++;
+     window.__R6__.push({lab:'tr', n, T0:+(D['🧮']['🧮🌡️']-K).toFixed(2), T2:+D['🧮']['🌡️🎱'].toFixed(2), A:+m.A.toFixed(4), ext:+window.MERIDIEN.etendueGlace().toFixed(3), arret:m.arret, it:m.iterations, t:D['📅']['📅']}); return m; }; }
    window.CLICS.jouer('💫'); window.__PROG__='clic 441'; await api.run({ epochId:'🪼', animEnabled:true, precisionK:0 }); rec('440,83 Ma');
  }
  window.__PROG__='done'; } catch(e){ window.__ERR__=String(e.stack); window.__PROG__='error'; } })();
