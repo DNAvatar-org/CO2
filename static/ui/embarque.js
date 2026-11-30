@@ -8,14 +8,14 @@
 //       (co2:pret). ?miroir : l'organigramme en symétrie d'axe vertical, à DROITE de la Terre (configOrganigramme.js
 //       TERRE_ECRAN.miroir, html.miroir). Chargé dans <head>, avant tout le reste : la config de l'organigramme le lit à sa
 //       construction.
-// Version 1.10.0 — ETAT_VERSION 29 : clics portant leurs écarts de CO₂ et de CH₄ (config/clics_cyan.js).
-// Date: 2026-11-29
+// Version 1.11.0 — ETAT_VERSION 32 : profil méridien des deux hémisphères.
+// Date: 2026-11-30
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
     const p = new URLSearchParams(location.search);
     /** L'état de l'organigramme gardé d'un chargement à l'autre (garderEtat) ; sa version : à monter si le moteur change */
-    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 31;   // 31 : glace de mer par latitude 🪩.🍰📅🧊〰️, transport océanique de Held (structure de DATA changée après la 30)
+    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 32;   // 32 : profil méridien des deux hémisphères, 🧮.🌡️🎱〰️ à 120 cellules, 🗻.🌡️🗻🧊.dT par bande (structure de DATA changée après la 31)
     /** EMBARQUE.hote : le nom de la page hôte, ou null (page seule) ; EMBARQUE.miroir : organigramme à droite de la Terre */
     window.EMBARQUE = {
         hote: p.get('hote'),
