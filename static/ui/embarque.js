@@ -15,7 +15,7 @@
     'use strict';
     const p = new URLSearchParams(location.search);
     /** L'état de l'organigramme gardé d'un chargement à l'autre (garderEtat) ; sa version : à monter si le moteur change */
-    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 36;   // 36 : cycle des terres à l'insolation locale, marcheStrates à pas local ; 35 : bary 13/40/70 par défaut, exposant ozone en jauge 🔀 ; 34 : 🪩🍰🟫 (sol nu humide) ; 33 : 📜🔺⚖️🫁 (O₂ porté par les clics) ; 32 : profil méridien des deux hémisphères
+    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 37;   // 37 : stratosphère de l'Hadéen convergée, pluie au-dessus des nuages bas ; 36 : cycle des terres à l'insolation locale, marcheStrates à pas local ; 35 : bary 13/40/70 par défaut, exposant ozone en jauge 🔀 ; 34 : 🪩🍰🟫 (sol nu humide) ; 33 : 📜🔺⚖️🫁 (O₂ porté par les clics) ; 32 : profil méridien des deux hémisphères
     /** EMBARQUE.hote : le nom de la page hôte, ou null (page seule) ; EMBARQUE.miroir : organigramme à droite de la Terre */
     window.EMBARQUE = {
         hote: p.get('hote'),
