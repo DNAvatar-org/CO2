@@ -10,7 +10,8 @@
 //       linéaire sans mesure) jusqu'à la plus vieille mesure, au-delà CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les
 //       âges moyens des étages, comme la courbe cyan, tenu au plus proche hors du domaine ; CH₄ : carottes (Loulergue et al. 2008)
 //       sur 🦣, la règle de l'encadré « CH₄ DES ÉPOQUES » (Beerling et al. 2011) de 🍄 à 🏔, sinon celui de la racine (inchangé).
-//       Masses = fraction molaire d'air sec × moles d'air sec (N₂ et O₂ de l'époque, plus le CO₂ et le CH₄) × masse molaire.
+//       Masses = fraction molaire d'air sec × moles d'air sec (N₂ et O₂ de l'époque, plus l'O₂ porté par les clics déjà arrivés
+//       — window.__DONNEES__.o2 —, plus le CO₂ et le CH₄) × masse molaire : le ppm mesuré est celui de l'air d'après le clic.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
 (function () { try {
@@ -81,9 +82,11 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         if (id === '🦣') return a <= plusVieille(DON.ch4) ? carotte(DON.ch4, a).val : null;
         return CH4_EOCENE.includes(id) ? beerling(ppmCO2) : null;
     };
-    /** Masses [kg] de CO₂ et de CH₄ de l'époque E à x₁ (CO₂) et x₂ (CH₄, null : la masse de la racine). */
-    const masses = (E, x1, x2) => {
-        const nFixe = E['⚖️💨'] / C.M_N2 + E['⚖️🫁'] / C.M_O2;
+    /** O₂ [kg] porté par les clics de l'époque id arrivés à l'âge a ou avant. */
+    const o2Porte = (id, a) => DON.o2.filter((d) => d[0] === id && d[1] * 1e6 >= a - tol(a)).reduce((s, d) => s + d[2], 0);
+    /** Masses [kg] de CO₂ et de CH₄ de l'époque E à x₁ (CO₂) et x₂ (CH₄, null : la masse de la racine), O₂ porté mO2 [kg]. */
+    const masses = (E, x1, x2, mO2) => {
+        const nFixe = E['⚖️💨'] / C.M_N2 + (E['⚖️🫁'] + mO2) / C.M_O2;
         if (x2 === null) {
             const nCH4 = E['⚖️🐄'] / C.M_CH4, n = (nFixe + nCH4) / (1 - x1);
             return { co2: x1 * n * C.M_CO2, ch4: E['⚖️🐄'] };
@@ -91,8 +94,8 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         const n = nFixe / (1 - x1 - x2);
         return { co2: x1 * n * C.M_CO2, ch4: x2 * n * C.M_CH4 };
     };
-    const ppm = (E, m) => {
-        const n = E['⚖️💨'] / C.M_N2 + E['⚖️🫁'] / C.M_O2 + m.co2 / C.M_CO2 + m.ch4 / C.M_CH4;
+    const ppm = (E, m, mO2) => {
+        const n = E['⚖️💨'] / C.M_N2 + (E['⚖️🫁'] + mO2) / C.M_O2 + m.co2 / C.M_CO2 + m.ch4 / C.M_CH4;
         return { co2: m.co2 / C.M_CO2 / n * 1e6, ch4: m.ch4 / C.M_CH4 / n * 1e9 };
     };
 
@@ -100,15 +103,15 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     const tol = (x) => Math.max(1, Math.abs(x) * 1e-6);
     const sequence = (id, cle, arrivees) => {
         const E = epoque(id), W = E['🕰'], debut = age(E, E['▶']), fin = age(E, E['◀']);
-        const racine = { co2: E['⚖️🏭'], ch4: E['⚖️🐄'] }, r0 = ppm(E, racine);
+        const racine = { co2: E['⚖️🏭'], ch4: E['⚖️🐄'] }, r0 = ppm(E, racine, 0);
         const ds = arrivees.concat([fin]);
         let prec = racine, depart = debut;
         const out = ds.map((a, k) => {
-            const c = co2(a), m = ch4(id, a, c.ppm), mm = masses(E, c.ppm * 1e-6, m === null ? null : m * 1e-9);
+            const mO2 = o2Porte(id, a), c = co2(a), m = ch4(id, a, c.ppm), mm = masses(E, c.ppm * 1e-6, m === null ? null : m * 1e-9, mO2);
             const derniere = k === ds.length - 1;
             const e = { '🕰': derniere && '🎇' in W && '⏩' in W['🎇'] ? '🎇' : cle, '🔺⏳': Number(((depart - a) / 1e6).toFixed(6)),
                 '🔺⚖️🏭': Number((mm.co2 - prec.co2).toPrecision(5)), '🔺⚖️🐄': Number((mm.ch4 - prec.ch4).toPrecision(5)),
-                note: { age: a, co2: c.ppm, src: c.src, ch4: ppm(E, mm).ch4 } };
+                note: { age: a, co2: c.ppm, src: c.src, ch4: ppm(E, mm, mO2).ch4 } };
             prec = { co2: prec.co2 + e['🔺⚖️🏭'], ch4: prec.ch4 + e['🔺⚖️🐄'] };
             depart = a;
             return e;

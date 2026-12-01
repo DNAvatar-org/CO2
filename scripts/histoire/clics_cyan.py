@@ -21,7 +21,11 @@ phanda = [[float(r['AverageAge']) * 1e6, float(r['CO2_50'])] for r in csv.DictRe
 co2 = [list(map(float, l.split()[:2])) for l in open(co2_txt, encoding='utf-8-sig') if l[:1] in '-0123456789' and len(l.split()) == 3]
 ch4 = [[float(p[1]), float(p[2])] for p in (l.split() for l in open(ch4_txt, encoding='utf-8')) if len(p) == 5 and p[4] in ('b', 'g')]
 
-js = 'window.__DONNEES__ = ' + json.dumps({'phanda': phanda, 'co2': co2, 'ch4': ch4}) + ';\n' + open(os.path.join(ICI, 'clics_cyan_page.js'), encoding='utf-8').read()
+# O₂ porté par un clic [kg] : (époque, date d'arrivée en Ma) → (écart, note). Fourchettes publiées dans l'encadré O₂ de 🪼 (configTimeline.js).
+DELTA_O2 = {('🪼', 440.83): (2.8294e17, 'O₂ 9 → 14 % (oxygénation ordovicienne, encadré O₂ de 🪼 dans configTimeline.js)')}
+
+js = 'window.__DONNEES__ = ' + json.dumps({'phanda': phanda, 'co2': co2, 'ch4': ch4,
+                                          'o2': [[ep, ma, v[0]] for (ep, ma), v in DELTA_O2.items()]}) + ';\n' + open(os.path.join(ICI, 'clics_cyan_page.js'), encoding='utf-8').read()
 with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
     f.write(js)
     tmp = f.name
@@ -37,8 +41,6 @@ fr = lambda x, d: ('%.' + str(d) + 'f') % x
 def date(a):
     return (fr(a / 1e6, 3).replace('.', ',') + ' Ma') if a >= 1e6 else ('%d ka' % round(a / 1e3)) if a >= 1e3 else '%d ans' % round(a)
 
-# O₂ porté par un clic [kg] : (époque, date d'arrivée en Ma) → (écart, note). Fourchettes publiées dans l'encadré O₂ de 🪼 (configTimeline.js).
-DELTA_O2 = {('🪼', 440.83): (2.8294e17, 'O₂ 9 → 14 % (oxygénation ordovicienne, encadré O₂ de 🪼 dans configTimeline.js)')}
 
 def bloc(ep, seq, retrait):
     lignes = []
