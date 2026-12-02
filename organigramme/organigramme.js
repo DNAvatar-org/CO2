@@ -1,5 +1,6 @@
 // File: organigramme/organigramme.js - Génération automatique du diagramme de flux énergétique
 // Desc: Module JavaScript pour créer automatiquement un diagramme de flux énergétique à partir d'un graphe (nœuds et arcs)
+// Logs: v1.0.134 boutons N₂O (ppb) et O₃ (colonne en DU) : leurs parts d'EDS par retrait (🧲📛🍳, 🧲📛🛡).
 // Logs: v1.0.133 CONST.SOLAR_CONSTANT n'est plus réécrite par le Soleil de l'époque ; albédo de glace « — » sans glace saisonnière.
 // Logs: v1.0.132 label.name en tableau : empilés au milieu de la flèche (18 px entre eux).
 // Logs: v1.0.131 arc.trace (configuration) : tracé imposé d'une flèche (émission de la surface depuis le point de liaison).
@@ -54,7 +55,7 @@ const TERRE_MAX_RADIUS_PX = 99;                                       // référ
    savedPlanetRotationY), et reprises telles quelles au changement d'époque. */
 const PLANET_DEFAULT_TILT_DEG = 45;
 const PLANET_DEFAULT_ROT_Y_DEG = 105;
-const NON_CHECKABLE_NODE_IDS = new Set(["co2", "methane", "h2o", "albedo-btn"]);
+const NON_CHECKABLE_NODE_IDS = new Set(["co2", "methane", "h2o", "n2o", "o3", "albedo-btn"]);
 
 // Source unique UI : window.DATA['🔘']['🔘🔬'] pour la précision (ui/precision.js), window.DATA['🔘']['🔘🎞'] pour l'animation.
 // Variable globale pour contrôler l'animation Three.js (false = animée, true = pause)
@@ -236,6 +237,12 @@ function updateButtonTooltip(cell, circleBg) {
   } else if (cellId === "cell-h2o") {
     nodeId = "h2o";
     baseName = "H2O";
+  } else if (cellId === "cell-n2o") {
+    nodeId = "n2o";
+    baseName = "N2O";
+  } else if (cellId === "cell-o3") {
+    nodeId = "o3";
+    baseName = "O3";
   } else if (cellId === "cell-albedo-btn") {
     nodeId = "albedo-btn";
     baseName = "Albedo";
@@ -244,7 +251,7 @@ function updateButtonTooltip(cell, circleBg) {
   if (!nodeId || !baseName) return;
 
   // Noms molécules en indice (CO₂, CH₄, H₂O) pour l’alt — display-only, juste le nom
-  const baseNameHtml = baseName === "CO2" ? "CO<sub>2</sub>" : baseName === "CH4" ? "CH<sub>4</sub>" : baseName === "H2O" ? "H<sub>2</sub>O" : baseName;
+  const baseNameHtml = { CO2: "CO<sub>2</sub>", CH4: "CH<sub>4</sub>", H2O: "H<sub>2</sub>O", N2O: "N<sub>2</sub>O", O3: "O<sub>3</sub>" }[baseName] || baseName;
   const tooltipText = baseNameHtml;
 
   // aria-label en texte brut (sans HTML) pour lecteurs d’écran ; data-tooltip avec indices pour l’affichage
@@ -4719,7 +4726,7 @@ const detectValueType = (text) => {
   )
     return "watt";
   if (textStr.includes("%")) return "percent";
-  if (textStr.includes("ppm")) return "ppm";
+  if (textStr.includes("ppm") || textStr.includes(" ppb") || textStr.includes(" DU")) return "ppm";   // concentrations, même style
   return null;
 };
 
@@ -6048,6 +6055,14 @@ ORG.updateFluxLabels = function (eventId) {
     h2o_enabled ? Number(forcing_H2O) || 0 : 0;
   updateLabel("h2o_percent", h2o_percent);
   updateLabel("h2o_forcing_wm", forcing_H2O_final);
+
+  // N₂O : rapport molaire d'air sec de l'époque (🍰🧪🍳), en ppb ; O₃ : colonne de l'époque (SOLAIRE.colonneOzone, cm STP →
+  // DU = 10⁻³ cm STP), celle du transfert. W/m² : leur part d'EDS par retrait (🧲📛🍳, 🧲📛🛡 ; 0 pendant le calcul, la part
+  // n'existe qu'à la convergence).
+  updateLabel("n2o_ppb", Math.round(DATA["🫧"]["🍰🧪🍳"] * 1e9) + " ppb", "text");
+  updateLabel("n2o_forcing_wm", DATA["📛"]["🧲📛🍳"]);
+  updateLabel("o3_du", Math.round(window.SOLAIRE.colonneOzone() * 1000) + " DU", "text");
+  updateLabel("o3_forcing_wm", DATA["📛"]["🧲📛🛡"]);
 
   // Albédo
   const albedo_percent_value = albedo_num * 100;

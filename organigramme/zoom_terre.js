@@ -9,7 +9,8 @@
 //       (organigramme.js, generateArrows). Soleil, albédo, EDS, satellites et l'éventail CO₂ / H₂O / CH₄ se glissent à la souris
 //       (leur angle et leur distance autour de la Terre) ; la Géométrie suit le Soleil, au bord de son rayonnement ; les ondes
 //       suivent leurs flèches.
-// Version 1.1.15
+// Version 1.1.16
+// - v1.1.16: N₂O et O₃ dans l'éventail des gaz (mesurés, posés, glissés comme CO₂ et H₂O).
 // - v1.1.15: mesuré et posé dès l'initialisation (ZOOM_TERRE.commencer, main.js), plus au premier dessin du calcul : avant, la
 //   page ISS posait sa Terre sur des emprises nulles jusqu'à la fin du premier calcul ; les marges lui sont renvoyées aussitôt.
 // - v1.1.14: double-clic sur le Soleil : retour à sa place par défaut (configOrganigramme.js), cookie effacé.
@@ -40,7 +41,7 @@
     const R_MAX = R0 * 4;   // borne technique (taille du canvas WebGL), pas le cadre
     const PAS = 1.1;   // un cran de molette = ×1,1 sur le rayon
     // cellules posées autour de la Terre (boutons et satellites) ; les 🛰 OBSERVATIONS centrés sur leur satellite
-    const AUTOUR = ['reemis', 'co2', 'methane', 'h2o', 'albedo-btn', 'espace1', 'espace2', 'soleil'];
+    const AUTOUR = ['reemis', 'co2', 'methane', 'h2o', 'n2o', 'o3', 'albedo-btn', 'espace1', 'espace2', 'soleil'];
     const SATELLITES = { espace1: 'observation-config-wrap', espace2: 'observation-config-wrap-bas' };
     /** La Géométrie au plus près du Soleil : % du bord de son rayonnement */
     const GEOMETRIE_MIN_PCT = 45;
@@ -304,7 +305,7 @@
     rendreGlissable(document.querySelector('#cell-albedo-btn .flux-circle-bg'), 'albedo-btn');
     rendreGlissable(document.querySelector('#cell-reemis .flux-circle-bg'), 'reemis');
     // l'éventail CO₂ / H₂O / CH₄ (configOrganigramme.js) : CO₂ ou H₂O l'ouvrent, CH₄ le tourne
-    ['co2', 'h2o', 'methane'].forEach((id) => rendreGlissable(document.querySelector('#cell-' + id + ' .flux-circle-bg'), id));
+    ['co2', 'h2o', 'methane', 'n2o', 'o3'].forEach((id) => rendreGlissable(document.querySelector('#cell-' + id + ' .flux-circle-bg'), id));
     // la Géométrie tourne autour du Soleil et s'en rapproche : son angle, sa distance en % du bord du rayonnement (de
     // GEOMETRIE_MIN_PCT à 100 : jamais dans le Soleil, jamais au-delà de ses ondes)
     rendreGlissable(document.querySelector('#cell-geometrie .flux-circle-bg'), 'geometrie', undefined, undefined, (n, x, y) => {
