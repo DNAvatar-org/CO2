@@ -210,6 +210,14 @@
       "dest": "pages/bilan_radiatif/CO2/fonts/pics/geometrie.png"
     },
     {
+      "src": "fonts/pics/O3.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/O3.png"
+    },
+    {
+      "src": "fonts/pics/N2O.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/N2O.png"
+    },
+    {
       "src": "fonts/pics/hadeen.png",
       "dest": "pages/bilan_radiatif/CO2/fonts/pics/hadeen.png"
     },

@@ -1,6 +1,7 @@
 // File: configOrganigramme.js - Configuration du diagramme de flux énergétique
 // Desc: Données de configuration (nœuds et arcs) pour le diagramme de flux énergétique
-// Version 1.1.68
+// Version 1.1.69
+// - v1.1.69: O₃ et N₂O continuent l'éventail de l'autre côté de CH₄, sous la Terre (rangs −1, −2) ; icônes fonts/pics.
 // - v1.1.68: N₂O et O₃ sur une deuxième couronne de l'éventail des gaz (gaz mineurs, derrière CO₂), leurs parts d'EDS par
 //   retrait ; chacun évite les cases de ses voisins (bornesPar) : son angle glisse jusqu'à la première place libre.
 // - v1.1.67: la Géométrie peut se rapprocher du Soleil (N.geometrie.distPct, glissé : zoom_terre.js).
@@ -714,11 +715,11 @@ const nodes = [
     // N₂O et O₃ : concentration en haut (ppb ; colonne en DU pour l'ozone, qui n'a pas de rapport de mélange unique), part
     // d'EDS en bas, comme CO₂ — une colonne étroite, pour que l'éventail se resserre sans que les textes se touchent.
     {//n2o
-    id: 'n2o', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis'], type: 'button', readOnly: true, logo: LOGOS.N2O, theta: 3.142, rayonPct: 146, left: [], right: [], top: [{ text: '0 ppb', dataId: 'n2o_ppb' }], bottom: [{ text: '0 W/m²', dataId: 'n2o_forcing_wm' }], tooltip: 'N₂O', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'n2o', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis'], type: 'button', readOnly: true, logo: 'fonts/pics/N2O.png', theta: 1.350, rayonPct: 120, left: [], right: [], top: [{ text: '0 ppb', dataId: 'n2o_ppb' }], bottom: [{ text: '0 W/m²', dataId: 'n2o_forcing_wm' }], tooltip: 'N₂O', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//o3
-    id: 'o3', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis', 'cell-n2o'], type: 'button', readOnly: true, logo: LOGOS.O3, theta: 2.943, rayonPct: 146, left: [], right: [], top: [{ text: '0 DU', dataId: 'o3_du' }], bottom: [{ text: '0 W/m²', dataId: 'o3_forcing_wm' }], tooltip: 'O₃', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'o3', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis', 'cell-n2o'], type: 'button', readOnly: true, logo: 'fonts/pics/O3.png', theta: 1.750, rayonPct: 120, left: [], right: [], top: [{ text: '0 DU', dataId: 'o3_du' }], bottom: [{ text: '0 W/m²', dataId: 'o3_forcing_wm' }], tooltip: 'O₃', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//domSlot action
@@ -941,19 +942,18 @@ const baryEpochs = {
     // (zoom_terre.js) ; le Soleil évite le titre, posé par-dessus (bornesPar).
     ['espace1', 'espace2', 'soleil'].forEach((id) => autourDeLaTerre(N[id]));
     // CO₂, H₂O, CH₄ : un éventail. CH₄ en est le pied (son angle : glisser CH₄ tourne l'éventail), H₂O à un écart, CO₂ à deux ;
-    // les gaz mineurs sur une deuxième couronne (COURONNE × la distance des trois), O₃ derrière CO₂, N₂O un demi-écart plus loin
-    // (glisser l'un ou l'autre ouvre ou referme l'éventail) ; une seule distance pour les trois. theta et rayonPct sont des
+    // l'éventail continue de l'autre côté de CH₄, sous la Terre : O₃ à −1 écart, N₂O à −2 (glisser l'un ou l'autre ouvre ou
+    // referme l'éventail) ; une seule distance pour les cinq. theta et rayonPct sont des
     // accesseurs sur l'éventail : le glisser générique (zoom_terre.js) les écrit comme pour les autres boutons.
     const eventail = { pied: N.methane.theta, ecart: N.h2o.theta - N.methane.theta, rayonPct: N.methane.rayonPct };
     const tourner = (v) => { eventail.pied = v; };
     // écart au pied ramené dans ]−π, π], partagé entre les rangs
     const ouvrir = (rang) => (v) => { eventail.ecart = Math.atan2(Math.sin(v - eventail.pied), Math.cos(v - eventail.pied)) / rang; };
-    const COURONNE = N.o3.rayonPct / N.methane.rayonPct;   // 146 / 120
-    [['methane', 0, tourner, 1], ['h2o', 1, ouvrir(1), 1], ['co2', 2, ouvrir(2), 1], ['o3', 2, ouvrir(2), COURONNE], ['n2o', 2.5, ouvrir(2.5), COURONNE]]
-        .forEach(([id, rang, poser, couronne]) => {
+    [['methane', 0, tourner], ['h2o', 1, ouvrir(1)], ['co2', 2, ouvrir(2)], ['o3', -1, ouvrir(-1)], ['n2o', -2, ouvrir(-2)]]
+        .forEach(([id, rang, poser]) => {
         Object.defineProperty(N[id], 'theta', { enumerable: true, get: () => eventail.pied + rang * eventail.ecart, set: poser });
         Object.defineProperty(N[id], 'rayonPct', { enumerable: true,
-            get: () => eventail.rayonPct * couronne, set: (v) => { eventail.rayonPct = v / couronne; } });
+            get: () => eventail.rayonPct, set: (v) => { eventail.rayonPct = v; } });
     });
     ['reemis', 'co2', 'methane', 'h2o', 'n2o', 'o3', 'albedo-btn'].forEach((id) => autourDeLaTerre(N[id]));
     // Ondes : leur secteur suit la flèche qu'elles accompagnent, recalculé à chaque dessin [°, 0 = droite, 90 = bas].

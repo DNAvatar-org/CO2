@@ -1,5 +1,6 @@
 // File: organigramme/organigramme.js - Génération automatique du diagramme de flux énergétique
 // Desc: Module JavaScript pour créer automatiquement un diagramme de flux énergétique à partir d'un graphe (nœuds et arcs)
+// Logs: v1.0.136 colonne d'ozone lue dans DATA['🫧']['🛡'].
 // Logs: v1.0.135 boutons CO₂ et CH₄ : leurs parts d'EDS par retrait (🧲📛🏭, 🧲📛🐄), plus le ΔF de Myhre.
 // Logs: v1.0.134 boutons N₂O (ppb) et O₃ (colonne en DU) : leurs parts d'EDS par retrait (🧲📛🍳, 🧲📛🛡).
 // Logs: v1.0.133 CONST.SOLAR_CONSTANT n'est plus réécrite par le Soleil de l'époque ; albédo de glace « — » sans glace saisonnière.
@@ -6057,7 +6058,7 @@ ORG.updateFluxLabels = function (eventId) {
   // n'existe qu'à la convergence).
   updateLabel("n2o_ppb", Math.round(DATA["🫧"]["🍰🧪🍳"] * 1e9) + " ppb", "text");
   updateLabel("n2o_forcing_wm", DATA["📛"]["🧲📛🍳"]);
-  updateLabel("o3_du", Math.round(window.SOLAIRE.colonneOzone() * 1000) + " DU", "text");
+  updateLabel("o3_du", Math.round(DATA["🫧"]["🛡"] * 1000) + " DU", "text");
   updateLabel("o3_forcing_wm", DATA["📛"]["🧲📛🛡"]);
 
   // Albédo
