@@ -1,5 +1,6 @@
 // File: organigramme/organigramme.js - Génération automatique du diagramme de flux énergétique
 // Desc: Module JavaScript pour créer automatiquement un diagramme de flux énergétique à partir d'un graphe (nœuds et arcs)
+// Logs: v1.0.135 boutons CO₂ et CH₄ : leurs parts d'EDS par retrait (🧲📛🏭, 🧲📛🐄), plus le ΔF de Myhre.
 // Logs: v1.0.134 boutons N₂O (ppb) et O₃ (colonne en DU) : leurs parts d'EDS par retrait (🧲📛🍳, 🧲📛🛡).
 // Logs: v1.0.133 CONST.SOLAR_CONSTANT n'est plus réécrite par le Soleil de l'époque ; albédo de glace « — » sans glace saisonnière.
 // Logs: v1.0.132 label.name en tableau : empilés au milieu de la flèche (18 px entre eux).
@@ -5313,14 +5314,9 @@ ORG.updateFluxLabels = function (eventId) {
   const ice_percent = Math.round(ice_coverage * 100);
 
   // Forçages radiatifs
-  const forcing_CO2 =
-    co2_ppm_num > 0 && window.CLIMATE && window.CLIMATE.calculateCO2Forcing
-      ? window.CLIMATE.calculateCO2Forcing(co2_ppm_num * 1e-6)
-      : 0;
-  const forcing_CH4 =
-    ch4_ppm_num > 0 && window.CLIMATE && window.CLIMATE.calculateCH4Forcing
-      ? window.CLIMATE.calculateCH4Forcing(ch4_ppm_num * 1e-6)
-      : 0;
+  // Parts d'EDS par retrait (W/m²), comme H₂O, N₂O et O₃ : ce que l'OLR regagne quand le gaz est retiré.
+  const forcing_CO2 = DATA["📛"]["🧲📛🏭"];
+  const forcing_CH4 = DATA["📛"]["🧲📛🐄"];
 
   // Paramètres H2O (vapeur + météorites) — forcing_H2O = part EDS vapeur (🧲📛💧). Nuages EDS = 🧲📛⛅ (à brancher sur nouveau nœud).
   // RUNTIME_STATE.h2oVaporPercent reste une fraction MASSIQUE ×100 : d'autres consommateurs la
