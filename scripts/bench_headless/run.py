@@ -1,7 +1,8 @@
 # File: run.py - Banc headless API_BILAN (Chrome + CDP, sans interface)
 # Desc: Lance Chrome headless sur host.html servi par le serveur local permanent (8001), injecte un script de mesure,
 #       attend, imprime. Sert à mesurer le modèle sans ouvrir de navigateur — bench 19 époques, sondes, balayages de jauges.
-# Version 1.5.0
+# Version 1.6.0
+# - 1.6.0 : Chrome du M1 figé (chrome_m1.local.json, Chrome for Testing de même version que le M4).
 # - 1.5.0 : --hote m4, Chrome tourne sur une autre machine (hote_m4.local.json, non versionné) : rien n'y est copié ; tunnel SSH, la page lit le moteur sur le 8001 du M1.
 # - 1.4.0 : --api, un autre moteur (chemin sous site/) — l'avant / après d'une modification du moteur.
 # logs :
@@ -24,7 +25,7 @@ Usage (depuis la racine du dépôt CO2) :
 Le script injecté doit poser window.__PROG__ = 'done' (ou 'error') quand il a fini, et déposer
 son résultat dans une variable window.__XXX__ que --var nomme (défaut : __R6__).
 
-Pré-requis : Google Chrome installé, python3. Aucune dépendance pip (client CDP maison, cdp.py).
+Pré-requis : Chrome for Testing (version figée, chemin dans chrome_m1.local.json), python3. Aucune dépendance pip (client CDP maison, cdp.py).
 """
 import argparse, json, os, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,7 +33,9 @@ import cdp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))   # …/site
-CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+# Chrome du M1 : une version FIGÉE (Chrome for Testing, la même que sur le M4), chemin dans chrome_m1.local.json (non versionné) —
+# le Chrome système se met à jour seul et ses fonctions Math.* changent d'une version à l'autre (écarts M1/M4 au clic 441 Ma).
+CHROME = json.load(open(os.path.join(HERE, 'chrome_m1.local.json'), encoding='utf-8'))['chrome']
 # Serveur local permanent (_outward/start_local.sh, racine = site/). host.html y est lu sur 127.0.0.1, l'API sur localhost :
 # deux origines, ce qu'exige le repli blob des workers spectraux (voir host.html).
 HOST_URL = 'http://127.0.0.1:8001/' + os.path.relpath(os.path.join(HERE, 'host.html'), SITE)
