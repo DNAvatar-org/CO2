@@ -1,22 +1,22 @@
 // File: CO2/static/histoire/rendu.js
 // Desc: Dessin : grille, glaciations datées (bandes), littérature (série continue −5000 Ma → 2025 avec sa
-//       bande d'incertitude, médiane en pointillés par-dessus), années ERA5 publiées par Copernicus (bleu, points reliés),
+//       bande d'incertitude, médiane en pointillés par-dessus),
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), chemin 🦘 (rose), frise de chaque
 //       époque (violette, tirets) —, insolation d'été à 65° N sur son axe à droite, logos d'époque en bandeau au début de
 //       leur époque. H.survol() donne la source de ce qui est sous le curseur.
-// Version 1.14.0
-// Date: [November 4, 2026]
+// Version 1.15.0
+// Date: [December 3, 2026]
 // logs :
+//   - v1.15.0: années ERA5 retirées.
 //   - v1.14.0: bulles de la courbe verte : ligne 🫧 ppm de CO₂ de l'air (sec) obtenus par le calcul.
 //   - v1.13.0: étiquettes de la courbe verte dès 2000 (📱) : bulle verticale, une ligne et son logo par grandeur — bouton et année, 🏭 CO₂ du clic, 🌡️ T°.
-//   - v1.12.0: années ERA5 publiées par Copernicus (L.copernicus), en bleu, hors de la cyan.
 //   - v1.11.0: courbe du chemin 🦘 (courbe_modele_saut.js, rose, tirets-points) ; insolation sur au plus 1/3 de la hauteur.
 //   - v1.10.1: insolation d'été à 65° N jusqu'à la base de l'Holocène seulement.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
     const H = window.HISTOIRE;
-    const COUL = { lit: '#66fcf1', litBande: 'rgba(102, 252, 241, 0.15)', litBandeTexte: 'rgba(102, 252, 241, 0.55)', mod: '#ff9f43', frise: '#d980fa', saut: '#ff6b81', cop: '#4f8dff', scen: '#7bed9f', glace: 'rgba(160, 200, 255, 0.45)',
+    const COUL = { lit: '#66fcf1', litBande: 'rgba(102, 252, 241, 0.15)', litBandeTexte: 'rgba(102, 252, 241, 0.55)', mod: '#ff9f43', frise: '#d980fa', saut: '#ff6b81', scen: '#7bed9f', glace: 'rgba(160, 200, 255, 0.45)',
                    grille: 'rgba(69, 162, 158, 0.15)', texte: 'rgba(69, 162, 158, 0.6)', insol: '#f1c40f' };
     const px = t => (H.vue.xOffset - t) * H.vue.xScale;
     const py = T => H.vue.height / 2 - (T - H.vue.yOffset) * H.vue.yScale;
@@ -25,7 +25,6 @@
     let cibles = [];  // logos cliquables : { x0, x1, y0, y1, id } — l'époque à lancer, comme la frise
     // [couleur, symbole, texte, fond] : fond = la bande d'incertitude sous le symbole, comme sous la médiane cyan
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
-        [COUL.cop, '●', 'années Copernicus (ERA5)'],
         [COUL.mod, '—', 'en continu'], [COUL.saut, '·-', 'saut 🦘 au DMG'], [COUL.frise, '- -', 'par époque'],
         [COUL.scen, '—', 'mesures de la session'], ['#7bed9f', '▢', 'cause du CO₂ : mesurée / modèle / inconnue'], [COUL.scen, '●', 'dernier calcul'], [COUL.insol, '- -', 'insolation d\'été 65° N (W/m², à droite)']].map(
         ([couleur, symbole, texte, fond]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond }));
@@ -133,24 +132,6 @@
                 texte: nom + ' — ' + p.etape + pas + ' : T calculée ' + p.T.toFixed(1) + ' °C'
                     + (p.st === 'converged' ? '' : ' (⚠️ non convergé : ' + p.st + ', dernière valeur)') + ', glace ' + Math.round(p.glace * 100) + ' %, CO₂ ' + Math.round(p.ppm) + ' ppm'
                     + (p.Tint > 0 ? ' — intérieur ' + Math.round(p.Tint) + ' °C, ' + (p.geo >= 10 ? Math.round(p.geo).toLocaleString('fr-FR') : p.geo.toFixed(3)) + ' W/m² (' + p.TW.toLocaleString('fr-FR') + ' TW)' : '') });
-        }
-    }
-
-    /** Années de la réanalyse ERA5 publiées par Copernicus (L.copernicus, [année, T, écart à 1850–1900, source, ce que fut
-     *  l'année]) : points reliés, le tout au survol. */
-    const FMT_C = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    function annees(ctx, rows, couleur) {
-        const v = H.vue, AN = H.litterature.AN;
-        ctx.strokeStyle = couleur; ctx.fillStyle = couleur; ctx.lineWidth = 1.5; ctx.beginPath();
-        rows.forEach((r, i) => { const x = px(AN - r[0]), y = py(r[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-        ctx.stroke(); ctx.lineWidth = 1;
-        for (const r of rows) {
-            const x = px(AN - r[0]), y = py(r[1]);
-            if (x < -5 || x > v.width + 5) continue;
-            ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 2 * Math.PI); ctx.fill();
-            zones.push({ x0: x - 6, x1: x + 6, y0: y - 6, y1: y + 6,
-                texte: r[0] + ' = ' + FMT_C.format(r[1]) + ' °C, +' + FMT_C.format(r[2]) + ' °C sur 1850–1900 (Copernicus, ' + r[3] + ') : ' + r[4]
-                    + ' — une année de la réanalyse ERA5 (observations assimilées dans un modèle, air à 2 m), pas un climat' });
         }
     }
 
@@ -345,7 +326,6 @@
         courbe(ctx, H.modeleSaut, COUL.saut, [10, 4, 2, 4], 'Clictimes, chemin 🦘 : saut au dernier maximum glaciaire puis déglaciation');
         courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques + graine (graine = courbe cyan à ▶)');
         courbe(ctx, H.scenario, COUL.scen, [], 'Mesure de la session (graine : courbe cyan à la frise, puis T du calcul précédent)');
-        annees(ctx, L.copernicus, COUL.cop);
         mediane(ctx, lit, COUL.lit);
         H.dessinerCauses(ctx, px, py, zones);   // causes des variations du CO₂ (rendu_causes.js), par-dessus les courbes
         // Le dernier calcul de l'interface (main.js, histoire:calcul) : gros point vert cerclé, par-dessus tout.

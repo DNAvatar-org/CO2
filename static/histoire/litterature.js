@@ -28,17 +28,17 @@
 //                         0,0075 °C/an (1σ ; ± 0,015 à 2σ) (AIRS, DeSouza-Machado et al. 2025 ; MODIS, Sobrino et al. 2020). Les satellites donnent
 //                         la pente, pas le niveau (peau de la surface, par ciel clair ou dégagée des nuages par calcul). Bande :
 //                         l'absolu (± 0,5 °C, Jones et al. 1999 ; Jones & Harpham 2013) et la pente, en quadrature
-//         · copernicus  : années de la réanalyse ERA5 publiées par Copernicus (air à 2 m), hors de la cyan — la courbe bleue
 //         · glaciations : intervalles DATÉS des glaciations globales ; aucune température (pas de proxy
 //                         pendant un Snowball, Hoffman et al. 2017)
 //         · precambrien : KT2018 + trois fenêtres sourcées qui le remplacent (Archéen : Blake 2010 / Hren 2009 ;
 //                         Paléoprotérozoïque : Hoffman 2017 / Gumsley 2017 ; cryogenien : snowballs Pierrehumbert 2005,
 //                         sorties Hoffman 2017 / Yang 2017) — c'est elle que la page trace
-// Version 1.16.0
-// Date: [November 24, 2026]
+// Version 1.17.0
+// Date: [December 3, 2026]
 // logs :
+//   - v1.17.0: années ERA5 (L.copernicus) retirées.
 //   - v1.16.0: Archéen 3,5 → 3,2 Ga = KT2018, Blake 2010 et Hren 2009 cités (plus de bosse là où les roches sont mesurées).
-//   - v1.15.0: instrumental sur l'échelle de Copernicus, pente mesurée par satellite après 2000 ; années ERA5 à part (L.copernicus).
+//   - v1.15.0: instrumental sur l'échelle de Copernicus, pente mesurée par satellite après 2000.
 //   - v1.14.0: 2025 mesuré (Copernicus, +1,47 °C sur 1850–1900) : la courbe va jusqu'à L.AN.
 //   - v1.13.0: L.AN = window.AN_PRESENT, l'origine des âges du moteur (config/configTimeline.js), plus un second 2025.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -2255,7 +2255,7 @@ window.HISTOIRE.litterature = {
         [2000, 12.81, 13.91, 14.97],
         [1000, 12.52, 13.83, 15.01],
     ],
-    // Instrumental, sur UNE échelle absolue, celle de Copernicus : la cyan et la courbe bleue se lisent l'une contre l'autre.
+    // Instrumental, sur UNE échelle absolue, celle de Copernicus.
     // Les lignes [t, bas, milieu, haut] en sont tirées plus bas (L.segments).
     instrumental: {
         preindustriel: [1875, 13.5],   // [an, °C] 1850–1900 : 14,38 − 0,88 (ERA5 1991–2020, moins l'écart mesuré par les stations)
@@ -2264,14 +2264,6 @@ window.HISTOIRE.litterature = {
         satellites: [2000, 2025],      // [an] la pente tracée sur ces années (mesurée de 2002 à 2022)
         absolu: 0.5                    // [°C] ± sur la température absolue moyenne
     },
-    // Années de la réanalyse ERA5 (C3S : observations des stations, navires et bouées assimilées dans un modèle, air à 2 m),
-    // [année, T °C, écart à 1850–1900 °C, source, ce que fut l'année] — valeurs publiées. Une année n'est pas un climat :
-    // El Niño et La Niña la déplacent d'un à deux dixièmes. La cyan, à laquelle le modèle se compare, n'en contient aucune.
-    copernicus: [
-        [2023, 14.98, 1.48, "Global Climate Highlights 2023", "début de l’El Niño 2023–24"],
-        [2024, 15.10, 1.60, "Global Climate Highlights 2024", "fin de l’El Niño 2023–24 : il remonte en surface de la chaleur de l’océan, sans en créer ; d’autres océans que le Pacifique tropical et la baisse des aérosols y contribuent aussi"],
-        [2025, 14.97, 1.47, "Global Climate Highlights 2025", "année neutre ou faible La Niña, pourtant à 0,01 °C de 2023. Le modèle calcule un équilibre ; la Terre n’y est pas encore : elle absorbe environ 1 W/m² de plus qu’elle n’émet (Loeb et al. 2021)"]
-    ],
     glaciations: [
         { t0: 717e6, t1: 659e6, label: 'Sturtien', src: 'Hoffman et al. 2017, Sci. Adv. 3:e1600983 (U-Pb : 717 → 659,3–658,5 Ma)' },
         { t0: 639e6, t1: 635.2e6, label: 'Marinoen', src: 'Hoffman et al. 2017 (début 649,9–639,0 Ma ; fin 635,2 Ma)' }
