@@ -277,8 +277,12 @@
     transform: none !important;
 }
 
-/* Précision (ui/precision.js) : un titre et une liste, à droite de SKIP */
+/* Précision (ui/precision.js) : un titre et une liste, à droite de SKIP, posée en bas de la rangée ; écartée des logos
+   d'EVENEMENT (sa cellule rentre de 90 px à droite, margin −90px) */
 .bandeau-bas-precision {
+    align-self: flex-end;
+    margin-left: 40px;
+    margin-bottom: 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1371,9 +1375,9 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
 
 /* Bouton provisoire (pictos_gaz.js) : gaz en molécules ou en images, dans le bandeau du bas à droite de Précision */
 .pictos-gaz-btn {
-    width: 30px !important;
-    height: 30px !important;
-    font-size: 18px !important;
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 30px !important;
     padding: 0 !important;
     align-self: flex-end;
     margin-bottom: 6px;
