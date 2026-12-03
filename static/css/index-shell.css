@@ -1,6 +1,7 @@
 /* File: index-shell.css - Coque index (tabs, panels visu/scie, footer, loader)
    Desc: Styles propres à index.html : barre d’onglets, conteneurs #visu-panel / #scie-panel, credits-footer, app-loader.
-   Version 1.5.4
+   Version 1.5.5
+   - v1.5.5: signature du pied de page sur toute sa largeur (elle se mesurait à sa propre largeur compacte et y restait).
    - v1.5.4: embarquée, plus de date au-dessus de la t° (#date-synthese : « retirer la date 2300 »).
    - v1.5.3: plus de cercle d'atmosphère en pointillés autour de l'organigramme.
    - v1.5.2: body.attente-terre — organigramme caché et page ISS transparente au démarrage, jusqu'à la Terre posée (demarrage.js).
@@ -434,6 +435,15 @@ body.terre-iss .fenetre-ouverte .onglet-fermer { display: none; }
     position: relative;
     container-type: size;
     container-name: credits-footer;
+}
+
+/* Signature (logo-nonA DNAvatar_signature.js) : son hôte prend toute la largeur du pied de page, elle y est centrée — elle
+ * choisit la ligne ou le carrousel compact selon la largeur de cet hôte ; à la largeur de son contenu, une fois compacte
+ * (hôte de largeur nulle au démarrage, footer caché), elle le restait. */
+.credits-content > [data-tipeee-footer-inject] {
+    align-self: stretch;
+    display: flex;
+    justify-content: center;
 }
 
 /* Lien utf8 : hors du flux centré des crédits, ancré au pied du footer */

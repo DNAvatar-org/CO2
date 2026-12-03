@@ -326,7 +326,8 @@
     left: 0 !important;
     top: 100% !important;
     transform: none !important;
-    margin-left: -80px;   /* la case vide de gauche de la cellule : le logo près du coin */
+    margin-left: -80px;
+    margin-top: 14px;   /* « Sentinel-2 » plus bas, sous le bord de l'organigramme */   /* la case vide de gauche de la cellule : le logo près du coin */
     pointer-events: auto;
 }
 /* Libellés PALEOMAP / Scotese et NASA GIBS / Sentinel-2 : cyan des ppm, visibles même si ⚗ / 🛰 masquent les autres libellés */
