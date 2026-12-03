@@ -1,7 +1,8 @@
 # File: run.py - Banc headless API_BILAN (Chrome + CDP, sans interface)
 # Desc: Lance Chrome headless sur host.html servi par le serveur local permanent (8001), injecte un script de mesure,
 #       attend, imprime. Sert à mesurer le modèle sans ouvrir de navigateur — bench 19 époques, sondes, balayages de jauges.
-# Version 1.6.0
+# Version 1.7.0
+# - 1.7.0 : SIGTERM / SIGHUP → sortie normale : le finally tue Chrome (et le ssh du M4) et efface le profil même quand on tue run.py.
 # - 1.6.0 : Chrome du M1 figé (chrome_m1.local.json, Chrome for Testing de même version que le M4).
 # - 1.5.0 : --hote m4, Chrome tourne sur une autre machine (hote_m4.local.json, non versionné) : rien n'y est copié ; tunnel SSH, la page lit le moteur sur le 8001 du M1.
 # - 1.4.0 : --api, un autre moteur (chemin sous site/) — l'avant / après d'une modification du moteur.
@@ -27,7 +28,7 @@ son résultat dans une variable window.__XXX__ que --var nomme (défaut : __R6__
 
 Pré-requis : Chrome for Testing (version figée, chemin dans chrome_m1.local.json), python3. Aucune dépendance pip (client CDP maison, cdp.py).
 """
-import argparse, json, os, shutil, socket, subprocess, sys, tempfile, time, urllib.request
+import argparse, json, os, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cdp
 
@@ -70,6 +71,8 @@ def main():
         urllib.request.urlopen(HOST_URL, timeout=5)
     except OSError as e:
         raise SystemExit('serveur local 8001 injoignable (' + str(e) + ') : _outward/start_local.sh doit tourner')
+    for sig in (signal.SIGTERM, signal.SIGHUP):   # run.py tué : passer par le finally (Chrome tué, profil effacé)
+        signal.signal(sig, lambda n, f: sys.exit(128 + n))
     profile = tempfile.mkdtemp(prefix='banc-chrome-')
     cb = '%d' % int(time.time() * 1000)
     url = HOST_URL + '?cb=' + cb + ('' if a.api is None else '&api=' + a.api)
