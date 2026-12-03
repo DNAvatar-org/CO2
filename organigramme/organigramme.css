@@ -1366,3 +1366,15 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
 #visu-panel .flux-cell--scenario-logos-shell .flux-circle-bg{cursor:default!important;}
 #visu-panel #timeline-events-logos .organigram-logo,#visu-panel #timeline-events-logos .organigram-logo img,#visu-panel #plot-anim-toggle .organigram-logo,#visu-panel #plot-anim-toggle .organigram-logo img,#visu-panel .organigram-buttons .organigram-logo,#visu-panel .organigram-buttons .organigram-logo img{cursor:pointer!important;}
 
+
+/* Bouton provisoire (pictos_gaz.js) : gaz en molécules ou en images */
+.pictos-gaz-btn {
+    position: absolute !important;
+    top: 6px;
+    left: 6px;
+    z-index: 300;
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 16px !important;
+    padding: 0 !important;
+}

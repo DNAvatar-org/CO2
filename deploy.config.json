@@ -198,8 +198,36 @@
       "dest": "pages/bilan_radiatif/CO2/fonts/pics/big_impact.png"
     },
     {
-      "src": "fonts/pics/ch4.png",
-      "dest": "pages/bilan_radiatif/CO2/fonts/pics/ch4.png"
+      "src": "fonts/pics/CH4.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/CH4.png"
+    },
+    {
+      "src": "fonts/pics/CO2.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/CO2.png"
+    },
+    {
+      "src": "fonts/pics/H2O.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/H2O.png"
+    },
+    {
+      "src": "fonts/pics/_CO2.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/_CO2.png"
+    },
+    {
+      "src": "fonts/pics/_H2O.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/_H2O.png"
+    },
+    {
+      "src": "fonts/pics/_CH4.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/_CH4.png"
+    },
+    {
+      "src": "fonts/pics/_N2O.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/_N2O.png"
+    },
+    {
+      "src": "fonts/pics/_O3.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/_O3.png"
     },
     {
       "src": "fonts/pics/corps_noir.png",
@@ -272,6 +300,10 @@
     {
       "src": "organigramme/zoom_terre.js",
       "dest": "pages/bilan_radiatif/CO2/organigramme/zoom_terre.js"
+    },
+    {
+      "src": "organigramme/pictos_gaz.js",
+      "dest": "pages/bilan_radiatif/CO2/organigramme/pictos_gaz.js"
     },
     {
       "src": "organigramme/timeline.js",

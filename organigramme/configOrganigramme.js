@@ -705,15 +705,15 @@ const nodes = [
     },
 
     {//co2
-    id: 'co2', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: LOGOS.CO2, logoOffsetY: 0, theta: 2.830, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'co2_percent' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'co2_forcing_wm' }], tooltip: 'CO₂', radius: 25, logoScale: 0.7, zIndex: 200, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'co2', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/CO2.png', logoOffsetY: 0, theta: 2.830, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'co2_percent' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'co2_forcing_wm' }], tooltip: 'CO₂', radius: 25, logoScale: 0.7, zIndex: 200, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//methane
-    id: 'methane', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: LOGOS.CH4, logoOffsetY: 2, theta: 2.350, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'ch4_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'ch4_forcing_wm' }], tooltip: 'CH₄', zIndex: 200, radius: 35, logoScale: 0.7, logoOffsetY: 2, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'methane', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/CH4.png', logoOffsetY: 2, theta: 2.350, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'ch4_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'ch4_forcing_wm' }], tooltip: 'CH₄', zIndex: 200, radius: 35, logoScale: 0.7, logoOffsetY: 2, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//h2o
-    id: 'h2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: LOGOS.H2O, theta: 2.590, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], tooltip: 'H₂O', zIndex: 200, radius: 20, logoScale: 0.8, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'h2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/H2O.png', theta: 2.590, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], tooltip: 'H₂O', zIndex: 200, radius: 20, logoScale: 0.8, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },//end h2o
 
     // N₂O et O₃ : concentration en haut (ppb ; colonne en DU pour l'ozone, qui n'a pas de rapport de mélange unique), part

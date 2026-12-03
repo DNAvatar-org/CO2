@@ -70,7 +70,8 @@
             'static/compute/visu_/log_display.js',
             'static/texts/epochs_alt2sec.js',
             'organigramme/organigramme.js',
-            'organigramme/zoom_terre.js',   // molette sur la Terre : TERRE_ECRAN (après la construction de l'organigramme)
+            'organigramme/zoom_terre.js',
+            'organigramme/pictos_gaz.js',   // bouton provisoire : gaz en molécules ou en images (après organigramme.js)   // molette sur la Terre : TERRE_ECRAN (après la construction de l'organigramme)
             'static/mesures/anomalies_hadcrut5.js',   // onglet ISS : anomalies de température mesurées (window.HADCRUT5)
             'static/mesures/carte_anomalies.js',      // leur texture de globe (après configOrganigramme.js : fonds/)
             'static/mesures/controle_anomalies.js',   // boîte « Températures mesurées » (index.html), lue par onglets_graphe.js
