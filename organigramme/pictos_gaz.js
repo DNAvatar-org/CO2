@@ -2,7 +2,7 @@
 // Desc: Bouton provisoire : les gaz de l'organigramme (CO₂, CH₄, H₂O, N₂O, O₃) en molécules (X.png)
 //       ou en images représentatives (_X.png). Change la config des nœuds ET l'image déjà posée,
 //       pour qu'un organigramme reconstruit garde le mode choisi.
-// Version 1.1.0 — le bouton montre le mode proposé ; rangé à droite de Précision (main.js poserBandeauBas)
+// Version 1.2.0 — images par défaut ; 💈 propose les images, ⚛️ les molécules ; rangé à droite de Précision (main.js poserBandeauBas)
 // Date: [December 03, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
@@ -14,7 +14,7 @@
     // id du nœud (configOrganigramme.nodes) → nom de l'image dans fonts/pics/
     const PICTOS_GAZ = { co2: 'CO2', methane: 'CH4', h2o: 'H2O', n2o: 'N2O', o3: 'O3' };
     const nodes = window.configOrganigramme.nodes;
-    let molecules = true;
+    let molecules = false;   // par défaut les images (configOrganigramme : fonts/pics/_X.png)
 
     function basculerPictosGaz() {
         molecules = !molecules;
@@ -25,8 +25,8 @@
             document.querySelector('#cell-' + id + ' .flux-circle-bg img').src = chemin;
         }
         const bouton = document.getElementById('pictos-gaz-btn');
-        // Le bouton montre le mode qu'il propose : 🐄 (images) quand les gaz sont en molécules, ⚛️ (molécules) sinon.
-        bouton.textContent = molecules ? '🐄' : '⚛️';
+        // Le bouton montre le mode qu'il propose : 💈 (images) quand les gaz sont en molécules, ⚛️ (molécules) sinon.
+        bouton.textContent = molecules ? '💈' : '⚛️';
         bouton.setAttribute('data-tooltip', molecules ? 'Afficher les gaz en images' : 'Afficher les gaz en molécules');
     }
 

@@ -1375,5 +1375,6 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
     height: 30px !important;
     font-size: 18px !important;
     padding: 0 !important;
-    align-self: center;
+    align-self: flex-end;
+    margin-bottom: 6px;
 }
