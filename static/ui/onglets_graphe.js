@@ -3,7 +3,8 @@
 //       (#visu-panel), son interface (titre, organigramme, frise) par-dessus. Les panneaux ne sont pas déplacés dans le DOM
 //       (une iframe déplacée se recharge, et l'iframe scie perdrait sa synchro) : ils sont en position fixe, recalés quand
 //       la zone change de taille, au redimensionnement et au défilement (c'est le body qui défile, index-shell.css).
-// Version 1.13.1
+// Version 1.14.0
+// - v1.14.0: page ISS sans Temps ni satellites, à ×300 (temps=0, satellites=0, vitesse=300).
 // - v1.13.1: la Terre de l'ISS compte posée quand les marges ne bougent plus (point fixe : place ↔ rayon de la Terre).
 // - v1.13.0: page ISS ouverte avant le premier calcul, sur sa propre Terre ; sa Terre posée lance le calcul (demarrage.js).
 // - v1.12.0: dormirISS — la Terre 3D de la page ISS figée sur sa dernière image pendant un calcul (iss:dormir).
@@ -136,7 +137,7 @@
         // Ouverte avant le premier calcul (demarrage.js), elle n'a pas encore d'époque : sa propre Terre, sans cartes ni
         // atmosphère ; le premier calcul les lui envoie (iss:cartes).
         if (iframe.getAttribute('src') === null) {
-            iframe.src = ISS_PAGE + '?noISS_mode=true&fenetresHote=true&zoomEnchaine=true&vuesAuZoom=1&vueBiais=true&atmGrossie=true&vitesse=1000&sat=iridium&vue=terre&onglet'
+            iframe.src = ISS_PAGE + '?noISS_mode=true&fenetresHote=true&zoomEnchaine=true&vuesAuZoom=1&vueBiais=true&atmGrossie=true&vitesse=300&temps=0&satellites=0&sat=iridium&vue=terre&onglet'
                 + (window.DEMARRAGE.lance() ? '&atm=' + atmISS() + cartesISS() + '&notIR=' + notIRISS() + '&pays=' + (anneeFrise() >= AN_PAYS) : '');
             return;
         }

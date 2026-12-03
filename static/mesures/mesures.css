@@ -1,7 +1,7 @@
 /* File: CO2/static/mesures/mesures.css
-   Desc: Terre en fond — « Températures mesurées » (static/mesures/controle_anomalies.js) : sous Temps de la page ISS (left et
-         top posés depuis iss:fenetres), titre et + comme Energies / Atmosphère / Temps ; dépliée, le corps sous le titre (jauge
-         d'opacité verticale à gauche) ; la popup à droite. Sous les fenêtres dépliées (960), comme Energies / Atmosphère / Temps,
+   Desc: Terre en fond — « Mesures » (static/mesures/controle_anomalies.js) : sous Atmosphère (left et top posés depuis leur
+         pile), titre et + comme Energies / Atmosphère ; dépliée, le corps sous le titre (jauge
+         d'opacité verticale à gauche) ; la popup à droite. Sous les fenêtres dépliées (960), comme Energies / Atmosphère,
          au-dessus de l'organigramme et de la frise (950). Visible seulement quand l'année de la frise a des mesures (.dans-mesures).
    Version 1.0.0
    Date: [November 03, 2026]

@@ -1,12 +1,11 @@
 // File: CO2/static/mesures/controle_anomalies.js
-// Desc: Terre en fond — « Températures mesurées », sous Temps de la page ISS : dépliée, la carte des anomalies HadCRUT5 de
+// Desc: Terre en fond — « Mesures », sous Atmosphère : dépliée, la carte des anomalies HadCRUT5 de
 //       l'année de la frise remplace celle de l'époque (onglets_graphe.js cartesEpoque, message iss:cartes) ; repliée, la carte
 //       de l'époque revient. Visible seulement quand l'année de la frise a des mesures (1850–2025) : la date est celle de
 //       l'application, on ne la choisit pas ici. Jauge verticale : opacité de la couche des mesures sur la Terre. Version
-//       interpolée ou mesurée seule, légende des classes, part de la surface renseignée ; ⓘ ouvre la popup « comment se mesure
-//       cette carte » (index.html).
-// Version 1.0.0
-// Date: [November 03, 2026]
+//       interpolée, moyenne de l'année, légende des classes ; ⓘ ouvre la popup « comment se mesure cette carte » (index.html).
+// Version 1.1.0
+// Date: [December 03, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
@@ -22,7 +21,7 @@
     /** Année de la frise, arrondie à la plus proche : celle des mesures montrées. */
     const anneeMesures = () => Math.round(window.ONGLETS_GRAPHE.anneeFrise());
     const dansMesures = () => anneeMesures() >= H.an0 && anneeMesures() <= H.an1;
-    const version = () => document.querySelector('input[name="anomalies-version"]:checked').value;
+    const VERSION = 'analyse';   // l'interpolée (carte_anomalies.js)
     const opacite = () => Number(jauge.value) / 100;   // la jauge est en %
 
     // Lu par onglets_graphe.js (cartesEpoque, notIRISS) : sur la Terre si dépliée et si l'année de la frise a des mesures ;
@@ -30,7 +29,7 @@
     window.ANOMALIES_MESUREES = {
         allumee: false,
         montree: () => window.ANOMALIES_MESUREES.allumee && dansMesures(),
-        url: () => C.texture(C.champ(version(), anneeMesures()), opacite())
+        url: () => C.texture(C.champ(VERSION, anneeMesures()), opacite())
     };
     const A = window.ANOMALIES_MESUREES;
 
@@ -51,10 +50,9 @@
 
     /** L'année montrée et ce que sa carte couvre. */
     function ecrireBilan() {
-        const c = C.champ(version(), anneeMesures());
+        const c = C.champ(VERSION, anneeMesures());
         annee.textContent = String(anneeMesures());
-        bilan.textContent = 'Surface renseignée ' + Math.round(100 * c.couverture) + ' % · moyenne de ces cases '
-            + signe(c.moyenne, 2) + ' °C';
+        bilan.textContent = 'moyenne ' + signe(c.moyenne, 2) + ' °C';
     }
     /** Visible ou non selon l'année de la frise ; sur la Terre, son bilan. */
     function majBoite() {
@@ -70,10 +68,6 @@
         majBoite();
         window.ONGLETS_GRAPHE.chargerISS();   // dépliée : la carte des mesures ; repliée : celle de l'époque
     });
-    document.querySelectorAll('input[name="anomalies-version"]').forEach((r) => r.addEventListener('change', () => {
-        majBoite();
-        window.ONGLETS_GRAPHE.chargerISS();
-    }));
     jaugeValeur.textContent = jauge.value + ' %';
     jauge.addEventListener('input', () => {
         jaugeValeur.textContent = jauge.value + ' %';
@@ -81,14 +75,16 @@
     });
     // Chaque calcul (clic sur la frise) : l'année a pu changer ; la carte suit par chargerISS (onglets_graphe.js).
     window.IO_LISTENER.on('compute:done', majBoite, 'controle_anomalies');
-    // Sous Temps, au pas de la pile Energies / Atmosphère / Temps (gap de .titre-affichages, index-shell.css) : son rectangle en
-    // px de la page ISS (iss:fenetres, rects[0]), ramené à cette page ; il bouge quand Temps se déplie ou que la pile glisse.
-    window.addEventListener('message', (e) => {
-        if (e.data.type !== 'iss:fenetres') return;
-        const i = document.getElementById('iss-iframe').getBoundingClientRect(), t = e.data.rects[0];
-        boite.style.left = (i.left + t.x) + 'px';
-        boite.style.top = (i.top + t.y + t.h + parseFloat(getComputedStyle(document.getElementById('titre-affichages')).rowGap)) + 'px';
-    });
+    // Sous Energies / Atmosphère, au pas de leur pile (gap de .titre-affichages, index-shell.css) : elle bouge quand l'un se
+    // déplie ou que le panneau change de taille.
+    const pile = document.getElementById('titre-affichages');
+    const placerBoite = () => {
+        const p = pile.getBoundingClientRect();
+        boite.style.left = p.left + 'px';
+        boite.style.top = (p.bottom + parseFloat(getComputedStyle(pile).rowGap)) + 'px';
+    };
+    new ResizeObserver(placerBoite).observe(pile);
+    window.addEventListener('resize', placerBoite);
     document.getElementById('anomalies-info').addEventListener('click', () => { popup.hidden = !popup.hidden; });
     document.getElementById('anomalies-popup-fermer').addEventListener('click', () => { popup.hidden = true; });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') popup.hidden = true; });

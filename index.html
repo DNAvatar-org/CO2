@@ -245,10 +245,10 @@
     <button type="button" id="plein-ecran" class="plein-ecran-btn" title="Plein écran"
         onclick="document.fullscreenElement === null ? document.documentElement.requestFullscreen() : document.exitFullscreen()">⛶</button>
     <!-- Terre en fond : températures MESURÉES (HadCRUT5) de l'année de la frise, plaquées sur la Terre à la place de la carte de
-         l'époque, sous Temps de la page ISS, de 1850 à 2025 seulement (static/mesures/ ; message iss:cartes de
+         l'époque, sous Atmosphère, de 1850 à 2025 seulement (static/mesures/ ; message iss:cartes de
          static/ui/onglets_graphe.js). Les [data-hadcrut] sont remplis depuis les données (window.HADCRUT5). -->
     <div id="anomalies-mesures" class="anomalies-mesures">
-        <div id="anomalies-bascule" class="titre-affichage" title="Plaquer sur la Terre les températures mesurées de l'année de la frise"><button type="button"></button><span>Temperatures mesurees</span></div>
+        <div id="anomalies-bascule" class="titre-affichage" title="Plaquer sur la Terre les températures mesurées de l'année de la frise"><button type="button"></button><span>Mesures</span></div>
         <div class="anomalies-corps">
             <div class="anomalies-jauge" title="Opacité des températures sur la Terre">
                 <span>α</span>
@@ -258,12 +258,10 @@
             <div class="anomalies-contenu">
                 <div class="anomalies-ligne">
                     <span id="anomalies-annee" class="anomalies-annee"></span>
-                    <label><input type="radio" name="anomalies-version" value="analyse" checked> interpolé</label>
-                    <label><input type="radio" name="anomalies-version" value="mesure"> mesuré seul</label>
+                    <span id="anomalies-bilan" class="anomalies-bilan"></span>
                     <button type="button" id="anomalies-info" class="anomalies-info" title="Comment se mesure cette carte">i</button>
                 </div>
                 <div id="anomalies-legende"></div>
-                <div id="anomalies-bilan" class="anomalies-bilan"></div>
             </div>
         </div>
         <div id="anomalies-popup" class="anomalies-popup" hidden>
@@ -286,9 +284,9 @@
                 en mer, le seau de toile remplacé par un seau isolé, puis par la prise d'eau du moteur : chacun crée un saut qui
                 n'est pas du climat. On le repère en comparant chaque série à ses voisines, et on le corrige avant de moyenner.</p>
             <h4>Interpolation</h4>
-            <p>« Mesuré seul » ne colore que les cases qui contiennent des mesures ; les autres restent grises. « Interpolé »
-                remplit aussi les cases vides que les mesures voisines permettent d'estimer, d'après la façon dont les températures
-                varient ensemble. Chaque version est la moyenne de 200 tirages qui représentent l'incertitude.</p>
+            <p>Les cases sans mesure sont remplies quand les mesures voisines permettent de les estimer, d'après la façon dont les
+                températures varient ensemble ; les autres restent grises. La carte est la moyenne de 200 tirages qui représentent
+                l'incertitude.</p>
             <h4>Réanalyse</h4>
             <p>ERA5 (Copernicus, depuis 1940) n'est pas une mesure de plus : un modèle de prévision météo assimile toutes les
                 observations (stations, navires, ballons-sondes, avions, satellites) et calcule l'air à 2 m partout, heure par
