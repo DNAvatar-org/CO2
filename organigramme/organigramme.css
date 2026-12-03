@@ -1370,9 +1370,11 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
 /* Bouton provisoire (pictos_gaz.js) : gaz en molécules ou en images */
 .pictos-gaz-btn {
     position: absolute !important;
-    top: 6px;
-    left: 6px;
-    z-index: 300;
+    top: auto !important;
+    bottom: 6px !important;
+    left: 6px !important;
+    z-index: 2147483647 !important;
+    pointer-events: auto !important;
     width: 30px !important;
     height: 30px !important;
     font-size: 16px !important;
