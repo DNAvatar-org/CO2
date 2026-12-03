@@ -1,8 +1,9 @@
 // File: configOrganigramme.js - Configuration du diagramme de flux énergétique
 // Desc: Données de configuration (nœuds et arcs) pour le diagramme de flux énergétique
-// Version 1.1.70
-// - v1.1.70: les cinq gaz sur un même cercle ; EDS au-dessus de CO₂ ; éventail resserré (0,24 rad) qui se referme quand N₂O
-//   sortirait du cadre ; chaque gaz évite son voisin du dessus ; concentration à gauche, W/m² à droite ou dessous.
+// Version 1.1.71
+// - v1.1.71: sous CERES, EDS, CO₂, H₂O, CH₄, N₂O, O₃ répartis à intervalles égaux sur l'arc qui reste jusqu'au bandeau et au
+//   bas du cadre (recalculé au zoom) ; DSCOVR et CERES tournent vers le haut de la place qu'ils ont ; réglage à la main
+//   (glisser, page hôte) gardé ; gaz : concentration à gauche, W/m² dessous ; crédits 🌍 imagerie passés au pied de page.
 // - v1.1.69: O₃ et N₂O continuent l'éventail de l'autre côté de CH₄, sous la Terre (rangs −1, −2) ; icônes fonts/pics.
 // - v1.1.68: N₂O et O₃ sur une deuxième couronne de l'éventail des gaz (gaz mineurs, derrière CO₂), leurs parts d'EDS par
 //   retrait ; chacun évite les cases de ses voisins (bornesPar) : son angle glisse jusqu'à la première place libre.
@@ -267,7 +268,7 @@ const nodes = [
     },
 
     {//espace1
-     id: 'espace1', bornesPar: ['titre-affichages'], logo: '', logoScale: 1.2, theta: -2.970, rayonPct: 149, radius: 20, fillColor: 'rgba(255, 255, 255, 0)', strokeColor: '', left: [], right: [], top: [], bottom: '', tooltip: 'CERES', radiation: null, zIndex: 14 
+     id: 'espace1', bornesPar: ['titre-affichages', 'cell-soleil', 'cell-geometrie'], logo: '', logoScale: 1.2, theta: -2.970, rayonPct: 149, radius: 20, fillColor: 'rgba(255, 255, 255, 0)', strokeColor: '', left: [], right: [], top: [], bottom: '', tooltip: 'CERES', radiation: null, zIndex: 14 
     },
 
     {//albedo cellule — cercle extérieur toujours blanc alpha 0.5, sans fill
@@ -703,25 +704,25 @@ const nodes = [
     },
 
     {//co2
-    id: 'co2', bornesPar: ['cell-reemis'], type: 'button', readOnly: true, logo: LOGOS.CO2, logoOffsetY: 0, theta: 2.830, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'co2_percent' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'co2_forcing_wm' }], tooltip: 'CO₂', radius: 25, logoScale: 0.7, zIndex: 200, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'co2', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: LOGOS.CO2, logoOffsetY: 0, theta: 2.830, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'co2_percent' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'co2_forcing_wm' }], tooltip: 'CO₂', radius: 25, logoScale: 0.7, zIndex: 200, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//methane
-    id: 'methane', bornesPar: ['cell-h2o', 'bandeau-bas-precision'], type: 'button', readOnly: true, logo: LOGOS.CH4, logoOffsetY: 2, theta: 2.350, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'ch4_percent' }], right: [{ text: '0<br>W/m²', dataId: 'ch4_forcing_wm' }], top: '', bottom: [], tooltip: 'CH₄', zIndex: 200, radius: 35, logoScale: 0.7, logoOffsetY: 2, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'methane', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: LOGOS.CH4, logoOffsetY: 2, theta: 2.350, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'ch4_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'ch4_forcing_wm' }], tooltip: 'CH₄', zIndex: 200, radius: 35, logoScale: 0.7, logoOffsetY: 2, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//h2o
-    id: 'h2o', bornesPar: ['cell-co2'], type: 'button', readOnly: true, logo: LOGOS.H2O, theta: 2.590, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], top: '', bottom: [], tooltip: 'H₂O', zIndex: 200, radius: 20, logoScale: 0.8, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'h2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: LOGOS.H2O, theta: 2.590, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], tooltip: 'H₂O', zIndex: 200, radius: 20, logoScale: 0.8, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },//end h2o
 
     // N₂O et O₃ : concentration en haut (ppb ; colonne en DU pour l'ozone, qui n'a pas de rapport de mélange unique), part
     // d'EDS en bas, comme CO₂ — une colonne étroite, pour que l'éventail se resserre sans que les textes se touchent.
     {//n2o
-    id: 'n2o', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis', 'cell-o3'], type: 'button', readOnly: true, logo: 'fonts/pics/N2O.png', theta: 1.870, rayonPct: 120, left: [], right: [], top: [{ text: '0 ppb', dataId: 'n2o_ppb' }, { text: '0<br>W/m²', dataId: 'n2o_forcing_wm' }], bottom: [], tooltip: 'N₂O', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'n2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/N2O.png', theta: 1.870, rayonPct: 120, left: [], right: [], top: [{ text: '0 ppb', dataId: 'n2o_ppb' }], bottom: [{ text: '0 W/m²', dataId: 'n2o_forcing_wm' }], tooltip: 'N₂O', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//o3
-    id: 'o3', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis'], type: 'button', readOnly: true, logo: 'fonts/pics/O3.png', theta: 2.110, rayonPct: 120, left: [], right: [], top: [{ text: '0 DU', dataId: 'o3_du' }, { text: '0<br>W/m²', dataId: 'o3_forcing_wm' }], bottom: [], tooltip: 'O₃', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'o3', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/O3.png', theta: 2.110, rayonPct: 120, left: [], right: [], top: [{ text: '0 DU', dataId: 'o3_du' }], bottom: [{ text: '0 W/m²', dataId: 'o3_forcing_wm' }], tooltip: 'O₃', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//domSlot action
@@ -740,12 +741,6 @@ const nodes = [
         id: 'credits-paleomap-btn', type: 'button', readOnly: false, logo: '🗺', zIndex: 222, radius: 18, logoScale: 1.1,
         left: [], right: [], top: [{ text: 'PALEOMAP' }], bottom: [{ text: 'C.R. Scotese' }],
         tooltip: 'Crédits cartographiques', fillColor: 'rgba(30,30,30,0.55)', strokeColor: 'rgba(180,180,180,0.4)', strokeSize: 1
-    },
-
-    { // 🌍 crédits de l'imagerie de la Terre (NASA GIBS, Sentinel-2) : à la place du 🗺, visible dès l'an 2000 (timeline.js)
-        id: 'credits-imagerie-btn', type: 'button', readOnly: false, logo: '🌍', zIndex: 222, radius: 18, logoScale: 1.1,
-        left: [], right: [], top: [{ text: 'NASA GIBS' }], bottom: [{ text: 'Sentinel-2' }],
-        tooltip: "Crédits de l'imagerie de la Terre", fillColor: 'rgba(30,30,30,0.55)', strokeColor: 'rgba(180,180,180,0.4)', strokeSize: 1
     },
 
     { // 🎞 + SKIP (cellule id #plot-anim-toggle, flux-cell + span .organigram-logo — organigramme.js) : rangée du bas, après
@@ -943,28 +938,84 @@ const baryEpochs = {
     // comme les boutons, tous à gauche de la Terre (la page ISS laisse cette place, iss:marges) ; glissés à la souris
     // (zoom_terre.js) ; le Soleil évite le titre, posé par-dessus (bornesPar).
     ['espace1', 'espace2', 'soleil'].forEach((id) => autourDeLaTerre(N[id]));
-    // CO₂, H₂O, CH₄ : un éventail. CH₄ en est le pied (son angle : glisser CH₄ tourne l'éventail), H₂O à un écart, CO₂ à deux ;
-    // l'éventail continue de l'autre côté de CH₄, sous la Terre : O₃ à −1 écart, N₂O à −2 (glisser l'un ou l'autre ouvre ou
-    // referme l'éventail) ; une seule distance pour les cinq. theta et rayonPct sont des
-    // accesseurs sur l'éventail : le glisser générique (zoom_terre.js) les écrit comme pour les autres boutons.
-    const eventail = { pied: N.methane.theta, ecart: N.h2o.theta - N.methane.theta, rayonPct: N.methane.rayonPct };
-    const tourner = (v) => { eventail.pied = v; };
-    // écart au pied ramené dans ]−π, π], partagé entre les rangs
-    const ouvrir = (rang) => (v) => { eventail.ecart = Math.atan2(Math.sin(v - eventail.pied), Math.cos(v - eventail.pied)) / rang; };
-    // Angle le plus bas où N₂O (rang −2) tient dans le cadre sans quitter le cercle : son emprise du bas sur le bord du cadre
-    // (côté gauche du cercle) ; le cercle entier tient : aucune limite. L'éventail se resserre alors pour y finir.
-    const angleBas = () => {
-        const T = TERRE_ECRAN, s = (T.cadre().b - N.n2o.emprise.b - T.cy) / T.distanceAutour(Math.PI / 2, eventail.rayonPct);
-        return s >= 1 ? -Infinity : Math.PI - Math.asin(Math.max(-1, s));
+    // Le haut tourne dans le sens horaire (vers le haut, à gauche de la Terre) de ce qu'il a de place : DSCOVR seul, CERES
+    // avec l'albédo, chacun du plus grand angle (par demi-degré, 45° au plus) où, sans glisser, il tient dans le cadre et ne
+    // touche pas ses obstacles (CERES : le Soleil et la Géométrie, qui restent au-dessus de lui). L'arc des gaz, qui part de
+    // CERES, gagne d'autant en bas. Le Soleil garde sa place.
+    // theta lu = angle posé + rotation ; écrit (glisser, page hôte) = l'angle voulu à l'écran, la rotation retirée.
+    const tientA = (n, a) => {
+        const T = TERRE_ECRAN, c = T.cadre(), e = n.emprise, rho = T.distanceAutour(a, n.rayonPct);
+        const x = T.cx + rho * Math.cos(T.versEcran(a)), y = T.cy + rho * Math.sin(T.versEcran(a));
+        return y - e.h >= c.h && x - e.g >= c.g && x + e.d <= c.d
+            && n.obstacles.every((o) => x + e.d <= o.g || x - e.g >= o.d || y + e.b <= o.h || y - e.h >= o.b);
     };
-    const ecart = () => Math.min(eventail.ecart, (eventail.pied - angleBas()) / 2);
-    [['methane', 0, tourner], ['h2o', 1, ouvrir(1)], ['co2', 2, ouvrir(2)], ['o3', -1, ouvrir(-1)], ['n2o', -2, ouvrir(-2)]]
-        .forEach(([id, rang, poser]) => {
-        Object.defineProperty(N[id], 'theta', { enumerable: true, get: () => eventail.pied + rang * ecart(), set: poser });
+    const PAS_ROTATION = Math.PI / 360, ROTATION_MAX = Math.PI / 4;
+    [['espace2'], ['espace1', 'albedo-btn']].forEach((groupe) => {
+        const pose = Object.fromEntries(groupe.map((id) => [id, N[id].theta]));
+        const rotation = () => {
+            let r = 0;
+            while (r + PAS_ROTATION <= ROTATION_MAX && groupe.every((id) => tientA(N[id], pose[id] + r + PAS_ROTATION))) r += PAS_ROTATION;
+            return r;
+        };
+        groupe.forEach((id) => Object.defineProperty(N[id], 'theta', { enumerable: true,
+            get: () => pose[id] + rotation(), set: (v) => { pose[id] = v - rotation(); } }));
+    });
+    // Sous CERES, l'arc qui reste jusqu'au bas du cadre, de haut en bas : EDS, CO₂, H₂O, CH₄, N₂O, O₃, à intervalles égaux —
+    // CERES (son angle) en tête, O₃ au plus bas où tous les gaz tiennent dans le cadre, hors du bandeau du bas, sans quitter
+    // leur cercle (au plus, sous la Terre) ;
+    // un zoom change cet arc, tout s'y répartit de nouveau. Les gaz sont un éventail : CH₄ en est le pied, chaque rang
+    // un écart (H₂O 1, CO₂ 2, l'EDS 3 ; N₂O −1, O₃ −2), une seule distance pour les cinq ; l'EDS garde la sienne.
+    // Réglé à la main (glisser, ou disposition de la page hôte, static/ui/embarque.js : methane puis co2), l'éventail garde
+    // ce réglage : glisser CH₄ le tourne, un autre gaz l'ouvre ou le referme ; l'EDS glissé ou placé garde son angle.
+    const RANGS = { reemis: 3, co2: 2, h2o: 1, methane: 0, n2o: -1, o3: -2 };
+    const eventail = { regle: null, rayonPct: N.methane.rayonPct, angleEds: null };   // regle : { pied, ecart } posé à la main
+    // Angle le plus bas de l'arc (celui d'O₃) : le plus bas où chaque gaz, à sa place sur l'arc ainsi réparti, tient dans le
+    // cadre (son emprise du bas) sans toucher ses obstacles (bornesPar : le bandeau du bas), entre CERES et le dessous de la
+    // Terre (theta = π/2).
+    const GAZ = ['co2', 'h2o', 'methane', 'n2o', 'o3'];
+    const placesSur = (debut, fin) => {
+        const ecart = (debut - fin) / 6;
+        return { pied: fin + 2 * ecart, ecart: ecart };
+    };
+    const angleBas = (debut) => {
+        const T = TERRE_ECRAN, bas = T.cadre().b;
+        const tient = (fin) => {
+            const r = placesSur(debut, fin);
+            return GAZ.every((id) => {
+                const n = N[id], a = r.pied + RANGS[id] * r.ecart, e = n.emprise;
+                const rho = T.distanceAutour(a, eventail.rayonPct), x = T.cx + rho * Math.cos(T.versEcran(a)), y = T.cy + rho * Math.sin(T.versEcran(a));
+                return y + e.b <= bas && n.obstacles.every((o) => x + e.d <= o.g || x - e.g >= o.d || y + e.b <= o.h || y - e.h >= o.b);
+            });
+        };
+        // du dessous de la Terre vers CERES, par demi-degré : le premier angle où tout tient (le bandeau du bas peut couper
+        // l'arc en deux : un arc qui passe à sa droite tient de nouveau plus bas)
+        for (let fin = Math.PI / 2; fin < debut; fin += Math.PI / 360) {
+            if (tient(fin)) return fin;
+        }
+        return debut;
+    };
+    // Six places sur l'arc (EDS … O₃) : écart = arc / 6 ; O₃ au rang −2, sur l'angle le plus bas. Angle de CERES ramené
+    // dans ]π/2, 5π/2] (la gauche de la Terre, où vont ces boutons, autour de π).
+    const reparti = () => {
+        const debut = Math.PI / 2 + ((N.espace1.theta - Math.PI / 2) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+        return placesSur(debut, angleBas(debut));
+    };
+    const reglage = () => (eventail.regle === null ? reparti() : eventail.regle);
+    const regler = () => { eventail.regle = eventail.regle === null ? reparti() : eventail.regle; return eventail.regle; };
+    const tourner = (v) => { regler().pied = v; };
+    // écart au pied ramené dans ]−π, π], partagé entre les rangs
+    const ouvrir = (rang) => (v) => { const r = regler(); r.ecart = Math.atan2(Math.sin(v - r.pied), Math.cos(v - r.pied)) / rang; };
+    GAZ.forEach((id) => {
+        const rang = RANGS[id];
+        Object.defineProperty(N[id], 'theta', { enumerable: true,
+            get: () => { const r = reglage(); return r.pied + rang * r.ecart; }, set: rang === 0 ? tourner : ouvrir(rang) });
         Object.defineProperty(N[id], 'rayonPct', { enumerable: true,
             get: () => eventail.rayonPct, set: (v) => { eventail.rayonPct = v; } });
     });
-    ['reemis', 'co2', 'methane', 'h2o', 'n2o', 'o3', 'albedo-btn'].forEach((id) => autourDeLaTerre(N[id]));
+    Object.defineProperty(N.reemis, 'theta', { enumerable: true,
+        get: () => { const r = reglage(); return eventail.angleEds === null ? r.pied + RANGS.reemis * r.ecart : eventail.angleEds; },
+        set: (v) => { eventail.angleEds = v; } });
+    ['reemis', 'co2', 'h2o', 'methane', 'n2o', 'o3', 'albedo-btn'].forEach((id) => autourDeLaTerre(N[id]));
     // Ondes : leur secteur suit la flèche qu'elles accompagnent, recalculé à chaque dessin [°, 0 = droite, 90 = bas].
     const angleVers = (de, vers) => Math.atan2(vers.y - de.y, vers.x - de.x) * 180 / Math.PI;
     const orienter = (rad, de, vers) => Object.defineProperty(rad, 'rotation', { enumerable: true, get: () => angleVers(de, vers) });

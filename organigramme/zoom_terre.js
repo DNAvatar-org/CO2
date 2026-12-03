@@ -10,7 +10,8 @@
 //       (leur angle et leur distance autour de la Terre) ; la Géométrie suit le Soleil, au bord de son rayonnement ; les ondes
 //       suivent leurs flèches.
 // Version 1.1.17
-// - v1.1.17: gaz mesurés et posés dans l'ordre de leur chaîne d'évitement (CO₂, H₂O, CH₄, O₃, N₂O).
+// - v1.1.17: tout mesuré avant de poser (rotation du haut, arc des gaz) ; un bloc qui contient des cellules (bandeau du bas)
+//   est un obstacle tout entier.
 // - v1.1.16: N₂O et O₃ dans l'éventail des gaz (mesurés, posés, glissés comme CO₂ et H₂O).
 // - v1.1.15: mesuré et posé dès l'initialisation (ZOOM_TERRE.commencer, main.js), plus au premier dessin du calcul : avant, la
 //   page ISS posait sa Terre sur des emprises nulles jusqu'à la fin du premier calcul ; les marges lui sont renvoyées aussitôt.
@@ -42,7 +43,7 @@
     const R_MAX = R0 * 4;   // borne technique (taille du canvas WebGL), pas le cadre
     const PAS = 1.1;   // un cran de molette = ×1,1 sur le rayon
     // cellules posées autour de la Terre (boutons et satellites) ; les 🛰 OBSERVATIONS centrés sur leur satellite
-    const AUTOUR = ['reemis', 'co2', 'h2o', 'methane', 'o3', 'n2o', 'albedo-btn', 'espace1', 'espace2', 'soleil'];
+    const AUTOUR = ['reemis', 'co2', 'methane', 'h2o', 'n2o', 'o3', 'albedo-btn', 'espace1', 'espace2', 'soleil'];
     const SATELLITES = { espace1: 'observation-config-wrap', espace2: 'observation-config-wrap-bas' };
     /** La Géométrie au plus près du Soleil : % du bord de son rayonnement */
     const GEOMETRIE_MIN_PCT = 45;
@@ -115,7 +116,9 @@
      *  de son titre. Cadre simple (le titre « Bilan Radiatif ») : tout entier. Un morceau sans boîte (display: none) ne
      *  compte pas. */
     function boiteVisible(el) {
-        const cercle = el.querySelector('.flux-circle-bg'), boutons = el.classList.contains('organigram-buttons');
+        // une cellule elle-même, pas un bloc qui en contient (le bandeau du bas contient EVENEMENT) : tout entier, lui
+        const cercle = el.classList.contains('flux-cell') ? el.querySelector('.flux-circle-bg') : null;
+        const boutons = el.classList.contains('organigram-buttons');
         const textes = cercle
             ? [...el.querySelectorAll('.flux-label')].filter((l) => l.textContent.trim() !== '')
             : boutons ? [...el.querySelectorAll('.organigram-config-heading')] : [];
@@ -176,8 +179,9 @@
         const o = origine(), st = window.SYNTHESE_SUR_TERRE, b = document.body.style;
         b.setProperty('--synthese-x', (o.x + RT.ref.cx + st.k * RT.ref.R * Math.cos(st.theta)) + 'px');   // sur la Terre ×1
         b.setProperty('--synthese-y', (o.y + RT.ref.cy + st.k * RT.ref.R * Math.sin(st.theta)) + 'px');
+        // tout mesuré avant de poser : la rotation du haut et l'arc des gaz lisent les emprises de plusieurs boutons
+        AUTOUR.forEach(mesurer);
         AUTOUR.forEach((id) => {
-            mesurer(id);
             const n = noeud(id), cell = document.getElementById('cell-' + id);
             cell.style.left = n.x + 'px';
             cell.style.top = n.y + 'px';
