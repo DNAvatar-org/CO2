@@ -945,8 +945,8 @@ const baryEpochs = {
     // comme les boutons, tous à gauche de la Terre (la page ISS laisse cette place, iss:marges) ; glissés à la souris
     // (zoom_terre.js) ; le Soleil évite le titre, posé par-dessus (bornesPar).
     ['espace1', 'espace2', 'soleil'].forEach((id) => autourDeLaTerre(N[id]));
-    // Le haut tourne dans le sens horaire (vers le haut, à gauche de la Terre) de ce qu'il a de place : DSCOVR seul, CERES
-    // avec l'albédo, chacun du plus grand angle (par demi-degré, 45° au plus) où, sans glisser, il tient dans le cadre et ne
+    // Le haut tourne dans le sens horaire (vers le haut, à gauche de la Terre) de ce qu'il a de place : DSCOVR, CERES,
+    // chacun du plus grand angle (par demi-degré, 45° au plus) où, sans glisser, il tient dans le cadre et ne
     // touche pas ses obstacles (CERES : le Soleil et la Géométrie, qui restent au-dessus de lui). L'arc des gaz, qui part de
     // CERES, gagne d'autant en bas. Le Soleil garde sa place.
     // theta lu = angle posé + rotation ; écrit (glisser, page hôte) = l'angle voulu à l'écran, la rotation retirée.
@@ -957,7 +957,7 @@ const baryEpochs = {
             && n.obstacles.every((o) => x + e.d <= o.g || x - e.g >= o.d || y + e.b <= o.h || y - e.h >= o.b);
     };
     const PAS_ROTATION = Math.PI / 360, ROTATION_MAX = Math.PI / 4;
-    [['espace2'], ['espace1', 'albedo-btn']].forEach((groupe) => {
+    [['espace2'], ['espace1']].forEach((groupe) => {
         const pose = Object.fromEntries(groupe.map((id) => [id, N[id].theta]));
         const rotation = () => {
             let r = 0;
@@ -967,6 +967,11 @@ const baryEpochs = {
         groupe.forEach((id) => Object.defineProperty(N[id], 'theta', { enumerable: true,
             get: () => pose[id] + rotation(), set: (v) => { pose[id] = v - rotation(); } }));
     });
+    // L'albédo au pied de la flèche de CERES : son angle, plus l'écart qu'on lui donne (0 ; glissé ou placé par la page
+    // hôte : l'angle voulu, CERES retiré).
+    const albedoCeres = { ecart: 0 };
+    Object.defineProperty(N['albedo-btn'], 'theta', { enumerable: true,
+        get: () => N.espace1.theta + albedoCeres.ecart, set: (v) => { albedoCeres.ecart = v - N.espace1.theta; } });
     // Sous CERES, l'arc qui reste jusqu'au bas du cadre, de haut en bas : EDS, CO₂, H₂O, CH₄, N₂O, O₃, à intervalles égaux —
     // CERES (son angle) en tête, O₃ au plus bas où tous les gaz tiennent dans le cadre, hors du bandeau du bas, sans quitter
     // leur cercle (au plus, sous la Terre) ;
