@@ -6,8 +6,11 @@
 #           (sha256 22cad7964bac3b679ad83bf8a9c83eb66e995898a01eb9e93142087b2d4f6e1f) : CO2_50 à l'âge moyen de chaque étage ;
 #         · antarctica2015co2composite.txt — CO₂, Bereiter et al. 2015 (GRL 42:542), NOAA NCEI ;
 #         · edc-ch4-2008.txt — CH₄, EPICA Dome C, Loulergue et al. 2008 (Nature 453:383), NOAA NCEI.
+#       Écrit aussi window.CLICS_CYAN_RACINES, le CO₂ [kg] des racines des époques à CO₂ PhanDA (lu par configTimeline.js) : PhanDA
+#       est une pression partielle (µatm écrits « ppm » à 1 atm), sa masse est celle qui donne p_CO₂ = x × P_1atm (clics_cyan_page.js).
 #       Usage (depuis CO2/) : python3 -I scripts/histoire/clics_cyan.py scripts/sources/PhanDA_GMSTandCO2_percentiles.csv
 #                             scripts/sources/antarctica2015co2composite.txt scripts/sources/edc-ch4-2008.txt ../API_BILAN/config/clics_cyan.js
+#                             [arguments de run.py : --hote m4 --api bilan_radiatif/<copie>/]
 # Version 1.0.0
 # Date: [November 29, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -16,6 +19,7 @@ import sys, os, json, csv, subprocess, tempfile
 ICI = os.path.dirname(os.path.abspath(__file__))
 CO2_DIR = os.path.abspath(os.path.join(ICI, '..', '..'))
 phanda_csv, co2_txt, ch4_txt, sortie = sys.argv[1:5]
+ARGS_RUN = sys.argv[5:]
 
 phanda = [[float(r['AverageAge']) * 1e6, float(r['CO2_50'])] for r in csv.DictReader(open(phanda_csv, encoding='utf-8'))]
 co2 = [list(map(float, l.split()[:2])) for l in open(co2_txt, encoding='utf-8-sig') if l[:1] in '-0123456789' and len(l.split()) == 3]
@@ -29,7 +33,7 @@ js = 'window.__DONNEES__ = ' + json.dumps({'phanda': phanda, 'co2': co2, 'ch4': 
 with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
     f.write(js)
     tmp = f.name
-r = subprocess.run([sys.executable, '-I', 'scripts/bench_headless/run.py', tmp, '--timeout', '300', '--var', '__R6__'],
+r = subprocess.run([sys.executable, '-I', 'scripts/bench_headless/run.py', tmp, '--timeout', '300', '--var', '__R6__'] + ARGS_RUN,
                    capture_output=True, text=True, cwd=CO2_DIR)
 os.remove(tmp)
 txt = r.stdout
@@ -48,6 +52,8 @@ def bloc(ep, seq, retrait):
         n = e['note']
         corps = "{ '🕰': '%s', '🔺⏳': %r, '🔺⚖️🏭': %s, '🔺⚖️🐄': %s }" % (e['🕰'], e['🔺⏳'], ('%.4e' % e['🔺⚖️🏭']), ('%.4e' % e['🔺⚖️🐄']))
         com = '→ %s : CO₂ %s ppm (%s), CH₄ %s ppb' % (date(n['age']), fr(n['co2'], 1).replace('.', ','), n['src'], round(n['ch4']))
+        if n['src'] == 'PhanDA':
+            com += ' ; p_CO₂ %s Pa, %s ppm d\'air sec à %s Pa' % (fr(n['air']['p'], 2).replace('.', ','), fr(n['air']['x'], 1).replace('.', ','), fr(n['air']['P'], 0))
         o2 = DELTA_O2.get((ep, round(n['age'] / 1e6, 3)))
         if o2 is not None:
             corps = corps[:-2] + ", '🔺⚖️🫁': %.4e }" % o2[0]
@@ -56,8 +62,18 @@ def bloc(ep, seq, retrait):
         print('%s %s' % (e['🕰'], com), file=sys.stderr)
     return '\n'.join(lignes)
 
+P_1ATM = res.pop('P_1ATM')
+racines = []
+for ep, v in res.items():
+    rc = v['racine'] if 'racine' in v else next(iter(v.values()))['racine']
+    racines.append("    '%s': %.4e,   // p_CO₂ %s Pa = %s ppm de PhanDA × P_1atm ; air sec %s Pa → %s ppm d'air sec" % (
+        ep, rc['kg'], fr(rc['air']['p'], 3).replace('.', ','), fr(rc['regle'], 1).replace('.', ','),
+        fr(rc['air']['P'], 0), fr(rc['air']['x'], 1).replace('.', ',')))
+    print('racine %s : PhanDA %.1f ppm → p_CO₂ %.3f Pa, P_sec %.0f Pa, x %.1f ppm, %.4e kg' % (ep, rc['regle'], rc['air']['p'], rc['air']['P'], rc['air']['x'], rc['kg']), file=sys.stderr)
 out = []
 for ep, v in res.items():
+    if ep == '💀':
+        continue
     if 'clics' in v:
         rc = v['racine']
         out.append("    '%s': [   // racine : CO₂ %s ppm (règle à ▶ : %s), CH₄ %d ppb ; %d clics\n%s\n    ]" % (
@@ -80,10 +96,14 @@ entete = """// File: API_BILAN/config/clics_cyan.js
 //       (Judd et al. 2024, CO2_50 en ln entre étages) au-delà ; CH₄ : carottes (Loulergue et al. 2008) sur 🦣, règle de Beerling et
 //       al. 2011 de 🍄 à 🏔 (encadré « CH₄ DES ÉPOQUES »), inchangé ailleurs. ⚠️ Des MESURES imposées : le moteur n'a pas de cycle
 //       long du carbone (dégazage, altération) — à ce CO₂ mesuré, quelle température.
+//       CO₂ de PhanDA : une PRESSION PARTIELLE (pCO₂ des proxys, µatm écrits « ppm » à 1 atm), tenue à p_CO₂ = x × P_1atm (P_1atm :
+//       l'air sec de 📱) à la pression de l'époque ; window.CLICS_CYAN_RACINES : le CO₂ des racines, de même.
 //       Engendré par CO2/scripts/histoire/clics_cyan.py — ne pas éditer.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 window.CLICS_CYAN = {
 """
-open(sortie, 'w', encoding='utf-8').write(entete + ',\n'.join(out) + '\n};\n')
+pied = "\n// CO₂ [kg] des racines des époques à CO₂ PhanDA (configTimeline.js) — P_1atm = %s Pa (air sec de 📱).\nwindow.CLICS_CYAN_RACINES = {\n%s\n};\n" % (
+    fr(P_1ATM, 1), '\n'.join(racines))
+open(sortie, 'w', encoding='utf-8').write(entete + ',\n'.join(out) + '\n};\n' + pied)
 print('écrit : ' + sortie, file=sys.stderr)

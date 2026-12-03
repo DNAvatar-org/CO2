@@ -11,7 +11,11 @@
 //       âges moyens des étages, comme la courbe cyan, tenu au plus proche hors du domaine ; CH₄ : carottes (Loulergue et al. 2008)
 //       sur 🦣, la règle de l'encadré « CH₄ DES ÉPOQUES » (Beerling et al. 2011) de 🍄 à 🏔, sinon celui de la racine (inchangé).
 //       Masses = fraction molaire d'air sec × moles d'air sec (N₂ et O₂ de l'époque, plus l'O₂ porté par les clics déjà arrivés
-//       — window.__DONNEES__.o2 —, plus le CO₂ et le CH₄) × masse molaire : le ppm mesuré est celui de l'air d'après le clic.
+//       — window.__DONNEES__.o2 —, plus le CO₂ et le CH₄) × masse molaire : le ppm mesuré est celui de l'air d'après le clic —
+//       sauf le CO₂ de PhanDA, une PRESSION PARTIELLE (pCO₂ en µatm écrite « ppm » à 1 atm : phytane, bore, alcénones par la loi
+//       de Henry, réservoir de COPSE en PAL ; Judd et al. 2024, Witkowski et al. 2018, Bergman et al. 2004) : sa masse est celle
+//       qui donne p_CO₂ = x_PhanDA × P_1atm à la pression de l'air sec de l'époque, P_1atm étant celle de l'air sec de 📱 (moteur).
+//       Aussi la racine de chaque époque à CO₂ PhanDA (window.CLICS_CYAN_RACINES, lue par configTimeline.js).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
 (function () { try {
@@ -94,6 +98,31 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         const n = nFixe / (1 - x1 - x2);
         return { co2: x1 * n * C.M_CO2, ch4: x2 * n * C.M_CH4 };
     };
+    // ── CO₂ de PhanDA : pression partielle ──────────────────────────────────────────────────────────────────────────────
+    const aire = (E) => 4 * Math.PI * Math.pow(E['📐'] * 1000, 2);
+    const P = epoque('📱'), P_1ATM = (P['⚖️🏭'] + P['⚖️🐄'] + P['⚖️🫁'] + P['⚖️💨']) * P['🍎'] / aire(P);   // [Pa] air sec de 📱 : le « 1 atm » des proxys
+    /** Masses [kg] de CO₂ et de CH₄ de l'époque E dont l'air sec porte p_CO₂ = xp × P_1ATM [Pa] ; CH₄ : fraction x2 de l'air sec, ou
+     *  la masse de la racine (x2 null). p_CO₂ = (n_CO₂/n_sec) · m_sec · g/aire dépend de m_CO₂ : point fixe, contractant de rapport
+     *  ≈ x·M_CO₂/M̄ (< 0,01 sous 3 000 ppm). */
+    const massesPression = (E, xp, x2, mO2) => {
+        const mFixe = E['⚖️💨'] + E['⚖️🫁'] + mO2, nFixe = E['⚖️💨'] / C.M_N2 + (E['⚖️🫁'] + mO2) / C.M_O2, pCO2 = xp * P_1ATM;
+        let nCO2 = xp * nFixe, k = 0, d = 1;
+        for (; d > 1e-13; k++) {
+            if (k === 100) throw new Error('[clics_cyan] ' + E['📅'] + ' : p_CO₂ sans point fixe après 100 itérations (écart ' + d + ')');
+            const nCH4 = x2 === null ? E['⚖️🐄'] / C.M_CH4 : x2 * (nFixe + nCO2) / (1 - x2);
+            const nSec = nFixe + nCO2 + nCH4, mSec = mFixe + nCO2 * C.M_CO2 + nCH4 * C.M_CH4;
+            const n = pCO2 * aire(E) / (E['🍎'] * mSec / nSec);
+            d = Math.abs(n - nCO2) / n; nCO2 = n;
+        }
+        const nCH4 = x2 === null ? E['⚖️🐄'] / C.M_CH4 : x2 * (nFixe + nCO2) / (1 - x2);
+        return { co2: nCO2 * C.M_CO2, ch4: x2 === null ? E['⚖️🐄'] : nCH4 * C.M_CH4 };
+    };
+    /** Air sec de E aux masses m (O₂ porté mO2) : fraction molaire de CO₂ [ppm], pression [Pa], p_CO₂ [Pa]. */
+    const air = (E, m, mO2) => {
+        const n = E['⚖️💨'] / C.M_N2 + (E['⚖️🫁'] + mO2) / C.M_O2 + m.co2 / C.M_CO2 + m.ch4 / C.M_CH4;
+        const Ps = (E['⚖️💨'] + E['⚖️🫁'] + mO2 + m.co2 + m.ch4) * E['🍎'] / aire(E);
+        return { x: m.co2 / C.M_CO2 / n * 1e6, P: Ps, p: m.co2 / C.M_CO2 / n * Ps };
+    };
     const ppm = (E, m, mO2) => {
         const n = E['⚖️💨'] / C.M_N2 + (E['⚖️🫁'] + mO2) / C.M_O2 + m.co2 / C.M_CO2 + m.ch4 / C.M_CH4;
         return { co2: m.co2 / C.M_CO2 / n * 1e6, ch4: m.ch4 / C.M_CH4 / n * 1e9 };
@@ -103,22 +132,23 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     const tol = (x) => Math.max(1, Math.abs(x) * 1e-6);
     const sequence = (id, cle, arrivees) => {
         const E = epoque(id), W = E['🕰'], debut = age(E, E['▶']), fin = age(E, E['◀']);
-        const racine = { co2: E['⚖️🏭'], ch4: E['⚖️🐄'] }, r0 = ppm(E, racine, 0);
+        const racine = massesPression(E, co2(debut).ppm * 1e-6, null, 0), r0 = ppm(E, racine, 0);
         const ds = arrivees.concat([fin]);
         let prec = racine, depart = debut;
         const out = ds.map((a, k) => {
-            const mO2 = o2Porte(id, a), c = co2(a), m = ch4(id, a, c.ppm), mm = masses(E, c.ppm * 1e-6, m === null ? null : m * 1e-9, mO2);
+            const mO2 = o2Porte(id, a), c = co2(a), m = ch4(id, a, c.ppm), x2 = m === null ? null : m * 1e-9;
+            const mm = c.src === 'PhanDA' ? massesPression(E, c.ppm * 1e-6, x2, mO2) : masses(E, c.ppm * 1e-6, x2, mO2);
             const derniere = k === ds.length - 1;
             const e = { '🕰': derniere && '🎇' in W && '⏩' in W['🎇'] ? '🎇' : cle, '🔺⏳': Number(((depart - a) / 1e6).toFixed(6)),
                 '🔺⚖️🏭': Number((mm.co2 - prec.co2).toPrecision(5)), '🔺⚖️🐄': Number((mm.ch4 - prec.ch4).toPrecision(5)),
-                note: { age: a, co2: c.ppm, src: c.src, ch4: ppm(E, mm, mO2).ch4 } };
+                note: { age: a, co2: c.ppm, src: c.src, ch4: ppm(E, mm, mO2).ch4, air: air(E, mm, mO2) } };
             prec = { co2: prec.co2 + e['🔺⚖️🏭'], ch4: prec.ch4 + e['🔺⚖️🐄'] };
             depart = a;
             return e;
         });
         const somme = out.reduce((s, e) => s + e['🔺⏳'], 0), duree = Math.abs(E['▶'] - E['◀']) / 1e6;
         if (Math.abs(somme - duree) > 1e-9) throw new Error('[clics_cyan] ' + id + ' ' + cle + ' : Σ🔺⏳ = ' + somme + ' Ma ≠ durée ' + duree);
-        return { racine: { co2: r0.co2, ch4: r0.ch4, regle: co2(debut).ppm }, clics: out };
+        return { racine: { co2: r0.co2, ch4: r0.ch4, regle: co2(debut).ppm, kg: racine.co2, air: air(E, racine, 0) }, clics: out };
     };
     const res = {};
     for (const id of EPOQUES) {
@@ -128,5 +158,11 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         if (id === '🦣') res[id] = { '🐾': sequence(id, '🐾', arrivees), '🦘': sequence(id, '🦘', [DMG_AN]) };
         else res[id] = sequence(id, '💫', arrivees);
     }
+    // Racines à CO₂ PhanDA sans clics : 💀 (CO₂ de la règle à ▶).
+    for (const id of ['💀']) {
+        const E = epoque(id), a = age(E, E['▶']), r = massesPression(E, co2(a).ppm * 1e-6, null, 0);
+        res[id] = { racine: { co2: ppm(E, r, 0).co2, ch4: ppm(E, r, 0).ch4, regle: co2(a).ppm, kg: r.co2, air: air(E, r, 0) } };
+    }
+    res.P_1ATM = P_1ATM;
     window.__R6__ = res; window.__PROG__ = 'done';
 } catch (e) { window.__ERR__ = String(e.stack); window.__PROG__ = 'error'; } })();
