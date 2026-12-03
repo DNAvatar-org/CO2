@@ -1,6 +1,6 @@
 /* File: organigramme/organigramme.css - Styles pour le diagramme de flux énergétique
 // Desc: Feuille de style CSS pour l'organigramme de flux énergétique
-// Version 1.0.93
+// Version 1.0.94 — 🗺 crédits PALEOMAP au coin bas-gauche, comme le 🌍
 // - v1.0.93 (2026-11-17): réglage « Précision » du bandeau du bas.
 // - v1.0.92 (2026-10-22): Atmosphère off garde EDS (logo et nom) ; Energies off cache aussi le Soleil et les deux 🛰.
 // - v1.0.91 (2026-10-17): Atmosphère off cache aussi la boule à facettes ; ⚗ DETAILS invisible (Energies / Atmosphère sous l'époque) ; 🛰 sans titre ; logo Géométrie tourné par zoom_terre.js.
@@ -300,19 +300,10 @@
     cursor: pointer;
 }
 
-/* Colonne EVENEMENT : le 🗺 crédits PALEOMAP posé au-dessus, hors flux (n'abaisse pas EVENEMENT) */
+/* Colonne EVENEMENT */
 #bandeau-bas-evenement {
     position: relative;
     display: flex;
-    pointer-events: none;
-}
-#bandeau-bas-evenement > #cell-credits-paleomap-btn {
-    position: absolute !important;
-    left: 0 !important;
-    top: auto !important;
-    bottom: 100%;
-    transform: none !important;
-    margin: 0 -90px -18px;
     pointer-events: none;
 }
 #bandeau-bas-evenement > .flux-cell {
@@ -323,8 +314,9 @@
     margin: 0 -90px -40px;
     pointer-events: none;
 }
-/* 🌍 crédits de l'imagerie (main.js poserBandeauBas : dans .flux-diagram-wrapper) : libre, sous le coin bas-gauche de
-   l'organigramme, par-dessus le pied de page */
+/* 🗺 crédits PALEOMAP et 🌍 crédits de l'imagerie (main.js poserBandeauBas : dans .flux-diagram-wrapper) : libres, sous le
+   coin bas-gauche de l'organigramme, par-dessus le pied de page ; jamais visibles ensemble (timeline.js) */
+.flux-diagram-wrapper > #cell-credits-paleomap-btn,
 .flux-diagram-wrapper > #cell-credits-imagerie-btn {
     position: absolute !important;
     left: 0 !important;

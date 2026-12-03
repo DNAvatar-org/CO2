@@ -1,7 +1,7 @@
 // ============================================================================
 // File: main.js - Logique principale de la simulation
 // Desc: En français, dans l'architecture, je suis le module principal de simulation
-// Version 1.3.9
+// Version 1.3.10 — 🗺 crédits PALEOMAP posés comme le 🌍
 // - v1.3.9: ZOOM_TERRE.commencer à l'initialisation (organigramme posé avant le premier calcul).
 // - v1.3.8: réglage « Précision » posé dans le bandeau du bas (ui/precision.js) ; boutons radio morts retirés.
 // - v1.3.7: le clic ⚫ du démarrage passe par DEMARRAGE.lancer (page seule : après l'ISS et sa Terre posée).
@@ -2622,17 +2622,16 @@ function runMainInit() {
                 /** Bandeau du bas (html/visu_radiatif.html) : EVENEMENT et SKIP, cellules de l'organigramme, rangés après ⚗ DETAILS
                  *  (EVENEMENT y est monté par son appendParentSelector ; append le remet à sa place s'il y est déjà). */
                 window.poserBandeauBas = function () {
-                    // EVENEMENT dans une colonne : 🗺 crédits posés au-dessus, hors flux (titres de la rangée alignés)
                     const colonne = document.createElement('div');
                     colonne.id = 'bandeau-bas-evenement';
-                    colonne.append(document.getElementById('cell-credits-paleomap-btn'),
-                        document.getElementById('cell-timeline-scenario-logos'));
+                    colonne.append(document.getElementById('cell-timeline-scenario-logos'));
                     document.getElementById('bandeau-bas-ligne').append(colonne,
                         document.getElementById('plot-anim-toggle'), window.PRECISION.cellule(),
                         document.getElementById('pictos-gaz-btn'));   // bouton provisoire : gaz en molécules ou en images (pictos_gaz.js)
-                    // 🌍 crédits de l'imagerie : sous le coin bas-gauche de l'organigramme, par-dessus le pied de page (hors de
-                    // #flux-diagram, qui coupe ce qui le dépasse ; son enveloppe a le même cadre)
-                    document.querySelector('.flux-diagram-wrapper').append(document.getElementById('cell-credits-imagerie-btn'));
+                    // 🗺 et 🌍 crédits des images : sous le coin bas-gauche de l'organigramme, par-dessus le pied de page (hors de
+                    // #flux-diagram, qui coupe ce qui le dépasse ; son enveloppe a le même cadre) — jamais visibles ensemble
+                    document.querySelector('.flux-diagram-wrapper').append(document.getElementById('cell-credits-paleomap-btn'),
+                        document.getElementById('cell-credits-imagerie-btn'));
                     window.updateCreditsVisibility();
                 };
                 window.updateThreePlayIndicator();

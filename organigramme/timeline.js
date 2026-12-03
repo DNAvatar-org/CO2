@@ -1,6 +1,6 @@
 /* File: timeline.js - Gestion de la timeline et de l'horloge
  * Desc: En français, dans l'architecture, je suis le module de gestion de la timeline
- * Version 1.1.2
+ * Version 1.1.3 — plus de crédit PALEOMAP en texte dans le pied de page
  * Date: 2026-10-18
  * Copyright 2026 DNAvatar.org - Arnaud Maignan
 * logs :
@@ -142,16 +142,14 @@ const PALEOMAP_CREDITS_MIN_MA = -750;
 const PALEOMAP_CREDITS_MAX_MA = -2;
 const IMAGERIE_CREDITS_MIN_YEAR = 2000;   // dès l'an 2000 la Terre de l'onglet ISS est la vraie (NASA GIBS, Sentinel-2)
 
-/** Crédits des images, chacun seulement quand ses images sont à l'écran : PALEOMAP de −750 à −2 Ma (pied de page et
- *  bouton 🗺), NASA GIBS / Sentinel-2 dès l'an 2000 (bouton 🌍 seul, sous l'organigramme). */
+/** Crédits des images, chacun seulement quand ses images sont à l'écran : PALEOMAP de −750 à −2 Ma (bouton 🗺),
+ *  NASA GIBS / Sentinel-2 dès l'an 2000 (bouton 🌍) ; tous deux sous le coin bas-gauche de l'organigramme. */
 function updateCreditsVisibility() {
     const years = getTimelineCurrentYears();
     const ma = getTimelineCurrentMa();
     const year = timelineEpochIsForward(getEpochAtTimelineIndex()) ? years : -years;
     const paleomap = ma >= PALEOMAP_CREDITS_MIN_MA && ma <= PALEOMAP_CREDITS_MAX_MA;
     const imagerie = year >= IMAGERIE_CREDITS_MIN_YEAR;
-    document.getElementById('credits-paleomap').style.display = paleomap ? '' : 'none';
-    document.getElementById('credits-cartes').style.display = paleomap ? '' : 'none';
     document.getElementById('cell-credits-paleomap-btn').style.visibility = paleomap ? 'visible' : 'hidden';
     document.getElementById('cell-credits-imagerie-btn').style.visibility = imagerie ? 'visible' : 'hidden';
 }
