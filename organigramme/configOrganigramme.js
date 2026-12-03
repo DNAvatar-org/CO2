@@ -713,7 +713,7 @@ const nodes = [
     },
 
     {//h2o
-    id: 'h2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/H2O.png', theta: 2.590, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], tooltip: 'H₂O', zIndex: 200, radius: 27, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'h2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/H2O.png', theta: 2.590, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], tooltip: 'H₂O', zIndex: 200, radius: 23, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },//end h2o
 
     // N₂O et O₃ : concentration en haut (ppb ; colonne en DU pour l'ozone, qui n'a pas de rapport de mélange unique), part

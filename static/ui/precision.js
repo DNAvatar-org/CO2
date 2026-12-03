@@ -24,7 +24,6 @@ window.PRECISION = (function () {
         titre.textContent = 'Précision';
         const liste = document.createElement('select');
         liste.className = 'bandeau-bas-precision__liste';
-        liste.setAttribute('aria-label', 'Précision du calcul');
         for (const c of CHOIX) {
             const o = document.createElement('option');
             o.value = String(c.k);

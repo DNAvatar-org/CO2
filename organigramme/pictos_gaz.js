@@ -2,7 +2,7 @@
 // Desc: Bouton provisoire : les gaz de l'organigramme (CO₂, CH₄, H₂O, N₂O, O₃) en molécules (X.png)
 //       ou en images représentatives (_X.png). Change la config des nœuds ET l'image déjà posée,
 //       pour qu'un organigramme reconstruit garde le mode choisi.
-// Version 1.0.0
+// Version 1.1.0 — le bouton montre le mode proposé ; rangé à droite de Précision (main.js poserBandeauBas)
 // Date: [December 03, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 
@@ -25,9 +25,9 @@
             document.querySelector('#cell-' + id + ' .flux-circle-bg img').src = chemin;
         }
         const bouton = document.getElementById('pictos-gaz-btn');
-        bouton.textContent = molecules ? '⚛️' : '🐄';
-        bouton.setAttribute('aria-pressed', String(molecules));
-        bouton.setAttribute('data-tooltip', molecules ? 'Gaz en molécules — cliquer pour les images' : 'Gaz en images — cliquer pour les molécules');
+        // Le bouton montre le mode qu'il propose : 🐄 (images) quand les gaz sont en molécules, ⚛️ (molécules) sinon.
+        bouton.textContent = molecules ? '🐄' : '⚛️';
+        bouton.setAttribute('data-tooltip', molecules ? 'Afficher les gaz en images' : 'Afficher les gaz en molécules');
     }
 
     window.basculerPictosGaz = basculerPictosGaz;
