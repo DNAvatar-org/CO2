@@ -319,10 +319,21 @@
     margin: 0 -90px -40px;
     pointer-events: none;
 }
-/* Libellés PALEOMAP / Scotese : cyan des ppm, visibles même si ⚗ / 🛰 masquent les autres libellés */
+/* 🌍 crédits de l'imagerie (main.js poserBandeauBas : dans .flux-diagram-wrapper) : libre, sous le coin bas-gauche de
+   l'organigramme, par-dessus le pied de page */
+.flux-diagram-wrapper > #cell-credits-imagerie-btn {
+    position: absolute !important;
+    left: 0 !important;
+    top: 100% !important;
+    transform: none !important;
+    margin-left: -80px;   /* la case vide de gauche de la cellule : le logo près du coin */
+    pointer-events: auto;
+}
+/* Libellés PALEOMAP / Scotese et NASA GIBS / Sentinel-2 : cyan des ppm, visibles même si ⚗ / 🛰 masquent les autres libellés */
 #cell-credits-paleomap-btn .flux-label,
 #flux-diagram.hide-organigram-arrows #cell-credits-paleomap-btn .flux-label,
-#flux-diagram.hide-organigram-observation-metrics #cell-credits-paleomap-btn .flux-label {
+#flux-diagram.hide-organigram-observation-metrics #cell-credits-paleomap-btn .flux-label,
+#cell-credits-imagerie-btn .flux-label {
     visibility: inherit !important;
     color: rgb(135, 206, 250) !important;
     border-color: rgb(173, 216, 230) !important;

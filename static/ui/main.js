@@ -2629,6 +2629,9 @@ function runMainInit() {
                         document.getElementById('cell-timeline-scenario-logos'));
                     document.getElementById('bandeau-bas-ligne').append(colonne,
                         document.getElementById('plot-anim-toggle'), window.PRECISION.cellule());
+                    // 🌍 crédits de l'imagerie : sous le coin bas-gauche de l'organigramme, par-dessus le pied de page (hors de
+                    // #flux-diagram, qui coupe ce qui le dépasse ; son enveloppe a le même cadre)
+                    document.querySelector('.flux-diagram-wrapper').append(document.getElementById('cell-credits-imagerie-btn'));
                     window.updateCreditsVisibility();
                 };
                 window.updateThreePlayIndicator();

@@ -718,11 +718,11 @@ const nodes = [
     // N₂O et O₃ : concentration en haut (ppb ; colonne en DU pour l'ozone, qui n'a pas de rapport de mélange unique), part
     // d'EDS en bas, comme CO₂ — une colonne étroite, pour que l'éventail se resserre sans que les textes se touchent.
     {//n2o
-    id: 'n2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/N2O.png', theta: 1.870, rayonPct: 120, left: [], right: [], top: [{ text: '0 ppb', dataId: 'n2o_ppb' }], bottom: [{ text: '0 W/m²', dataId: 'n2o_forcing_wm' }], tooltip: 'N₂O', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'n2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/N2O.png', theta: 1.870, rayonPct: 120, left: [{ text: '0 ppb', dataId: 'n2o_ppb' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'n2o_forcing_wm' }], tooltip: 'N₂O', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//o3
-    id: 'o3', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/O3.png', theta: 2.110, rayonPct: 120, left: [], right: [], top: [{ text: '0 DU', dataId: 'o3_du' }], bottom: [{ text: '0 W/m²', dataId: 'o3_forcing_wm' }], tooltip: 'O₃', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'o3', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/O3.png', theta: 2.110, rayonPct: 120, left: [{ text: '0 DU', dataId: 'o3_du' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'o3_forcing_wm' }], tooltip: 'O₃', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//domSlot action
@@ -741,6 +741,13 @@ const nodes = [
         id: 'credits-paleomap-btn', type: 'button', readOnly: false, logo: '🗺', zIndex: 222, radius: 18, logoScale: 1.1,
         left: [], right: [], top: [{ text: 'PALEOMAP' }], bottom: [{ text: 'C.R. Scotese' }],
         tooltip: 'Crédits cartographiques', fillColor: 'rgba(30,30,30,0.55)', strokeColor: 'rgba(180,180,180,0.4)', strokeSize: 1
+    },
+
+    { // 🌍 crédits de l'imagerie de la Terre (NASA GIBS, Sentinel-2) : libre sous le coin bas-gauche de l'organigramme, par-dessus
+      // le pied de page (main.js poserBandeauBas, organigramme.css), visible dès l'an 2000 (timeline.js)
+        id: 'credits-imagerie-btn', type: 'button', readOnly: false, logo: '🌍', zIndex: 222, radius: 18, logoScale: 1.1,
+        left: [], right: [], top: [{ text: 'NASA GIBS' }], bottom: [{ text: 'Sentinel-2' }],
+        tooltip: "Crédits de l'imagerie de la Terre", fillColor: 'rgba(30,30,30,0.55)', strokeColor: 'rgba(180,180,180,0.4)', strokeSize: 1
     },
 
     { // 🎞 + SKIP (cellule id #plot-anim-toggle, flux-cell + span .organigram-logo — organigramme.js) : rangée du bas, après
