@@ -1,6 +1,8 @@
 // File: configOrganigramme.js - Configuration du diagramme de flux énergétique
 // Desc: Données de configuration (nœuds et arcs) pour le diagramme de flux énergétique
-// Version 1.1.69
+// Version 1.1.70
+// - v1.1.70: les cinq gaz sur un même cercle ; EDS au-dessus de CO₂ ; éventail resserré (0,24 rad) qui se referme quand N₂O
+//   sortirait du cadre ; chaque gaz évite son voisin du dessus ; concentration à gauche, W/m² à droite ou dessous.
 // - v1.1.69: O₃ et N₂O continuent l'éventail de l'autre côté de CH₄, sous la Terre (rangs −1, −2) ; icônes fonts/pics.
 // - v1.1.68: N₂O et O₃ sur une deuxième couronne de l'éventail des gaz (gaz mineurs, derrière CO₂), leurs parts d'EDS par
 //   retrait ; chacun évite les cases de ses voisins (bornesPar) : son angle glisse jusqu'à la première place libre.
@@ -697,29 +699,29 @@ const nodes = [
     },
     // EDS : angleInit anime l’ouverture masquée 210→340 (secteur visible 150°→20°), pas la direction. Le faisceau vise la Terre (rotation : parametrerParLeRayon).
     {//📛 reemis
-     id: 'reemis', bornesPar: ['observation-config-wrap-bas'], logo: LOGOS.EDS, zIndex: 36, theta: 2.701, rayonPct: 148, radius: 20, logoScale: 0.7, fillColor: 'rgba(255, 0, 0, 0)', strokeColor: 'rgba(255, 0, 0, 0)', strokeSize: 1, left: [], right: '', top: '', bottom: { text: 'Effet de<br>Serre', dataId: 'forcing_label' }, tooltip: 'Effet de Serre', radiation: { numCircles: 8, maxRadius: 100, angleInit: 210, openingAngle: 340, color: 'red', strokeSize: 2 } 
+     id: 'reemis', bornesPar: ['observation-config-wrap-bas', 'titre-affichages'], logo: LOGOS.EDS, zIndex: 36, theta: 3.080, rayonPct: 148, radius: 20, logoScale: 0.7, fillColor: 'rgba(255, 0, 0, 0)', strokeColor: 'rgba(255, 0, 0, 0)', strokeSize: 1, left: [], right: '', top: '', bottom: { text: 'Effet de<br>Serre', dataId: 'forcing_label' }, tooltip: 'Effet de Serre', radiation: { numCircles: 8, maxRadius: 100, angleInit: 210, openingAngle: 340, color: 'red', strokeSize: 2 } 
     },
 
     {//co2
-    id: 'co2', bornesPar: [], type: 'button', readOnly: true, logo: LOGOS.CO2, logoOffsetY: 0, theta: 2.943, rayonPct: 120, left: [], right: [], top: [{ text: '0 ppm', dataId: 'co2_percent' }], bottom: [{ text: '0 W/m²', dataId: 'co2_forcing_wm' }], tooltip: 'CO₂', radius: 25, logoScale: 0.7, zIndex: 200, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'co2', bornesPar: ['cell-reemis'], type: 'button', readOnly: true, logo: LOGOS.CO2, logoOffsetY: 0, theta: 2.830, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'co2_percent' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'co2_forcing_wm' }], tooltip: 'CO₂', radius: 25, logoScale: 0.7, zIndex: 200, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//methane
-    id: 'methane', bornesPar: [], type: 'button', readOnly: true, logo: LOGOS.CH4, logoOffsetY: 2, theta: 2.147, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'ch4_percent' }], right: [], top: '', bottom: [{ text: '0<br>W/m²', dataId: 'ch4_forcing_wm' }], tooltip: 'CH₄', zIndex: 200, radius: 35, logoScale: 0.7, logoOffsetY: 2, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'methane', bornesPar: ['cell-h2o', 'bandeau-bas-precision'], type: 'button', readOnly: true, logo: LOGOS.CH4, logoOffsetY: 2, theta: 2.350, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'ch4_percent' }], right: [{ text: '0<br>W/m²', dataId: 'ch4_forcing_wm' }], top: '', bottom: [], tooltip: 'CH₄', zIndex: 200, radius: 35, logoScale: 0.7, logoOffsetY: 2, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//h2o
-    id: 'h2o', bornesPar: [], type: 'button', readOnly: true, logo: LOGOS.H2O, theta: 2.545, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], tooltip: 'H₂O', zIndex: 200, radius: 20, logoScale: 0.8, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'h2o', bornesPar: ['cell-co2'], type: 'button', readOnly: true, logo: LOGOS.H2O, theta: 2.590, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], top: '', bottom: [], tooltip: 'H₂O', zIndex: 200, radius: 20, logoScale: 0.8, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },//end h2o
 
     // N₂O et O₃ : concentration en haut (ppb ; colonne en DU pour l'ozone, qui n'a pas de rapport de mélange unique), part
     // d'EDS en bas, comme CO₂ — une colonne étroite, pour que l'éventail se resserre sans que les textes se touchent.
     {//n2o
-    id: 'n2o', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis'], type: 'button', readOnly: true, logo: 'fonts/pics/N2O.png', theta: 1.350, rayonPct: 120, left: [], right: [], top: [{ text: '0 ppb', dataId: 'n2o_ppb' }], bottom: [{ text: '0 W/m²', dataId: 'n2o_forcing_wm' }], tooltip: 'N₂O', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'n2o', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis', 'cell-o3'], type: 'button', readOnly: true, logo: 'fonts/pics/N2O.png', theta: 1.870, rayonPct: 120, left: [], right: [], top: [{ text: '0 ppb', dataId: 'n2o_ppb' }, { text: '0<br>W/m²', dataId: 'n2o_forcing_wm' }], bottom: [], tooltip: 'N₂O', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//o3
-    id: 'o3', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis', 'cell-n2o'], type: 'button', readOnly: true, logo: 'fonts/pics/O3.png', theta: 1.750, rayonPct: 120, left: [], right: [], top: [{ text: '0 DU', dataId: 'o3_du' }], bottom: [{ text: '0 W/m²', dataId: 'o3_forcing_wm' }], tooltip: 'O₃', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'o3', bornesPar: ['titre-affichages', 'anomalies-bascule', 'cell-co2', 'cell-h2o', 'cell-methane', 'cell-albedo-btn', 'cell-reemis'], type: 'button', readOnly: true, logo: 'fonts/pics/O3.png', theta: 2.110, rayonPct: 120, left: [], right: [], top: [{ text: '0 DU', dataId: 'o3_du' }, { text: '0<br>W/m²', dataId: 'o3_forcing_wm' }], bottom: [], tooltip: 'O₃', zIndex: 200, radius: 20, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//domSlot action
@@ -949,9 +951,16 @@ const baryEpochs = {
     const tourner = (v) => { eventail.pied = v; };
     // écart au pied ramené dans ]−π, π], partagé entre les rangs
     const ouvrir = (rang) => (v) => { eventail.ecart = Math.atan2(Math.sin(v - eventail.pied), Math.cos(v - eventail.pied)) / rang; };
+    // Angle le plus bas où N₂O (rang −2) tient dans le cadre sans quitter le cercle : son emprise du bas sur le bord du cadre
+    // (côté gauche du cercle) ; le cercle entier tient : aucune limite. L'éventail se resserre alors pour y finir.
+    const angleBas = () => {
+        const T = TERRE_ECRAN, s = (T.cadre().b - N.n2o.emprise.b - T.cy) / T.distanceAutour(Math.PI / 2, eventail.rayonPct);
+        return s >= 1 ? -Infinity : Math.PI - Math.asin(Math.max(-1, s));
+    };
+    const ecart = () => Math.min(eventail.ecart, (eventail.pied - angleBas()) / 2);
     [['methane', 0, tourner], ['h2o', 1, ouvrir(1)], ['co2', 2, ouvrir(2)], ['o3', -1, ouvrir(-1)], ['n2o', -2, ouvrir(-2)]]
         .forEach(([id, rang, poser]) => {
-        Object.defineProperty(N[id], 'theta', { enumerable: true, get: () => eventail.pied + rang * eventail.ecart, set: poser });
+        Object.defineProperty(N[id], 'theta', { enumerable: true, get: () => eventail.pied + rang * ecart(), set: poser });
         Object.defineProperty(N[id], 'rayonPct', { enumerable: true,
             get: () => eventail.rayonPct, set: (v) => { eventail.rayonPct = v; } });
     });
