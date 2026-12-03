@@ -724,7 +724,7 @@
     filter: drop-shadow(0 0 2px #667eea);
 }
 
-/* ⚗ unselected (Atmosphère off) : masquer textes (flux-label) et logos CO2 / H2O / CH4 et la boule à facettes de l'albédo ;
+/* ⚗ unselected (Atmosphère off) : masquer textes (flux-label) et logos CO2 / H2O / CH4 / N2O / O3 et la boule à facettes de l'albédo ;
    garder les flèches */
 /* Garder visibles : W/m² (orange), W/K (rouge), et labels sans unité connue (vert) */
 #flux-diagram.hide-organigram-arrows .flux-label.percent-label,
@@ -735,6 +735,8 @@
 #flux-diagram.hide-organigram-arrows #cell-co2,
 #flux-diagram.hide-organigram-arrows #cell-methane,
 #flux-diagram.hide-organigram-arrows #cell-h2o,
+#flux-diagram.hide-organigram-arrows #cell-n2o,
+#flux-diagram.hide-organigram-arrows #cell-o3,
 #flux-diagram.hide-organigram-arrows #cell-albedo-btn,
 #flux-diagram.hide-organigram-arrows .flux-radiation-group[data-node="reemis"] {
     visibility: hidden;   /* les ondes de retour de l'effet de serre ; son logo EDS et son nom restent (#cell-reemis) */

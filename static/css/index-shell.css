@@ -146,7 +146,7 @@ body.organigramme-plein #flux-diagram .flux-radiation-container {
 }
 /* Seuls les boutons et le Soleil (qui se glisse) captent la souris : le cercle d'atmosphère (cell-albedo), le globe, le
    noyau et les satellites couvrent la Terre ISS et l'empêcheraient de tourner sous la souris. */
-body.organigramme-plein #flux-diagram :is(#cell-co2, #cell-methane, #cell-h2o, #cell-albedo-btn, #cell-reemis, #cell-soleil, #cell-geometrie) .flux-circle-bg {
+body.organigramme-plein #flux-diagram :is(#cell-co2, #cell-methane, #cell-h2o, #cell-n2o, #cell-o3, #cell-albedo-btn, #cell-reemis, #cell-soleil, #cell-geometrie) .flux-circle-bg {
     pointer-events: auto;
 }
 /* Onglet ISS (body.terre-iss) : la Terre est celle de la page ISS — le globe Three.js de l'organigramme est retiré ; le
