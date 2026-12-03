@@ -1,6 +1,7 @@
 // File: configOrganigramme.js - Configuration du diagramme de flux énergétique
 // Desc: Données de configuration (nœuds et arcs) pour le diagramme de flux énergétique
-// Version 1.1.71
+// Version 1.1.72
+// - v1.1.72: CERES ne tourne plus (posé à la main) ; seul DSCOVR tourne vers le haut.
 // - v1.1.71: sous CERES, EDS, CO₂, H₂O, CH₄, N₂O, O₃ répartis à intervalles égaux sur l'arc qui reste jusqu'au bandeau et au
 //   bas du cadre (recalculé au zoom) ; DSCOVR et CERES tournent vers le haut de la place qu'ils ont ; réglage à la main
 //   (glisser, page hôte) gardé ; gaz : concentration à gauche, W/m² dessous ; crédits 🌍 imagerie passés au pied de page.
@@ -945,10 +946,9 @@ const baryEpochs = {
     // comme les boutons, tous à gauche de la Terre (la page ISS laisse cette place, iss:marges) ; glissés à la souris
     // (zoom_terre.js) ; le Soleil évite le titre, posé par-dessus (bornesPar).
     ['espace1', 'espace2', 'soleil'].forEach((id) => autourDeLaTerre(N[id]));
-    // Le haut tourne dans le sens horaire (vers le haut, à gauche de la Terre) de ce qu'il a de place : DSCOVR, CERES,
-    // chacun du plus grand angle (par demi-degré, 45° au plus) où, sans glisser, il tient dans le cadre et ne
-    // touche pas ses obstacles (CERES : le Soleil et la Géométrie, qui restent au-dessus de lui). L'arc des gaz, qui part de
-    // CERES, gagne d'autant en bas. Le Soleil garde sa place.
+    // DSCOVR tourne dans le sens horaire (vers le haut, à gauche de la Terre) de ce qu'il a de place : du plus grand angle
+    // (par demi-degré, 45° au plus) où, sans glisser, il tient dans le cadre et ne touche pas ses obstacles. CERES et le
+    // Soleil gardent leur place.
     // theta lu = angle posé + rotation ; écrit (glisser, page hôte) = l'angle voulu à l'écran, la rotation retirée.
     const tientA = (n, a) => {
         const T = TERRE_ECRAN, c = T.cadre(), e = n.emprise, rho = T.distanceAutour(a, n.rayonPct);
@@ -957,7 +957,7 @@ const baryEpochs = {
             && n.obstacles.every((o) => x + e.d <= o.g || x - e.g >= o.d || y + e.b <= o.h || y - e.h >= o.b);
     };
     const PAS_ROTATION = Math.PI / 360, ROTATION_MAX = Math.PI / 4;
-    [['espace2'], ['espace1']].forEach((groupe) => {
+    [['espace2']].forEach((groupe) => {
         const pose = Object.fromEntries(groupe.map((id) => [id, N[id].theta]));
         const rotation = () => {
             let r = 0;
