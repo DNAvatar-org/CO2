@@ -1378,3 +1378,19 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
     align-self: flex-end;
     margin-bottom: 6px;
 }
+
+/* Gaz du bandeau (CO₂, CH₄, H₂O, N₂O, O₃) : logo posé en BAS de sa case centrale (haute de 2 × rayon), et l'image en bas de
+   son cadre (PNG non carrés, object-fit: contain) : l'écart jusqu'à la valeur du dessous est le même pour tous, quel que
+   soit le rayon ou la forme de l'image. 40 px = rangée du bas de la grille (organigramme.js createCell, avec libellés). */
+:is(#cell-co2, #cell-methane, #cell-h2o, #cell-n2o, #cell-o3) > .flux-circle-bg {
+    top: auto !important;
+    bottom: 40px !important;
+    transform: translateX(-50%) !important;
+    align-items: flex-end;
+}
+:is(#cell-co2, #cell-methane, #cell-h2o, #cell-n2o, #cell-o3) > .flux-circle-bg > span {
+    align-items: flex-end !important;
+}
+:is(#cell-co2, #cell-methane, #cell-h2o, #cell-n2o, #cell-o3) > .flux-circle-bg img {
+    object-position: center bottom !important;
+}
