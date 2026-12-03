@@ -705,25 +705,25 @@ const nodes = [
     },
 
     {//co2
-    id: 'co2', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/CO2.png', logoOffsetY: 0, theta: 2.830, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'co2_percent' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'co2_forcing_wm' }], tooltip: 'CO₂', radius: 35, logoScale: 0.7, zIndex: 200, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'co2', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/CO2.png', logoOffsetY: 0, theta: 2.830, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'co2_percent' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'co2_forcing_wm' }], tooltip: 'CO₂', radius: 27, logoScale: 0.7, zIndex: 200, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//methane
-    id: 'methane', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/CH4.png', logoOffsetY: 2, theta: 2.350, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'ch4_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'ch4_forcing_wm' }], tooltip: 'CH₄', zIndex: 200, radius: 35, logoScale: 0.7, logoOffsetY: 2, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'methane', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/CH4.png', logoOffsetY: 2, theta: 2.350, rayonPct: 120, left: [{ text: '0 ppm', dataId: 'ch4_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'ch4_forcing_wm' }], tooltip: 'CH₄', zIndex: 200, radius: 27, logoScale: 0.7, logoOffsetY: 2, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//h2o
-    id: 'h2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/H2O.png', theta: 2.590, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], tooltip: 'H₂O', zIndex: 200, radius: 35, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'h2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/H2O.png', theta: 2.590, rayonPct: 120, left: [{ text: '0%', dataId: 'h2o_percent' }], right: [], top: '', bottom: [{ text: '0 W/m²', dataId: 'h2o_forcing_wm' }], tooltip: 'H₂O', zIndex: 200, radius: 27, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },//end h2o
 
     // N₂O et O₃ : concentration en haut (ppb ; colonne en DU pour l'ozone, qui n'a pas de rapport de mélange unique), part
     // d'EDS en bas, comme CO₂ — une colonne étroite, pour que l'éventail se resserre sans que les textes se touchent.
     {//n2o
-    id: 'n2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/N2O.png', theta: 1.870, rayonPct: 120, left: [{ text: '0 ppb', dataId: 'n2o_ppb' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'n2o_forcing_wm' }], tooltip: 'N₂O', zIndex: 200, radius: 35, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'n2o', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/N2O.png', theta: 1.870, rayonPct: 120, left: [{ text: '0 ppb', dataId: 'n2o_ppb' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'n2o_forcing_wm' }], tooltip: 'N₂O', zIndex: 200, radius: 33, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//o3
-    id: 'o3', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/O3.png', theta: 2.110, rayonPct: 120, left: [{ text: '0 DU', dataId: 'o3_du' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'o3_forcing_wm' }], tooltip: 'O₃', zIndex: 200, radius: 35, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    id: 'o3', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/O3.png', theta: 2.110, rayonPct: 120, left: [{ text: '0 DU', dataId: 'o3_du' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'o3_forcing_wm' }], tooltip: 'O₃', zIndex: 200, radius: 33, logoScale: 0.7, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
     },
 
     {//domSlot action
