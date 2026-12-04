@@ -9,13 +9,15 @@
 //       MASSES (mesures à la date d'arrivée) : CO₂ des carottes antarctiques (Bereiter et al. 2015, moyenne à ± 1 ka, interpolation
 //       linéaire sans mesure) jusqu'à la plus vieille mesure, au-delà CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les
 //       âges moyens des étages, comme la courbe cyan, tenu au plus proche hors du domaine ; CH₄ : carottes (Loulergue et al. 2008)
-//       sur 🦣, la règle de l'encadré « CH₄ DES ÉPOQUES » (Beerling et al. 2011) de 🍄 à 🏔, sinon celui de la racine (inchangé).
+//       sur 🦣, la règle de l'encadré « CH₄ DES ÉPOQUES » (Beerling et al. 2011) de 🍄 à 🏔, la fraction de 🚂 sur 🪼 (racine
+//       comprise : une FRACTION de l'air sec, que l'O₂ porté ne dilue pas), sinon celui de la racine (inchangé).
 //       Masses = fraction molaire d'air sec × moles d'air sec (N₂ et O₂ de l'époque, plus l'O₂ porté par les clics déjà arrivés
 //       — window.__DONNEES__.o2 —, plus le CO₂ et le CH₄) × masse molaire : le ppm mesuré est celui de l'air d'après le clic —
 //       sauf le CO₂ de PhanDA, une PRESSION PARTIELLE (pCO₂ en µatm écrite « ppm » à 1 atm : phytane, bore, alcénones par la loi
 //       de Henry, réservoir de COPSE en PAL ; Judd et al. 2024, Witkowski et al. 2018, Bergman et al. 2004) : sa masse est celle
 //       qui donne p_CO₂ = x_PhanDA × P_1atm à la pression de l'air sec de l'époque, P_1atm étant celle de l'air sec de 📱 (moteur).
-//       Aussi la racine de chaque époque à CO₂ PhanDA (window.CLICS_CYAN_RACINES, lue par configTimeline.js).
+//       Aussi la racine de chaque époque à CO₂ PhanDA (window.CLICS_CYAN_RACINES, lue par configTimeline.js), et le CH₄ [kg] des
+//       racines à CH₄ de 🚂 (window.CLICS_CYAN_RACINES_CH4).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
 (function () { try {
@@ -28,6 +30,7 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     const EPOQUES = ['🪼', '🍄', '🦕', '🦤', '🐊', '🏔', '🦣'];
     const CH4_EOCENE = ['🍄', '🦕', '🦤', '🐊', '🏔'];   // la règle de Beerling et al. 2011 (géographie de l'Éocène)
     const BEERLING = [[560, 2580], [1120, 3614]];        // [ppm CO₂, ppb CH₄] Beerling et al. 2011, tableau 1, Éocène 2 × et 4 ×
+    const CH4_TRAIN = ['🪼'];                             // CH₄ = la fraction de 🚂 (Law Dome 1750) : époques sans CH₄ mesuré ni simulé
 
     // ── Dates ────────────────────────────────────────────────────────────────────────────────────────────────────────────
     const S = [];
@@ -84,6 +87,7 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     /** CH₄ [ppb] à l'âge a pour l'époque id, ou null : celui de la racine, inchangé. */
     const ch4 = (id, a, ppmCO2) => {
         if (id === '🦣') return a <= plusVieille(DON.ch4) ? carotte(DON.ch4, a).val : null;
+        if (CH4_TRAIN.includes(id)) return ch4Train;
         return CH4_EOCENE.includes(id) ? beerling(ppmCO2) : null;
     };
     /** O₂ [kg] porté par les clics de l'époque id arrivés à l'âge a ou avant. */
@@ -127,12 +131,14 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         const n = E['⚖️💨'] / C.M_N2 + (E['⚖️🫁'] + mO2) / C.M_O2 + m.co2 / C.M_CO2 + m.ch4 / C.M_CH4;
         return { co2: m.co2 / C.M_CO2 / n * 1e6, ch4: m.ch4 / C.M_CH4 / n * 1e9 };
     };
+    const TRAIN = epoque('🚂'), ch4Train = ppm(TRAIN, { co2: TRAIN['⚖️🏭'], ch4: TRAIN['⚖️🐄'] }, 0).ch4;   // [ppb] CH₄ de 🚂
 
     // ── Séquences ────────────────────────────────────────────────────────────────────────────────────────────────────────
     const tol = (x) => Math.max(1, Math.abs(x) * 1e-6);
     const sequence = (id, cle, arrivees) => {
         const E = epoque(id), W = E['🕰'], debut = age(E, E['▶']), fin = age(E, E['◀']);
-        const racine = massesPression(E, co2(debut).ppm * 1e-6, null, 0), r0 = ppm(E, racine, 0);
+        const x2r = CH4_TRAIN.includes(id) ? ch4Train * 1e-9 : null;   // CH₄ de la racine : fraction de 🚂, ou sa masse
+        const racine = massesPression(E, co2(debut).ppm * 1e-6, x2r, 0), r0 = ppm(E, racine, 0);
         const ds = arrivees.concat([fin]);
         let prec = racine, depart = debut;
         const out = ds.map((a, k) => {
@@ -148,7 +154,7 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         });
         const somme = out.reduce((s, e) => s + e['🔺⏳'], 0), duree = Math.abs(E['▶'] - E['◀']) / 1e6;
         if (Math.abs(somme - duree) > 1e-9) throw new Error('[clics_cyan] ' + id + ' ' + cle + ' : Σ🔺⏳ = ' + somme + ' Ma ≠ durée ' + duree);
-        return { racine: { co2: r0.co2, ch4: r0.ch4, regle: co2(debut).ppm, kg: racine.co2, air: air(E, racine, 0) }, clics: out };
+        return { racine: { co2: r0.co2, ch4: r0.ch4, regle: co2(debut).ppm, kg: racine.co2, kgCH4: x2r === null ? null : racine.ch4, air: air(E, racine, 0) }, clics: out };
     };
     const res = {};
     for (const id of EPOQUES) {
@@ -161,7 +167,7 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     // Racines à CO₂ PhanDA sans clics : 💀 (CO₂ de la règle à ▶).
     for (const id of ['💀']) {
         const E = epoque(id), a = age(E, E['▶']), r = massesPression(E, co2(a).ppm * 1e-6, null, 0);
-        res[id] = { racine: { co2: ppm(E, r, 0).co2, ch4: ppm(E, r, 0).ch4, regle: co2(a).ppm, kg: r.co2, air: air(E, r, 0) } };
+        res[id] = { racine: { co2: ppm(E, r, 0).co2, ch4: ppm(E, r, 0).ch4, regle: co2(a).ppm, kg: r.co2, kgCH4: null, air: air(E, r, 0) } };
     }
     res.P_1ATM = P_1ATM;
     window.__R6__ = res; window.__PROG__ = 'done';
