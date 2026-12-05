@@ -5120,7 +5120,7 @@ ORG.updateFluxLabels = function (eventId) {
       T0_num = DATA["🧮"]["🧮🌡️"];
       total_flux_num = DATA["📊"].total_flux;
       albedo_num = DATA["🪩"]["🍰🪩📿"];
-      cloud_coverage_num = DATA["🪩"]["☁️"];
+      cloud_coverage_num = DATA["🪩"]["🍰🪩⛅"];
       co2_ppm_num =
         window.ATM.co2KgToFraction(DATA["⚖️"]["⚖️🏭"], atm_kg, M_air) * 1e6;
       ch4_ppm_num =

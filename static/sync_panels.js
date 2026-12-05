@@ -129,7 +129,7 @@
             temp_surface_c: tempC,
             total_flux: spectral.total_flux,
             albedo: DATA['🪩']['🍰🪩📿'],
-            cloud_coverage: DATA['🪩']['☁️'],
+            cloud_coverage: DATA['🪩']['🍰🪩⛅'],
             lambda_range: spectral.lambda_range,
             lambda_weights: spectral.lambda_weights,
             upward_flux: spectral.upward_flux,

@@ -2343,11 +2343,8 @@ function setEpoch(epochName, options) {
         }
     }
 
-    // 4. Cloud coverage sera appliqué automatiquement dans les calculs via calculateCloudCoverage
-    // On peut stocker la valeur pour référence
+    // 4. Couverture nuageuse de l'époque (affichage) : le moteur calcule la sienne (🍰🪩⛅)
     if (epoch.cloud_coverage !== undefined) {
-        // Le cloud_coverage sera utilisé dans calculateCloudCoverage si nécessaire
-        // Pour l'instant, on le stocke dans plotData pour référence
         plotData.epoch_cloud_coverage = epoch.cloud_coverage;
     }
 

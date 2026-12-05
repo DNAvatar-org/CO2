@@ -65,7 +65,7 @@ function displayDichotomyStep(CO2_fraction, T0_test, result, iteration, isInitia
 
     // Convention affichage uniquement (pas utilisé dans le calcul radiatif) : ΔF CO2/H2O/albedo pour labels.
     const forcing_CO2 = window.CLIMATE.calculateCO2Forcing(CO2_fraction);
-    const forcing_H2O = window.CLIMATE.calculateH2OForcing(h2o_enabled, cloud_coverage);
+    const forcing_H2O = DATA['📛']['🧲📛💧'];   // part EDS de la vapeur (la même que l'organigramme)
     const forcing_Albedo = (albedo !== null) ? window.CLIMATE.calculateAlbedoForcing(albedo) : 0;
 
     // Forçage total (affichage)
@@ -112,7 +112,6 @@ function displayDichotomyStep(CO2_fraction, T0_test, result, iteration, isInitia
         } else if (albedo != null) {
             DATA['🪩']['🍰🪩📿'] = albedo;
         }
-        if (cloud_coverage != null) DATA['🪩']['☁️'] = cloud_coverage;
     }
     if (window.IO_LISTENER) window.IO_LISTENER.emit('cycleCalcul');
     const fpsOk = (window.RUNTIME_STATE.fps >= window.UI_STATE.FPSalert);

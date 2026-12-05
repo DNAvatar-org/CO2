@@ -218,7 +218,7 @@ function logDetailPremiersCalculs(stepLabel, DATA, CONST, extra) {
     if (DATA['🪩']) {
         const w = DATA['🪩'];
         add('  surfaces: volcano=' + (w['🍰🪩🎾'] != null ? w['🍰🪩🎾'].toFixed(3) : '?') + ' ocean=' + (w['🍰🪩🌊'] != null ? w['🍰🪩🌊'].toFixed(3) : '?') + ' forest=' + (w['🍰🪩🌳'] != null ? w['🍰🪩🌳'].toFixed(3) : '?') + ' land=' + (w['🍰🪩🌍'] != null ? w['🍰🪩🌍'].toFixed(3) : '?') + ' desert=' + (w['🍰🪩🏜️'] != null ? w['🍰🪩🏜️'].toFixed(3) : '?') + ' ice=' + (w['🍰🪩🧊'] != null ? w['🍰🪩🧊'].toFixed(3) : '?'));
-        add('  clouds: cloud_frac=' + (w['🍰🪩⛅'] != null ? w['🍰🪩⛅'].toFixed(3) : '?') + ' cloud_index=' + (w['☁️'] != null ? w['☁️'].toFixed(3) : '?'));
+        add('  clouds: cloud_frac=' + (w['🍰🪩⛅'] != null ? w['🍰🪩⛅'].toFixed(3) : '?'));
     }
     if (DATA['💧']) {
         const q = DATA['💧'];
