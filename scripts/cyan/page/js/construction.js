@@ -4,11 +4,12 @@
 //          encadrent t sont à moins de C.seuil(t) l'un de l'autre (sinon c'est une interpolation trop longue pour la date) ;
 //          une contrainte vote sur son palier, ou à moins de seuil/2 de son point ; une borne seule (plafond) ne vote pas ;
 //       2. les sources d'un même groupe de dépendance sont moyennées : une voix par groupe ;
-//       3. cyan = MOYENNE des voix ; σ bas/haut = max(σ des voix, écart de chaque voix à la moyenne) — maximaliste ;
-//          σ d'une voix = max(σ publiés de ses membres, écart de chaque membre à la moyenne du groupe) ;
+//       3. cyan = MOYENNE des voix ; bande = ENVELOPPE des bandes ±1σ de toutes les voix (du plus bas des bas au plus haut des
+//          hauts) — maximaliste : l'écart entre sources ET leur σ, additionnés, jamais l'un à la place de l'autre ;
+//          bande d'une voix = enveloppe des bandes ±1σ de ses membres, autour de leur moyenne ;
 //       4. une source qui « cède » (credences.js, cede: [groupes]) se tait là où l'un de ces groupes vote : KT2018 ignore les
 //          glaciations globales, les fenêtres datées le remplacent (comme dans l'ancienne cyan).
-// Version 1.0.0
+// Version 1.1.0
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CYAN = window.CYAN || {};
@@ -67,8 +68,8 @@ window.CYAN = window.CYAN || {};
         return Object.entries(G).map(([nom, M]) => {
             const m = M.reduce((x, y) => x + y.v[1], 0) / M.length;
             return { nom: nom, m: m, membres: M,
-                bas: Math.max(...M.map((x) => Math.max(x.v[1] - x.v[0], m - x.v[1]))),
-                haut: Math.max(...M.map((x) => Math.max(x.v[2] - x.v[1], x.v[1] - m))) };
+                bas: m - Math.min(...M.map((x) => x.v[0])),
+                haut: Math.max(...M.map((x) => x.v[2])) - m };
         });
     };
     /** Point de la cyan à t : [t, bas, m, haut, nombre de voix] ou null. */
@@ -76,7 +77,7 @@ window.CYAN = window.CYAN || {};
         const V = C.voix(t);
         if (V.length === 0) return null;
         const m = V.reduce((x, y) => x + y.m, 0) / V.length;
-        return [t, m - Math.max(...V.map((v) => Math.max(v.bas, m - v.m))), m, m + Math.max(...V.map((v) => Math.max(v.haut, v.m - m))), V.length];
+        return [t, Math.min(...V.map((v) => v.m - v.bas)), m, Math.max(...V.map((v) => v.m + v.haut)), V.length];
     };
     C.construire = function () {
         C.SERIES.forEach(C.preparer);
