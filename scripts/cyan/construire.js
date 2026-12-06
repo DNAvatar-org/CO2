@@ -1,7 +1,7 @@
 // File: CO2/scripts/cyan/construire.js
 // Desc: Lit series/*.csv (FORMAT.md) et écrit page/js/donnees.js (window.CYAN.SERIES) pour la page de comparaison, ouvrable
 //       en file://. Usage : node construire.js
-// Version 1.0.0
+// Version 1.1.0
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
@@ -50,7 +50,7 @@ const ANCRAGES = {
     friedrich2016_traceurs: { dT: r2(PI), pourquoi: 'préindustriel = 1850–1900 = ' + r2(PI) + ' °C' },
     friedrich2016_loveclim: { dT: r2(PI), pourquoi: 'préindustriel = 1850–1900 = ' + r2(PI) + ' °C' },
     haywood2020_pliomip2: { dT: r2(PI), pourquoi: 'préindustriel = 1850–1900 = ' + r2(PI) + ' °C' },
-    clark2024_texte: { dT: r2(PI), pourquoi: 'préindustriel = 1850–1900 = ' + r2(PI) + ' °C' },
+    clark2024: { dT: r2(PI), pourquoi: 'préindustriel = 1850–1900 = ' + r2(PI) + ' °C' },
     mcclymont2020_pliovar: { dT: r2(P1870), pourquoi: '1870–1899 = ' + r2(P1870) + ' °C' },
     burke2018: { dT: r2(P6190), pourquoi: '« fin du XXe siècle » pris = 1961–1990 = ' + r2(P6190) + ' °C (choix : période non précisée)' },
     kaufman2020: { dT: r2(PI - KPI), pourquoi: '1800–1900 ≈ préindustriel = ' + r2(PI) + ' °C' },
@@ -64,8 +64,15 @@ for (const x of SERIES) {
     if (x.ancrage === undefined) throw new Error(x.id + ' : anomalie sans ancrage (' + x.niveau + ')');
 }
 console.log('ERA5 1991–2020 ' + r2(REF9120) + ' ; 1850–1900 ' + r2(PI) + ' ; 1961–1990 ' + r2(P6190) + '\n' + JSON.stringify(ANCRAGES, null, 0).replace(/},/g, '},\n'));
+// L'ANCIENNE CYAN (CO2/static/histoire/litterature.js, L.a) échantillonnée sur la grille de la nouvelle, pour comparaison.
+const vm = require('vm'), RACINE = path.resolve(__dirname, '../../..');
+const w = {}; w.window = w; vm.createContext(w);
+for (const f of ['API_BILAN/config/clics_cyan.js', 'API_BILAN/config/configTimeline.js', 'API_BILAN/data/alphabet.js', 'CO2/static/histoire/litterature.js', 'CO2/scripts/cyan/page/js/construction.js'])
+    vm.runInContext(fs.readFileSync(path.join(RACINE, f), 'utf8'), w, { filename: f });
+const LA = w.HISTOIRE.litterature;
+const ANCIENNE = w.CYAN.grille().map((t) => { const c = LA.a(t); return [t, c[1], c[2], c[3]].map((x) => +x.toPrecision(6)); });
 fs.writeFileSync(path.join(__dirname, 'page/js/donnees.js'),
     '// File: CO2/scripts/cyan/page/js/donnees.js\n// Desc: ENGENDRÉ par construire.js depuis series/*.csv — ne pas éditer.\n'
     + '// Copyright 2026 DNAvatar.org - Arnaud Maignan\nwindow.CYAN = window.CYAN || {};\nwindow.CYAN.SERIES = '
-    + JSON.stringify(SERIES) + ';\n');
+    + JSON.stringify(SERIES) + ';\nwindow.CYAN.ANCIENNE = ' + JSON.stringify(ANCIENNE) + ';\n');
 console.log(SERIES.length + ' séries : ' + SERIES.map((s) => s.id + '(' + s.rows.length + ')').join(' '));

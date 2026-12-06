@@ -72,3 +72,13 @@ préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
    des groupes (chaque groupe = moyenne de ses séries) est le choix le plus simple. Le σ maximaliste = max(σ publiés, écart des
    groupes à la moyenne) — au Phanérozoïque il vaudra 5–7 °C, au DMG 1,5–2 °C, en 2000 le ±0,5 du niveau absolu.
 4. **Les séries non globales** (cherts, SST tropicale, SST seule) sont tracées pâles : elles bornent, elles ne votent pas.
+
+## 5. Construction de la nouvelle cyan (page/js/construction.js, décisions du 2026-12-06)
+
+- votent : les séries de rôle « vote » de `page/js/credences.js` (modèles de climat, séries locales, dérivées et composantes =
+  repères ; KT2018 vote au Précambrien mais cède aux fenêtres de glaciation datées) ;
+- à la date t, une série vote si ses deux points qui encadrent t sont à moins du seuil de résolution (1,5 an → 100 Ma selon la
+  période, `C.SEUILS`) ; une contrainte vote sur son palier ou près de son point ;
+- une voix par groupe de dépendance (moyenne de ses membres) ; cyan = moyenne des voix ; σ = max(σ publiés, écarts) ;
+- les crédences (%) sont des PROPOSITIONS affichées, pas encore des poids ;
+- l'ancienne cyan (litterature.js) est tracée en noir pour comparaison. Clark 2024 complet (Data S1) remplace les 5 valeurs du texte.

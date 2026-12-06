@@ -1,0 +1,85 @@
+// File: CO2/scripts/cyan/page/js/construction.js
+// Desc: CONSTRUCTION DE LA NOUVELLE CYAN, la même pour la page et pour node (construire.js) :
+//       1. une source vote à la date t si son rôle est 'vote' (credences.js) et si elle RÉSOUT t : ses deux points qui
+//          encadrent t sont à moins de C.seuil(t) l'un de l'autre (sinon c'est une interpolation trop longue pour la date) ;
+//          une contrainte vote sur son palier, ou à moins de seuil/2 de son point ; une borne seule (plafond) ne vote pas ;
+//       2. les sources d'un même groupe de dépendance sont moyennées : une voix par groupe ;
+//       3. cyan = MOYENNE des voix ; σ bas/haut = max(σ des voix, écart de chaque voix à la moyenne) — maximaliste ;
+//          σ d'une voix = max(σ publiés de ses membres, écart de chaque membre à la moyenne du groupe) ;
+//       4. une source qui « cède » (credences.js, cede: [groupes]) se tait là où l'un de ces groupes vote : KT2018 ignore les
+//          glaciations globales, les fenêtres datées le remplacent (comme dans l'ancienne cyan).
+// Version 1.0.0
+// Date: [December 06, 2026]
+// Copyright 2026 DNAvatar.org - Arnaud Maignan
+window.CYAN = window.CYAN || {};
+(function () {
+    const C = window.CYAN;
+    /** Pas maximal (années) entre les deux points qui encadrent t pour qu'une source « résolve » t. */
+    C.SEUILS = [[200, 1.5, 'instrumental : l\'année'], [30e3, 1000, 'Holocène, déglaciation : le millénaire'],
+        [5e6, 10e3, 'Quaternaire, Pliocène : 10 ka (un cycle glaciaire dure 40–100 ka)'], [66e6, 5e6, 'Cénozoïque : 5 Ma'],
+        [541e6, 10e6, 'Phanérozoïque : 10 Ma (l\'étage)'], [Infinity, 100e6, 'Précambrien : 100 Ma']];
+    C.seuil = (t) => C.SEUILS.find((s) => t <= s[0])[1];
+    /** Grille des dates de la cyan (années avant 2025), du plus vieux au plus jeune. */
+    C.grille = function () {
+        const pas = [[4.6e9, 541e6, 5e6], [541e6, 66e6, 500e3], [66e6, 5e6, 50e3], [5e6, 30e3, 1000], [30e3, 175, 50], [175, 0, 1]];
+        const g = [];
+        for (const [a, b, p] of pas) for (let t = a; t > b; t -= p) g.push(t);
+        g.push(0);
+        return g;
+    };
+    C.groupeA = (cr, t) => typeof cr.groupe === 'string' ? cr.groupe : cr.groupe.find((x) => t < x[0])[1];
+    /** Lignes complètes (bas, med, haut), triées par âge décroissant, mises en absolu. */
+    C.preparer = function (s) {
+        const d = s.ancrage.dT;
+        s.pleins = s.rows.filter((r) => r[1] !== null && r[2] !== null && r[3] !== null).map((r) => [r[0], r[1] + d, r[2] + d, r[3] + d]);
+        s.cr = C.CREDENCES[s.id];
+        if (s.cr === undefined) throw new Error('credences.js : pas de ligne pour ' + s.id);
+    };
+    /** Valeur [bas, med, haut] de la série à t si elle résout t, sinon null. */
+    C.valeur = function (s, t) {
+        const P = s.pleins;
+        if (P.length === 0 || t > P[0][0] + C.seuil(t) / 2 || t < P[P.length - 1][0] - C.seuil(t) / 2) return null;
+        let lo = 0, hi = P.length - 1;   // dichotomie : P[lo][0] ≥ t ≥ P[hi][0]
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m][0] >= t) lo = m; else hi = m; }
+        const a = P[lo], b = P[hi], s2 = C.seuil(t) / 2;
+        const proche = Math.abs(a[0] - t) <= Math.abs(b[0] - t) ? a : b;
+        if (s.statut === 'contrainte') {
+            if (a !== b && a[1] === b[1] && a[2] === b[2] && a[3] === b[3] && t <= a[0] && t >= b[0]) return [a[1], a[2], a[3]];
+            return Math.abs(proche[0] - t) <= s2 ? [proche[1], proche[2], proche[3]] : null;
+        }
+        if (t <= a[0] && t >= b[0] && a[0] - b[0] <= C.seuil(t)) {
+            const w = a[0] === b[0] ? 0 : (a[0] - t) / (a[0] - b[0]);
+            return [1, 2, 3].map((k) => a[k] + w * (b[k] - a[k]));
+        }
+        return null;   // une courbe ne vote qu'entre deux de ses points assez proches : son point isolé (ex. « aujourd'hui » de Scotese) ne vote pas
+    };
+    /** Les voix à t : [{ nom, m, bas, haut, membres: [{ id, v }] }]. */
+    C.voix = function (t) {
+        const G = {};
+        for (const s of C.SERIES) {
+            if (s.cr.role !== 'vote') continue;
+            const v = C.valeur(s, t);
+            if (v === null) continue;
+            const g = C.groupeA(s.cr, t);
+            (G[g] = G[g] || []).push({ id: s.id, v: v, cede: s.cr.cede });
+        }
+        for (const [g, M] of Object.entries(G)) if (M.some((x) => x.cede !== undefined && x.cede.some((c) => G[c] !== undefined))) delete G[g];
+        return Object.entries(G).map(([nom, M]) => {
+            const m = M.reduce((x, y) => x + y.v[1], 0) / M.length;
+            return { nom: nom, m: m, membres: M,
+                bas: Math.max(...M.map((x) => Math.max(x.v[1] - x.v[0], m - x.v[1]))),
+                haut: Math.max(...M.map((x) => Math.max(x.v[2] - x.v[1], x.v[1] - m))) };
+        });
+    };
+    /** Point de la cyan à t : [t, bas, m, haut, nombre de voix] ou null. */
+    C.point = function (t) {
+        const V = C.voix(t);
+        if (V.length === 0) return null;
+        const m = V.reduce((x, y) => x + y.m, 0) / V.length;
+        return [t, m - Math.max(...V.map((v) => Math.max(v.bas, m - v.m))), m, m + Math.max(...V.map((v) => Math.max(v.haut, v.m - m))), V.length];
+    };
+    C.construire = function () {
+        C.SERIES.forEach(C.preparer);
+        C.NOUVELLE = C.grille().map((t) => C.point(t) || [t, null, null, null, 0]);
+    };
+})();

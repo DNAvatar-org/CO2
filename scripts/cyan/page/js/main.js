@@ -1,20 +1,14 @@
 // File: CO2/scripts/cyan/page/js/main.js
-// Desc: Démarrage : couleurs, panneaux, légende, premier dessin ; redessin au redimensionnement.
-// Version 1.0.0
+// Desc: Démarrage : couleurs, construction de la nouvelle cyan (construction.js), légende, interactions, premier dessin.
+// Version 2.0.0
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     const C = window.CYAN;
-    // Une série qui n'est pas une moyenne globale (grandeur « autre… » ou SST seule) est tracée pâle : c'est un repère, pas une GMST.
-    C.SERIES.forEach((s, i) => { s.couleur = C.PALETTE[i % C.PALETTE.length]; s.globale = !/^(autre|GMSST)/.test(s.grandeur); C.ETAT.visibles[s.id] = true; });
-    const zone = document.getElementById('panneaux');
-    for (const P of C.PANNEAUX) {
-        const d = document.createElement('div'); d.className = 'panneau';
-        d.innerHTML = '<h2>' + P.titre + '</h2>';
-        P.canvas = document.createElement('canvas'); d.appendChild(P.canvas); zone.appendChild(d);
-        C.survol(P);
-    }
-    C.toutDessiner = () => C.PANNEAUX.forEach(C.dessiner);
-    C.legende(); C.toutDessiner();
-    window.addEventListener('resize', C.toutDessiner);
+    C.SERIES.forEach((s, i) => { s.couleur = C.PALETTE[i % C.PALETTE.length]; C.ETAT.visibles[s.id] = true; });
+    C.construire();
+    C.CANVAS = document.getElementById('graphe');
+    // Vue dans l'adresse : index.html#t_vieux,t_jeune (années avant 2025), ex. #30000,0
+    if (location.hash.length > 1) { const [a, b] = location.hash.slice(1).split(',').map(Number); C.ETAT.t0 = a; C.ETAT.t1 = b; C.borner(); }
+    C.legende(); C.brancher(); C.dessiner();
 })();

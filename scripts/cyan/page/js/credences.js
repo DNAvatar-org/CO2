@@ -1,0 +1,65 @@
+// File: CO2/scripts/cyan/page/js/credences.js
+// Desc: LE TERRITOIRE DES DÉCISIONS de la cyan, une ligne par série : rôle (vote / repère), groupe de dépendance (une voix par
+//       groupe), crédence en % (PROPOSITION de l'IA, à corriger par l'utilisateur) et sa raison. Lu par cyan.js (construction)
+//       et par la page (légende). Rôles : 'vote' ; 'modele' (repère : un modèle de climat ne juge pas un modèle) ; 'derivee'
+//       (construite sur d'autres séries de la liste) ; 'locale' (pas une moyenne globale) ; 'composante' (contenue dans une
+//       autre série qui vote). groupe = nom, ou [[t_max, nom], …] quand la dépendance change avec l'âge (t en années avant 2025).
+// Version 1.0.0
+// Date: [December 06, 2026]
+// Copyright 2026 DNAvatar.org - Arnaud Maignan
+window.CYAN = window.CYAN || {};
+window.CYAN.CREDENCES = {
+    // ── Instrumental : mesures ──
+    hadcrut5: { role: 'vote', groupe: 'HadSST4', credence: 95, pourquoi: 'mesure directe, stations + navires/bouées ; σ d\'ensemble publié' },
+    berkeley_earth: { role: 'vote', groupe: 'HadSST4', credence: 95, pourquoi: 'mesure directe ; même océan que HadCRUT5' },
+    gistemp_v4: { role: 'vote', groupe: 'GHCN-ERSST', credence: 95, pourquoi: 'mesure directe ; σ de Lenssen 2019' },
+    noaaglobaltemp_v6: { role: 'vote', groupe: 'GHCN-ERSST', credence: 90, pourquoi: 'mesure directe, mêmes entrées que GISTEMP ; aucun σ publié' },
+    era5_c3s: { role: 'vote', groupe: 'reanalyse', credence: 85, pourquoi: 'réanalyse : observations assimilées dans un modèle de prévision ; seule série absolue' },
+    instrumental_copernicus: { role: 'derivee', groupe: 'reanalyse', credence: 85, pourquoi: 'ancienne cyan : ERA5 + pente satellite, construite sur les séries ci-dessus' },
+    absolu_estimations: { role: 'derivee', groupe: 'absolu', credence: 70, pourquoi: 'niveaux absolus publiés (Berkeley, Jones, ERA5) : ils fixent le niveau, pas la courbe' },
+    // ── Holocène et déglaciation ──
+    kaufman2020: { role: 'vote', groupe: 'stacks', credence: 70, pourquoi: 'traceurs, 5 méthodes de mise en pile, 1 319 séries ; biais saisonnier débattu (Bova 2021)' },
+    shakun2012: { role: 'vote', groupe: 'stacks', credence: 60, pourquoi: 'traceurs, 80 séries ; moyenne d\'aires peu couvertes' },
+    osman2021: { role: 'vote', groupe: 'iCESM', credence: 55, pourquoi: 'assimilation : traceurs + modèle iCESM ; son niveau absolu est celui du modèle' },
+    tierney2020: { role: 'vote', groupe: 'iCESM', credence: 55, pourquoi: 'assimilation, mêmes auteurs et modèle qu\'Osman' },
+    annan2022: { role: 'vote', groupe: 'annan', credence: 60, pourquoi: 'traceurs + ensemble de modèles PMIP (pas un seul modèle)' },
+    // ── Quaternaire et Pliocène ──
+    snyder2016: { role: 'vote', groupe: 'SST-echelle', credence: 50, pourquoi: 'SST mises à l\'échelle globale par un facteur tiré de modèles ; ancienne cyan' },
+    clark2024: { role: 'vote', groupe: 'SST-echelle', credence: 60, pourquoi: '128 SST, facteur d\'échelle dépendant de l\'état, ±1σ publié' },
+    friedrich2016_traceurs: { role: 'vote', groupe: 'SST-echelle', credence: 45, pourquoi: '14 séries longues seulement ; amplitude recalée sur un modèle' },
+    friedrich2016_loveclim: { role: 'modele', groupe: 'loveclim', credence: 30, pourquoi: 'modèle de climat LOVECLIM : repère' },
+    haywood2020_pliomip2: { role: 'modele', groupe: 'pliomip', credence: 40, pourquoi: 'ensemble de modèles PlioMIP2 : repère' },
+    mcclymont2020_pliovar: { role: 'locale', groupe: 'pliovar', credence: 60, pourquoi: 'SST seule (GMSST), pas une GMST' },
+    hansen2013: { role: 'vote', groupe: 'benthique', credence: 45, pourquoi: 'δ18O benthique → T par des relations simples (glace, fond → surface) ; pas de σ publié' },
+    // ── Cénozoïque ──
+    hansen2013_cenozoique: { role: 'vote', groupe: 'benthique', credence: 45, pourquoi: 'suite de hansen2013, mêmes relations' },
+    westerhold2020_cenogrid: { role: 'vote', groupe: 'benthique', credence: 35, pourquoi: 'δ18O CENOGRID converti par NOUS avec les équations de Hansen, sans recalage (≈ −1 °C au Néogène)' },
+    inglis2020: { role: 'vote', groupe: 'DeepMIP', credence: 60, pourquoi: 'six méthodes indépendantes mises en commun (surface, fond, mixte)' },
+    inglis2020_dsurf1: { role: 'composante', groupe: 'DeepMIP', credence: 55, pourquoi: 'contenue dans inglis2020' },
+    inglis2020_dsurf2: { role: 'composante', groupe: 'DeepMIP', credence: 40, pourquoi: 'contenue dans inglis2020 ; σ ≈ 9 °C' },
+    inglis2020_dsurf3: { role: 'composante', groupe: 'DeepMIP', credence: 55, pourquoi: 'contenue dans inglis2020' },
+    inglis2020_dsurf4: { role: 'composante', groupe: 'DeepMIP', credence: 55, pourquoi: 'contenue dans inglis2020' },
+    inglis2020_ddeep1: { role: 'composante', groupe: 'DeepMIP', credence: 55, pourquoi: 'contenue dans inglis2020' },
+    inglis2020_dcomb1: { role: 'composante', groupe: 'DeepMIP', credence: 55, pourquoi: 'contenue dans inglis2020' },
+    burke2018: { role: 'vote', groupe: 'DeepMIP', credence: 45, pourquoi: 'version antérieure de la méthode Dsurf1 d\'Inglis' },
+    tierney2022_petm: { role: 'vote', groupe: 'DeepMIP', credence: 55, pourquoi: 'assimilation au PETM, SST DeepMIP en grande partie communes' },
+    // ── Phanérozoïque ──
+    phanda_judd2024: { role: 'vote', groupe: 'd18O-phan', credence: 50, pourquoi: 'assimilation dans HadCM3L : la bande est la dispersion du modèle ; ancienne cyan' },
+    scotese2021: { role: 'vote', groupe: [[65e6, 'benthique'], [Infinity, 'd18O-phan']], credence: 35, pourquoi: 'ceintures de Köppen + δ18O lissé, retouché à la main ; aucun σ publié' },
+    grossman_joachimski2022: { role: 'locale', groupe: 'd18O-phan', credence: 55, pourquoi: 'SST tropicale, pas une GMST' },
+    valdes2021_foster: { role: 'modele', groupe: 'HadCM3L', credence: 30, pourquoi: 'modèle HadCM3L forcé par un CO2 supposé : repère' },
+    valdes2021_lisse: { role: 'modele', groupe: 'HadCM3L', credence: 30, pourquoi: 'même modèle, autre CO2 : repère' },
+    // ── Précambrien et Hadéen ──
+    kt2018: { role: 'vote', groupe: 'kt2018', cede: ['snowball-cryo', 'snowball-paleo'], credence: 35, pourquoi: 'modèle du cycle du carbone ; vote par décision (seule courbe globale du Précambrien) ; ignore les glaciations : cède aux fenêtres datées' },
+    paleoproterozoique_fenetre: { role: 'vote', groupe: 'snowball-paleo', credence: 30, pourquoi: 'glaciation datée ; T = modèles publiés (Pierrehumbert 2005) ; ancienne cyan' },
+    cryogenien_fenetre: { role: 'vote', groupe: 'snowball-cryo', credence: 35, pourquoi: 'snowballs datés (U-Pb) ; T = modèles publiés ; ancienne cyan' },
+    hadeen_ancres: { role: 'vote', groupe: 'hadeen', credence: 25, pourquoi: 'équations et ordres de grandeur (corps noir, Zahnle 2010) ; ancienne cyan' },
+    catling_zahnle2020_glaciations: { role: 'vote', groupe: 'glaciations-archeennes', credence: 50, pourquoi: 'plafonds (dépôts glaciaires) : bornent, ne fixent pas de valeur' },
+    knauth_lowe2003: { role: 'locale', groupe: 'cherts-chauds', credence: 25, pourquoi: 'chert local ; δ18O de l\'eau de mer supposé' },
+    robert_chaussidon2006: { role: 'locale', groupe: 'cherts-chauds', credence: 25, pourquoi: 'chert local ; valeur sans fourchette' },
+    tartese2017: { role: 'locale', groupe: 'cherts-chauds', credence: 25, pourquoi: 'δ18O maximal des cherts + 3 ‰ : borne construite' },
+    lowe2020: { role: 'locale', groupe: 'cherts-chauds', credence: 30, pourquoi: 'un seul chert (Buck Reef)' },
+    blake2010: { role: 'locale', groupe: 'tempere', credence: 40, pourquoi: 'phosphates, plafond' },
+    hren2009: { role: 'locale', groupe: 'tempere', credence: 40, pourquoi: 'δD + δ18O des cherts, plafond' },
+    marty2018: { role: 'locale', groupe: 'tempere', credence: 35, pourquoi: 'gaz nobles des inclusions, un site' }
+};
