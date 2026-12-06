@@ -2,7 +2,7 @@
 // Desc: Molette = zoom du temps centré sur le curseur ; Shift + molette = zoom des °C ; glisser = déplacer ; double-clic =
 //       °C automatiques. Survol : à la date pointée, la nouvelle cyan (m, bande, voix), l'ancienne, chaque voix et ses
 //       membres, puis les repères cochés.
-// Version 2.0.0
+// Version 2.0.1
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
@@ -40,7 +40,9 @@
         let glisse = null;
         cv.addEventListener('wheel', (e) => {
             e.preventDefault();
-            const k = e.deltaY > 0 ? 1.18 : 1 / 1.18;
+            // Sur macOS, Shift transforme la molette verticale en horizontale : deltaY vaut 0 et le sens est dans deltaX.
+            const d = e.shiftKey ? e.deltaY + e.deltaX : e.deltaY;
+            const k = d > 0 ? 1.18 : 1 / 1.18;
             if (e.shiftKey) { const T = C.T(e.offsetY); E.y0 = T - (T - E.y0) * k; E.y1 = T + (E.y1 - T) * k; E.yAuto = false; }
             else { const t = C.t(e.offsetX); E.t0 = t + (E.t0 - t) * k; E.t1 = t - (t - E.t1) * k; C.borner(); }
             C.dessiner();
