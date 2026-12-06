@@ -77,8 +77,35 @@ préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
 
 - votent : les séries de rôle « vote » de `page/js/credences.js` (modèles de climat, séries locales, dérivées et composantes =
   repères ; KT2018 vote au Précambrien mais cède aux fenêtres de glaciation datées) ;
-- à la date t, une série vote si ses deux points qui encadrent t sont à moins du seuil de résolution (1,5 an → 100 Ma selon la
-  période, `C.SEUILS`) ; une contrainte vote sur son palier ou près de son point ;
+- à la date t, une série vote si ses deux points qui encadrent t sont à moins du seuil de résolution de l'ère (`C.SEUILS`) ;
+  une contrainte vote sur son palier ou près de son point ;
+- **seuils sans coupure** (construction.js v1.4.0, relecture indépendante du 2026-12-06) : le seuil d'une ère est juste
+  au-dessus du plus grand pas des séries qui la résolvent ; une série vote sur toute son étendue dans l'ère, ou pas du tout.
+  Avec les seuils ronds d'avant (1 ka, 5 Ma, 10 Ma), les séries au pas irrégulier votaient par morceaux (hansen2013 en 5
+  morceaux sous 30 ka, phanda_judd2024 en 8, scotese2021 en 2) : le centre sautait à chaque entrée ou sortie, et la série
+  qui se taisait sortait de la bande — contraire à la décision « la bande couvre PhanDA ± σ ET Scotese ± σ ».
+
+  | Ère | Seuil | Plus grand pas des séries qui votent (mesuré) | Ne votent pas, par leur pas |
+  |---|---|---|---|
+  | instrumental (< 200 ans) | 1,5 an | 1 an | — |
+  | Holocène, déglaciation (< 30 ka) | 1,5 ka (était 1 ka) | hansen2013 1,2 ka ; clark, snyder, friedrich 1 ka | westerhold2020_cenogrid (cases de 2 ka) |
+  | Quaternaire, Pliocène (< 5 Ma) | 10 ka | hansen2013 2,4 ka ; westerhold 2 ka | phanda (≈ 1 Ma), scotese (1 Ma) |
+  | Cénozoïque (< 66 Ma) | 8 Ma (était 5 Ma) | phanda 7,5 Ma ; scotese 5 Ma ; inglis2020 4,8 Ma | — |
+  | Phanérozoïque (< 541 Ma) | 16 Ma (était 10 Ma) | phanda 15,6 Ma ; scotese 13 Ma | — (zheng2026 : paliers par période) |
+  | Précambrien | 100 Ma | kt2018 40,5 Ma | — |
+
+  Sous 30 ka, 3 ka aurait aussi évité la coupure, mais aurait fait voter CENOGRID à l'Holocène : son propre en-tête
+  interdit de lire son décalage de −1 °C (δ18O plus lourd que celui de Zachos) comme un écart entre sources, et il aurait
+  abaissé le bas de la bande de 1,3 °C à 8 ka et de 2,8 °C à 11 ka. Non retenu.
+
+  Mesuré avant → après (même état des groupes, Zheng compris) : changements de composition des voix 15 → 7 au Quaternaire
+  (dont sauts du centre > 1 °C : 3 → 0), 18 → 13 au Cénozoïque (5 → 0), 14 → 2 au Phanérozoïque (11 → 1 : l'entrée de
+  PhanDA à 481,5 Ma, limite réelle de la série) ; dates où PhanDA est hors de la bande : 397 → 0 sur 1 220 entre 5 et 66 Ma (il y vote à 686 → 1 220
+  dates), 51 → 0 entre 66 et 541 Ma (vote à 626 → 831 dates) ; hansen2013 hors bande sous 30 ka : 65 → 0 (vote à 425 → 567
+  dates) ; PhanDA et Scotese restent hors bande avant 5 Ma, où leur pas d'un étage ne résout pas les cycles glaciaires : voulu ;
+  largeur médiane 1,76 → 1,76 °C à l'Holocène, 4,76 → 4,84 au Quaternaire, 4,91 → 5,28 au Cénozoïque, 19,4 → 20,3 au
+  Phanérozoïque ; DMG (21,05 ka) 5,96 / 7,96 / 9,89 (3 voix) → 5,96 / 8,41 / 11,27 (4 voix, le benthique de Hansen, 9,8,
+  ne se tait plus) ; 51 Ma 21,2 / 26,7 / 30,3 (1 voix) → 23,4 / 29,1 / 34,6 (2 voix) ; instrumental inchangé ;
 - une voix par groupe de dépendance (moyenne de ses membres) ; cyan = moyenne des voix ; bande = ENVELOPPE des bandes ±1σ de toutes les voix et de leurs membres (écarts + σ, additionnés) ; σ non publié → le plus grand σ publié par une autre source à la même date ;
 - les crédences (%) sont des PROPOSITIONS affichées, pas encore des poids ;
 - l'ancienne cyan (litterature.js) est tracée en noir pour comparaison. Clark 2024 complet (Data S1) remplace les 5 valeurs du texte.

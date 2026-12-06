@@ -2,6 +2,9 @@
 // Desc: CONSTRUCTION DE LA NOUVELLE CYAN, la même pour la page et pour node (construire.js) :
 //       1. une source vote à la date t si son rôle est 'vote' (credences.js) et si elle RÉSOUT t : ses deux points qui
 //          encadrent t sont à moins de C.seuil(t) l'un de l'autre (sinon c'est une interpolation trop longue pour la date) ;
+//          le seuil d'une ère est juste au-dessus du plus grand pas des séries qui la résolvent : une série vote sur toute
+//          son étendue dans l'ère, ou pas du tout — jamais par morceaux (un morceau fait sauter le centre et sortir la
+//          série de la bande là où elle se tait) ;
 //          une contrainte vote sur son palier (deux lignes identiques), ou à SA date seulement (± un demi-pas de grille) pour
 //          un point isolé — jamais étalée sur le seuil de résolution ; une borne seule (plafond) ne vote pas ;
 //       2. les sources d'un même groupe de dépendance sont moyennées : une voix par groupe ;
@@ -16,16 +19,19 @@
 //       7. une série qui ne résout que des tranches longues (cr.depuis) ne vote qu'aux âges ≥ depuis ;
 //       4. une source qui « cède » (credences.js, cede: [groupes]) se tait là où l'un de ces groupes vote : KT2018 ignore les
 //          glaciations globales, les fenêtres datées le remplacent (comme dans l'ancienne cyan).
-// Version 1.3.0
+// Version 1.4.0
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CYAN = window.CYAN || {};
 (function () {
     const C = window.CYAN;
     /** Pas maximal (années) entre les deux points qui encadrent t pour qu'une source « résolve » t. */
-    C.SEUILS = [[200, 1.5, 'instrumental : l\'année'], [30e3, 1000, 'Holocène, déglaciation : le millénaire'],
-        [5e6, 10e3, 'Quaternaire, Pliocène : 10 ka (un cycle glaciaire dure 40–100 ka)'], [66e6, 5e6, 'Cénozoïque : 5 Ma'],
-        [541e6, 10e6, 'Phanérozoïque : 10 Ma (l\'étage)'], [Infinity, 100e6, 'Précambrien : 100 Ma']];
+    C.SEUILS = [[200, 1.5, 'instrumental : l\'année'],
+        [30e3, 1500, 'Holocène, déglaciation : le millénaire (1,5 ka : pas de Hansen 2013 jusqu\'à 1,2 ka ; CENOGRID, cases de 2 ka, ne vote pas)'],
+        [5e6, 10e3, 'Quaternaire, Pliocène : 10 ka (un cycle glaciaire dure 40–100 ka)'],
+        [66e6, 8e6, 'Cénozoïque : l\'étage (8 Ma : pas de PhanDA jusqu\'à 7,5 Ma)'],
+        [541e6, 16e6, 'Phanérozoïque : l\'étage (16 Ma : pas de PhanDA jusqu\'à 15,6 Ma, de Scotese jusqu\'à 13 Ma)'],
+        [Infinity, 100e6, 'Précambrien : 100 Ma']];
     C.seuil = (t) => C.SEUILS.find((s) => t <= s[0])[1];
     /** Grille des dates de la cyan (années avant 2025), du plus vieux au plus jeune. */
     C.PAS_GRILLE = [[4.6e9, 541e6, 5e6], [541e6, 66e6, 500e3], [66e6, 5e6, 50e3], [5e6, 30e3, 1000], [30e3, 175, 50], [175, 0, 1]];
