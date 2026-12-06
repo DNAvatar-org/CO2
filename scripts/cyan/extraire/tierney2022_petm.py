@@ -27,7 +27,7 @@ ENTETE = """# id: tierney2022_petm
 # grandeur: GMST (température de l'air de surface moyenne globale du produit assimilé)
 # resolution: deux tranches : pré-PETM (« just prior to the event ») et corps du PETM (ca. 70 ka)
 # traceurs: SST (δ18O planctonique avec effet pH, Mg/Ca, TEX86) et températures continentales de validation, assimilés (DA hors ligne) dans 72 membres iCESM 1.2 aux conditions aux limites DeepMIP de l'Éocène
-# partage: inglis2020 et ses Dsurf : mêmes SST du PETM et du Paléocène terminal (compilation DeepMIP, Hollis 2019), en grande partie → à regrouper ; phanda_judd2024 : même groupe (Tierney, Judd), même famille de méthode (DA hors ligne, modèles bayésiens des traceurs), traceurs PhanSST en partie communs, modèle différent (HadCM3L contre iCESM) ; tierney2020/osman2021 : même code et mêmes modèles de traceurs, autre époque
+# partage: inglis2020 et ses Dsurf : mêmes SST du PETM et du Paléocène terminal (compilation DeepMIP, Hollis 2019), en grande partie → à regrouper ; phanda_judd2024 : Tierney est coautrice de PhanDA (Judd n’est pas autrice de Tierney 2022), même famille de méthode (DA hors ligne, modèles bayésiens des traceurs), traceurs PhanSST en partie communs, modèle différent (HadCM3L contre iCESM) ; tierney2020/osman2021 : même code et mêmes modèles de traceurs, autre époque
 # notes: valeurs lues dans le texte (section Results) ; le produit maillé UCAR n'est pas utilisé. ΔGMST publié 5,6 °C (5,4-5,9, IC 95 %) : l'écart est mieux contraint que chaque niveau. L'article date le PETM « 56 Ma » sans plus ; le pré-PETM est placé conventionnellement 100 ka plus tôt (56,1 Ma), ce placement n'est PAS publié. Prior du modèle 24,6-41,7 °C. t ≈ âge en Ma × 1e6.
 t,bas,med,haut
 """

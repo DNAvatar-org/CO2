@@ -9,12 +9,13 @@
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CYAN = window.CYAN || {};
 window.CYAN.CREDENCES = {
-    // ── Instrumental : mesures ──
-    hadcrut5: { role: 'vote', groupe: 'HadSST4', credence: 95, pourquoi: 'mesure directe, stations + navires/bouées ; σ d\'ensemble publié' },
-    berkeley_earth: { role: 'vote', groupe: 'HadSST4', credence: 95, pourquoi: 'mesure directe ; même océan que HadCRUT5' },
-    gistemp_v4: { role: 'vote', groupe: 'GHCN-ERSST', credence: 95, pourquoi: 'mesure directe ; σ de Lenssen 2019' },
-    noaaglobaltemp_v6: { role: 'vote', groupe: 'GHCN-ERSST', credence: 90, pourquoi: 'mesure directe, mêmes entrées que GISTEMP ; aucun σ publié' },
-    era5_c3s: { role: 'vote', groupe: 'reanalyse', credence: 85, pourquoi: 'réanalyse : observations assimilées dans un modèle de prévision ; seule série absolue' },
+    // ── Instrumental : UNE voix — mêmes relevés bruts (ICOADS, GHCN) ; seules les corrections de biais, l'homogénéisation et
+    //    l'interpolation diffèrent : leur enveloppe est l'incertitude structurelle ; ERA5 assimile une partie des mêmes observations ──
+    hadcrut5: { role: 'vote', groupe: 'instrumental', credence: 95, pourquoi: 'mesure directe, stations + navires/bouées ; σ d\'ensemble publié' },
+    berkeley_earth: { role: 'vote', groupe: 'instrumental', credence: 95, pourquoi: 'mesure directe ; même océan que HadCRUT5' },
+    gistemp_v4: { role: 'vote', groupe: 'instrumental', credence: 95, pourquoi: 'mesure directe ; σ de Lenssen 2019' },
+    noaaglobaltemp_v6: { role: 'vote', groupe: 'instrumental', credence: 90, pourquoi: 'mesure directe, mêmes entrées que GISTEMP ; aucun σ publié' },
+    era5_c3s: { role: 'vote', groupe: 'instrumental', credence: 85, pourquoi: 'réanalyse : observations assimilées dans un modèle de prévision ; seule série absolue' },
     instrumental_copernicus: { role: 'derivee', groupe: 'reanalyse', credence: 85, pourquoi: 'ancienne cyan : ERA5 + pente satellite, construite sur les séries ci-dessus' },
     absolu_estimations: { role: 'derivee', groupe: 'absolu', credence: 70, pourquoi: 'niveaux absolus publiés (Berkeley, Jones, ERA5) : ils fixent le niveau, pas la courbe' },
     // ── Instrumental : contrôles de pente (autre grandeur, ne votent pas) ──
@@ -23,10 +24,10 @@ window.CYAN.CREDENCES = {
     airs_peau: { role: 'controle', groupe: 'AIRS', credence: 60, pourquoi: 'satellite, indépendant des stations ; température de PEAU, pas l\'air à 2 m ; v7 non validée (pente 2003–2017 −40 % sous v6) ; dérive d\'Aqua après 2023' },
     // ── Holocène et déglaciation ──
     kaufman2020: { role: 'vote', groupe: 'stacks', credence: 70, pourquoi: 'traceurs, 5 méthodes de mise en pile, 1 319 séries ; biais saisonnier débattu (Bova 2021)' },
-    shakun2012: { role: 'vote', groupe: 'stacks', credence: 60, pourquoi: 'traceurs, 80 séries ; moyenne d\'aires peu couvertes' },
+    shakun2012: { role: 'locale', groupe: 'stacks', credence: 60, pourquoi: '80 séries locales moyennées par aire, NON mises à l\'échelle d\'une GMST (son en-tête) ; mêmes auteurs et carottes que clark2024' },
     osman2021: { role: 'vote', groupe: 'iCESM', credence: 55, pourquoi: 'assimilation : traceurs + modèle iCESM ; son niveau absolu est celui du modèle' },
-    tierney2020: { role: 'vote', groupe: 'iCESM', credence: 55, pourquoi: 'assimilation, mêmes auteurs et modèle qu\'Osman' },
-    annan2022: { role: 'vote', groupe: 'annan', credence: 60, pourquoi: 'traceurs + ensemble de modèles PMIP (pas un seul modèle)' },
+    tierney2020: { role: 'vote', groupe: 'iCESM', credence: 55, pourquoi: 'assimilation, mêmes auteurs et modèle qu\'Osman ; son niveau est ancré par Kaufman (groupe stacks)' },
+    annan2022: { role: 'vote', groupe: 'annan', credence: 60, pourquoi: 'traceurs + ensemble de modèles PMIP ; partage TEA20 (1 compilation sur 3) avec iCESM, prior différent, résultat différent de 1,6 °C' },
     // ── Quaternaire et Pliocène ──
     snyder2016: { role: 'vote', groupe: 'SST-echelle', credence: 50, pourquoi: 'SST mises à l\'échelle globale par un facteur tiré de modèles ; ancienne cyan' },
     clark2024: { role: 'vote', groupe: 'SST-echelle', credence: 60, pourquoi: '128 SST, facteur d\'échelle dépendant de l\'état, ±1σ publié' },
@@ -34,11 +35,11 @@ window.CYAN.CREDENCES = {
     friedrich2016_loveclim: { role: 'modele', groupe: 'loveclim', credence: 30, pourquoi: 'modèle de climat LOVECLIM : repère' },
     haywood2020_pliomip2: { role: 'modele', groupe: 'pliomip', credence: 40, pourquoi: 'ensemble de modèles PlioMIP2 : repère' },
     mcclymont2020_pliovar: { role: 'locale', groupe: 'pliovar', credence: 60, pourquoi: 'SST seule (GMSST), pas une GMST' },
-    hansen2013: { role: 'vote', groupe: 'benthique', credence: 45, pourquoi: 'δ18O benthique → T par des relations simples (glace, fond → surface) ; pas de σ publié' },
+    hansen2013: { role: 'vote', groupe: 'benthique', credence: 45, pourquoi: 'δ18O benthique → T par des relations simples (glace, fond → surface) ; amplitude imposée (DMG −4,5 °C, facteur Pliocène tiré de PlioMIP1) ; pas de σ publié' },
     // ── Cénozoïque ──
     hansen2013_cenozoique: { role: 'vote', groupe: 'benthique', credence: 45, pourquoi: 'suite de hansen2013, mêmes relations' },
     westerhold2020_cenogrid: { role: 'vote', groupe: 'benthique', credence: 35, pourquoi: 'δ18O CENOGRID converti par NOUS avec les équations de Hansen, sans recalage (≈ −1 °C au Néogène)' },
-    inglis2020: { role: 'vote', groupe: 'DeepMIP', credence: 60, pourquoi: 'six méthodes indépendantes mises en commun (surface, fond, mixte)' },
+    inglis2020: { role: 'vote', groupe: 'DeepMIP', credence: 60, pourquoi: 'six méthodes mises en commun (surface, fond, mixte) ; Ddeep-1 repose sur le δ18O benthique comme Hansen (1 méthode sur 6)' },
     inglis2020_dsurf1: { role: 'composante', groupe: 'DeepMIP', credence: 55, pourquoi: 'contenue dans inglis2020' },
     inglis2020_dsurf2: { role: 'composante', groupe: 'DeepMIP', credence: 40, pourquoi: 'contenue dans inglis2020 ; σ ≈ 9 °C' },
     inglis2020_dsurf3: { role: 'composante', groupe: 'DeepMIP', credence: 55, pourquoi: 'contenue dans inglis2020' },
@@ -48,8 +49,8 @@ window.CYAN.CREDENCES = {
     burke2018: { role: 'vote', groupe: 'DeepMIP', credence: 45, pourquoi: 'version antérieure de la méthode Dsurf1 d\'Inglis' },
     tierney2022_petm: { role: 'vote', groupe: 'DeepMIP', credence: 55, pourquoi: 'assimilation au PETM, SST DeepMIP en grande partie communes' },
     // ── Phanérozoïque ──
-    phanda_judd2024: { role: 'vote', groupe: 'd18O-phan', credence: 50, pourquoi: 'assimilation dans HadCM3L : la bande est la dispersion du modèle ; ancienne cyan' },
-    scotese2021: { role: 'vote', groupe: [[65e6, 'benthique'], [Infinity, 'd18O-phan']], credence: 35, pourquoi: 'ceintures de Köppen + δ18O lissé, retouché à la main ; aucun σ publié' },
+    phanda_judd2024: { role: 'vote', groupe: 'd18O-phan', credence: 50, pourquoi: 'assimilation de SST (PhanSST) dans HadCM3L, le modèle de Valdes : vote faute de mieux, sa dépendance au modèle couverte par la largeur de bande ; aucune donnée continentale' },
+    scotese2021: { role: 'vote', groupe: [[65e6, 'benthique'], [Infinity, 'scotese']], credence: 35, pourquoi: 'ceintures de Köppen (lithologie) + correction δ18O tropical lissé (Song 2019, aussi dans PhanSST), retouché à la main ; pas de HadCM3L ; aucun σ publié' },
     grossman_joachimski2022: { role: 'locale', groupe: 'd18O-phan', credence: 55, pourquoi: 'SST tropicale, pas une GMST' },
     valdes2021_foster: { role: 'modele', groupe: 'HadCM3L', credence: 30, pourquoi: 'modèle HadCM3L forcé par un CO2 supposé : repère' },
     valdes2021_lisse: { role: 'modele', groupe: 'HadCM3L', credence: 30, pourquoi: 'même modèle, autre CO2 : repère' },

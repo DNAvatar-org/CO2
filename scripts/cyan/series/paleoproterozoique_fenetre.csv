@@ -1,5 +1,5 @@
 # id: paleoproterozoique_fenetre
-# titre: Glaciation globale du Paléoprotérozoïque 2,46–2,426 Ga (Gumsley 2017, Hoffman 2017 ; bas = snowball Pierrehumbert 2005)
+# titre: Glaciation du Paléoprotérozoïque 2,46–2,426 Ga (Gumsley 2017, Hoffman 2017) : palier boule de neige (Pierrehumbert 2005, valeurs du Cryogénien), haut = KT2018 sans glace globale
 # statut: contrainte
 # niveau: absolu
 # bande: fourchettes de modèles publiés (pas de loi)
@@ -7,7 +7,7 @@
 # resolution: ancres
 # traceurs: dates U-Pb ; températures = modèles
 # partage: aucune
-# notes: les bords sont KT2018 interpolé (raccord), comme dans litterature.js
+# notes: palier (deux lignes identiques) : vote sur toute la durée, KT2018 cède ; med et bas = snowball comme au Cryogénien, haut = 21.990148514851487 °C (max de l'ancienne fenêtre = KT2018)
 t,bas,med,haut
-2460000000,-73,12.77153,21.99015
-2426000000,-73,12.56114,21.69559
+2460000000,-73,-48,21.99015
+2426000000,-73,-48,21.99015

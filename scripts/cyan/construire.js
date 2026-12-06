@@ -59,6 +59,7 @@ const ANCRAGES = {
     hadsst4: Object.assign(instr('hadsst4'), { pourquoi: 'contrôle de pente : moyenne 1991–2020 mise sur ERA5 (' + r2(REF9120) + ' °C) ; SST, le niveau n\'a pas de sens' }),
     ersst_v5: Object.assign(instr('ersst_v5'), { pourquoi: 'contrôle de pente : moyenne 1991–2020 mise sur ERA5 (' + r2(REF9120) + ' °C) ; SST, le niveau n\'a pas de sens' }),
     airs_peau: { dT: r2(moy('era5_c3s', ce(2007), ce(2016)) - moy('airs_peau', ce(2007), ce(2016))), pourquoi: 'contrôle de pente : moyenne 2007–2016 mise sur ERA5 ; peau, le niveau n\'a pas de sens' },
+    snyder2016: { dT: r2(k(5075, 75)), pourquoi: '0–5 ka BP = préindustriel + Kaufman(0–5 ka) = ' + r2(k(5075, 75)) + ' °C (au lieu de la médiane PhanDA, 14,0)' },
     shakun2012: { dT: r2(k(11575, 6575)), pourquoi: '11,5–6,5 ka BP = préindustriel + Kaufman(11,5–6,5 ka) = ' + r2(k(11575, 6575)) + ' °C' }
 };
 for (const x of SERIES) {
