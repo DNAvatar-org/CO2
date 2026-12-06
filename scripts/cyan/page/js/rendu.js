@@ -2,7 +2,7 @@
 // Desc: Dessin : grille ; sources (bande ±1σ, trait, points de donnée quand on zoome ; segment en pointillé fin quand ses deux
 //       points sont plus loin que le seuil de résolution = interpolation qui ne vote pas) ; ancienne cyan (noir, tirets) ;
 //       nouvelle cyan (bande et trait cyan) ; nombre de voix en bas.
-// Version 2.0.0
+// Version 2.0.1
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
@@ -121,6 +121,14 @@
             for (let n = 1; n <= 6; n++) ctx.fillText(n + ' voix', C.MARGES.g + 2, bas - n * haut + 9);
         }
         ctx.restore();
+        // Encart : qui est qui.
+        const x0 = C.MARGES.g + 8, y0 = C.MARGES.h + 8;
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x0, y0, 300, 42); ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, 300, 42);
+        ctx.font = '12px system-ui'; ctx.textAlign = 'left'; ctx.fillStyle = '#222';
+        ctx.strokeStyle = C.COULEUR_NOUVELLE; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 + 8, y0 + 13); ctx.lineTo(x0 + 40, y0 + 13); ctx.stroke();
+        ctx.fillText('NOUVELLE cyan (construite des sources)', x0 + 48, y0 + 17);
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 1.6; ctx.setLineDash([7, 4]); ctx.beginPath(); ctx.moveTo(x0 + 8, y0 + 31); ctx.lineTo(x0 + 40, y0 + 31); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillText('ANCIENNE cyan (litterature.js)', x0 + 48, y0 + 35);
         ctx.strokeStyle = '#999'; ctx.strokeRect(C.MARGES.g, C.MARGES.h, C.L - C.MARGES.g - C.MARGES.d, C.H - C.MARGES.h - C.MARGES.b);
     };
 })();
