@@ -55,6 +55,10 @@ const ANCRAGES = {
     burke2018: { dT: r2(P6190), pourquoi: '« fin du XXe siècle » pris = 1961–1990 = ' + r2(P6190) + ' °C (choix : période non précisée)' },
     kaufman2020: { dT: r2(PI - KPI), pourquoi: '1800–1900 ≈ préindustriel = ' + r2(PI) + ' °C' },
     tierney2020: { dT: r2(k(4075, 75)), pourquoi: '0–4 ka BP = préindustriel + Kaufman(0–4 ka) = ' + r2(k(4075, 75)) + ' °C' },
+    // contrôles de PENTE (autre grandeur : SST, peau) : niveau mis sur ERA5 sur une période commune, seule la pente compte
+    hadsst4: Object.assign(instr('hadsst4'), { pourquoi: 'contrôle de pente : moyenne 1991–2020 mise sur ERA5 (' + r2(REF9120) + ' °C) ; SST, le niveau n\'a pas de sens' }),
+    ersst_v5: Object.assign(instr('ersst_v5'), { pourquoi: 'contrôle de pente : moyenne 1991–2020 mise sur ERA5 (' + r2(REF9120) + ' °C) ; SST, le niveau n\'a pas de sens' }),
+    airs_peau: { dT: r2(moy('era5_c3s', ce(2007), ce(2016)) - moy('airs_peau', ce(2007), ce(2016))), pourquoi: 'contrôle de pente : moyenne 2007–2016 mise sur ERA5 ; peau, le niveau n\'a pas de sens' },
     shakun2012: { dT: r2(k(11575, 6575)), pourquoi: '11,5–6,5 ka BP = préindustriel + Kaufman(11,5–6,5 ka) = ' + r2(k(11575, 6575)) + ' °C' }
 };
 for (const x of SERIES) {

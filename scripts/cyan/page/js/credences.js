@@ -17,6 +17,10 @@ window.CYAN.CREDENCES = {
     era5_c3s: { role: 'vote', groupe: 'reanalyse', credence: 85, pourquoi: 'réanalyse : observations assimilées dans un modèle de prévision ; seule série absolue' },
     instrumental_copernicus: { role: 'derivee', groupe: 'reanalyse', credence: 85, pourquoi: 'ancienne cyan : ERA5 + pente satellite, construite sur les séries ci-dessus' },
     absolu_estimations: { role: 'derivee', groupe: 'absolu', credence: 70, pourquoi: 'niveaux absolus publiés (Berkeley, Jones, ERA5) : ils fixent le niveau, pas la courbe' },
+    // ── Instrumental : contrôles de pente (autre grandeur, ne votent pas) ──
+    hadsst4: { role: 'controle', groupe: 'HadSST4', credence: 90, pourquoi: 'mer seule, sans aucune station : contrôle de l\'effet urbain sur la pente ; c\'est la partie océan de hadcrut5 et berkeley_earth' },
+    ersst_v5: { role: 'controle', groupe: 'GHCN-ERSST', credence: 85, pourquoi: 'mer seule, interpolée (sous la banquise SST quasi fixe) ; partie océan de gistemp_v4 et noaaglobaltemp_v6 ; aucun σ publié' },
+    airs_peau: { role: 'controle', groupe: 'AIRS', credence: 60, pourquoi: 'satellite, indépendant des stations ; température de PEAU, pas l\'air à 2 m ; v7 non validée (pente 2003–2017 −40 % sous v6) ; dérive d\'Aqua après 2023' },
     // ── Holocène et déglaciation ──
     kaufman2020: { role: 'vote', groupe: 'stacks', credence: 70, pourquoi: 'traceurs, 5 méthodes de mise en pile, 1 319 séries ; biais saisonnier débattu (Bova 2021)' },
     shakun2012: { role: 'vote', groupe: 'stacks', credence: 60, pourquoi: 'traceurs, 80 séries ; moyenne d\'aires peu couvertes' },

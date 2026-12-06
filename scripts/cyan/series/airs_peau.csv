@@ -1,0 +1,32 @@
+# id: airs_peau
+# titre: AIRS Project 2019, AIRS3STM V7.0 « AIRS-only » (GES DISC, DOI 10.5067/UBENJB9D3T2H), moyenne globale GISS (data.giss.nasa.gov/gistemp/tabledata_v4/T_AIRS) — Aqua, température de peau de surface globale annuelle 2003–2023
+# statut: mesure
+# niveau: anomalie 2007-2016
+# bande: aucune incertitude publiée avec la série → bas = med = haut ; med = moyenne J-D des 12 anomalies mensuelles GISS
+# grandeur: autre — température de PEAU (premier mm de la surface : mer, terre, neige et glace), restituée du seul rayonnement infrarouge (produit v7 « AIRS-only », RetStd_IR, sans AMSU) ; ciel « dégagé des nuages par calcul » (cloud-clearing sur 3×3 empreintes, pas seulement ciel clair) ; terre + mer + glace, même algorithme partout ; ce n'est PAS l'air à 2 m ni la SST en bouteille
+# resolution: 1 an (moyenne des 12 mois ; produit AIRS3STM mensuel 1°, moyenné globalement par GISS ; passages 1h30 et 13h30 locales)
+# traceurs: satellite Aqua, sondeur infrarouge hyperspectral AIRS (2378 canaux)
+# partage: indépendante des stations, navires et bouées (hadcrut5, berkeley_earth, gistemp_v4, noaaglobaltemp_v6) ; era5_c3s ASSIMILE des radiances AIRS (pas cette restitution, mais le même instrument) ; aucune donnée commune avec les traceurs paléo
+# notes: VERSION : Susskind et al. 2019 (ERL 14:044030, DOI 10.1088/1748-9326/aafd4e) valide la Version 6 « AIRS Only », PAS cette v7 : sa Table 1 donne 2003–2017 AIRS v6 0,24 ± 0,12 contre GISTEMP 0,22 ± 0,13 °C/décennie ; cette validation ne s'applique donc pas à la série écrite ; pentes MCO recalculées ici sur les J-D GISS, 2003–2017 / 2003–2023 (°C/décennie) : v6 0.241 / 0.184 ; v7 0.138 / 0.180 ; GHCNv4/ERSSTv5 0.238 / 0.242 ; v7 a donc une pente 2003–2017 inférieure de 40 % à v6 et à GISTEMP, surtout parce que 2003–2005 v7 est plus chaud ; aucune validation publiée de la pente v7 contre les stations trouvée ; AIRS v7 gardé malgré tout car v6, non corrigé de la dérive d'Aqua, décroche dès 2022 (plus froid que v7 de 0,17 à 0,21 K) ; à utiliser pour la PENTE avec prudence : sur 2003–2017 les deux versions d'un même instrument diffèrent de 0,10 °C/décennie, ce qui mesure l'incertitude de restitution mieux que tout σ ; 2002 incomplète écartée ; 2024–2025 écartées (DÉRIVE) : GISS signale le 2026-11-13 que la dérive d'orbite d'Aqua en fin de mission fait diverger AIRS, corrigé seulement de 2021 à mi-2023 ; écart AIRS v7 − GHCNv4/ERSSTv5 (même référence) : 2022 : -0.004 ; 2023 : -0.030 ; 2024 : -0.164 ; 2025 : -0.315 °C ; 2003–2005 AIRS v7 plus chaud de +0,11 à +0,13 °C que GISTEMP ; échantillonnage : les points où la restitution échoue (nuages épais partout) sont absents, ce qui biaise vers les régions dégagées ; PAS de valeur absolue publiée trouvée (Susskind 2019 ne donne que des anomalies, v6) : l'absolu exige AIRS3STM via NASA Earthdata (connexion) ; écart peau − air 2 m : pas de valeur globale publiée trouvée ; ordres de grandeur sourcés : peau de mer plus froide que la SST à 1 m d'environ 0,17 K (Donlon et al. 2002, J. Climate 15:353) ; sur glace et neige sous inversion la peau est plus froide que l'air à 2 m ; sur terre au jour, plus chaude
+t,bas,med,haut
+22,0.0280,0.0280,0.0280
+21,-0.0680,-0.0680,-0.0680
+20,0.0700,0.0700,0.0700
+19,-0.0340,-0.0340,-0.0340
+18,-0.0310,-0.0310,-0.0310
+17,-0.1730,-0.1730,-0.1730
+16,-0.0400,-0.0400,-0.0400
+15,-0.0030,-0.0030,-0.0030
+14,-0.0920,-0.0920,-0.0920
+13,-0.0650,-0.0650,-0.0650
+12,-0.0570,-0.0570,-0.0570
+11,0.0410,0.0410,0.0410
+10,0.1280,0.1280,0.1280
+9,0.2920,0.2920,0.2920
+8,0.1730,0.1730,0.1730
+7,0.0670,0.0670,0.0670
+6,0.2570,0.2570,0.2570
+5,0.2630,0.2630,0.2630
+4,0.1330,0.1330,0.1330
+3,0.1710,0.1710,0.1710
+2,0.4230,0.4230,0.4230
