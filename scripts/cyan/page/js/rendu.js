@@ -111,7 +111,13 @@
         if (E.calques.nouvelle) {
             const [i0, i1] = fenetre(C.NOUVELLE);
             bande(ctx, C.NOUVELLE, i0, i1, C.COULEUR_NOUVELLE, 0.22);
-            trait(ctx, C.NOUVELLE, i0, i1, C.COULEUR_NOUVELLE, 3, []);
+            ctx.strokeStyle = C.COULEUR_NOUVELLE; ctx.lineWidth = 3;   // segment par segment : raccord (aucune voix) en tirets
+            for (let i = i0; i < i1; i++) {
+                const a = C.NOUVELLE[i], b = C.NOUVELLE[i + 1];
+                ctx.setLineDash(a[4] === 0 || b[4] === 0 ? [6, 5] : []);
+                ctx.beginPath(); ctx.moveTo(C.x(a[0]), C.y(a[2])); ctx.lineTo(C.x(b[0]), C.y(b[2])); ctx.stroke();
+            }
+            ctx.setLineDash([]);
         }
         if (E.calques.voix) {
             const [i0, i1] = fenetre(C.NOUVELLE), bas = C.H - C.MARGES.b, haut = 12;

@@ -7,9 +7,14 @@
 //       3. cyan = MOYENNE des voix ; bande = ENVELOPPE des bandes ±1σ de toutes les voix (du plus bas des bas au plus haut des
 //          hauts) — maximaliste : l'écart entre sources ET leur σ, additionnés, jamais l'un à la place de l'autre ;
 //          bande d'une voix = enveloppe des bandes ±1σ de ses membres, autour de leur moyenne ;
+//       5. σ MANQUANT (source qui ne publie pas de bande : bas = med = haut) : elle prend, de chaque côté, le plus grand σ
+//          publié par une autre source qui vote à la même date ; si aucune n'en publie, le σ publié le plus proche dans le temps
+//          (C.SIGMA, calculé sur la grille avant les voix) ;
+//       6. RACCORD : là où aucune source ne vote, la cyan et sa bande sont interpolées linéairement entre les deux dates voisines
+//          qui ont des voix (la page le trace en tirets et la bulle le dit) — pas d'interruption ;
 //       4. une source qui « cède » (credences.js, cede: [groupes]) se tait là où l'un de ces groupes vote : KT2018 ignore les
 //          glaciations globales, les fenêtres datées le remplacent (comme dans l'ancienne cyan).
-// Version 1.1.0
+// Version 1.2.0
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CYAN = window.CYAN || {};
@@ -64,6 +69,10 @@ window.CYAN = window.CYAN || {};
             const g = C.groupeA(s.cr, t);
             (G[g] = G[g] || []).push({ id: s.id, v: v, cede: s.cr.cede });
         }
+        if (C.SIGMA !== undefined) {   // 5. σ manquant : le plus grand voisin (après la construction de C.SIGMA)
+            const s = C.sigmaA(t);
+            for (const M of Object.values(G)) for (const x of M) if (x.v[0] === x.v[2]) { x.v = [x.v[1] - s[0], x.v[1], x.v[1] + s[1]]; x.emprunte = true; }
+        }
         for (const [g, M] of Object.entries(G)) if (M.some((x) => x.cede !== undefined && x.cede.some((c) => G[c] !== undefined))) delete G[g];
         return Object.entries(G).map(([nom, M]) => {
             const m = M.reduce((x, y) => x + y.v[1], 0) / M.length;
@@ -79,8 +88,46 @@ window.CYAN = window.CYAN || {};
         const m = V.reduce((x, y) => x + y.m, 0) / V.length;
         return [t, Math.min(...V.map((v) => v.m - v.bas)), m, Math.max(...V.map((v) => v.m + v.haut)), V.length];
     };
+    /** Plus grands σ publiés [bas, haut] parmi les sources qui votent à t (bande non nulle), ou null. */
+    C.sigmaPublie = function (t) {
+        let b = 0, h = 0, n = 0;
+        for (const s of C.SERIES) {
+            if (s.cr.role !== 'vote') continue;
+            const v = C.valeur(s, t);
+            if (v === null || v[0] === v[2]) continue;
+            b = Math.max(b, v[1] - v[0]); h = Math.max(h, v[2] - v[1]); n++;
+        }
+        return n === 0 ? null : [b, h];
+    };
+    /** σ d'emprunt à t : celui du point de grille le plus proche. */
+    C.sigmaA = function (t) {
+        const g = C.GRILLE;
+        let a = 0, b = g.length - 1;
+        while (b - a > 1) { const m = (a + b) >> 1; if (g[m] >= t) a = m; else b = m; }
+        return C.SIGMA[Math.abs(g[a] - t) <= Math.abs(g[b] - t) ? a : b];
+    };
     C.construire = function () {
         C.SERIES.forEach(C.preparer);
-        C.NOUVELLE = C.grille().map((t) => C.point(t) || [t, null, null, null, 0]);
+        C.GRILLE = C.grille();
+        // σ publié à chaque date ; là où aucune source votante n'en publie, celui de la date la plus proche qui en a un.
+        const brut = C.GRILLE.map(C.sigmaPublie), avec = brut.map((s, i) => i).filter((i) => brut[i] !== null);
+        let k = 0;
+        C.SIGMA = C.GRILLE.map((t, i) => {
+            while (k + 1 < avec.length && Math.abs(C.GRILLE[avec[k + 1]] - t) <= Math.abs(C.GRILLE[avec[k]] - t)) k++;
+            return brut[avec[k]];
+        });
+        C.NOUVELLE = C.GRILLE.map((t) => C.point(t) || [t, null, null, null, 0]);
+        // 6. raccords : interpolation linéaire entre les deux dates voisines qui ont des voix (bords : la plus proche).
+        const V = C.NOUVELLE.map((r, i) => i).filter((i) => C.NOUVELLE[i][4] > 0);
+        let j = 0;
+        C.NOUVELLE.forEach((r, i) => {
+            if (r[4] > 0) return;
+            while (j + 1 < V.length && V[j + 1] < i) j++;
+            const a = V[j] < i ? C.NOUVELLE[V[j]] : null, b = V.find((x) => x > i);
+            const B = b === undefined ? null : C.NOUVELLE[b];
+            const A = a === null ? B : a, Z = B === null ? A : B;
+            const w = A[0] === Z[0] ? 0 : (A[0] - r[0]) / (A[0] - Z[0]);
+            for (const q of [1, 2, 3]) r[q] = A[q] + w * (Z[q] - A[q]);
+        });
     };
 })();

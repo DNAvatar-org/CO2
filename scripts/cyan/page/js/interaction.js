@@ -18,12 +18,12 @@
     const f = (x) => (x >= 0 ? ' ' : '') + x.toFixed(2);
     C.texteSurvol = function (t) {
         const L = ['date : ' + C.dateLisible(t) + '   (seuil de résolution ' + C.dateLisible(C.seuil(t)).replace(/ \(.*/, '') + ')'];
-        const p = C.point(t), o = interp(C.ANCIENNE, t);
-        L.push('NOUVELLE cyan  ' + (p === null ? 'aucune voix' : f(p[2]) + '  [' + f(p[1]) + ' ; ' + f(p[3]) + ']  ' + p[4] + ' voix'));
+        const p = C.point(t), o = interp(C.ANCIENNE, t), q = interp(C.NOUVELLE, t);
+        L.push('NOUVELLE cyan  ' + (p === null ? f(q[1]) + '  [' + f(q[0]) + ' ; ' + f(q[2]) + ']  RACCORD : aucune voix, interpolé entre les dates voisines' : f(p[2]) + '  [' + f(p[1]) + ' ; ' + f(p[3]) + ']  ' + p[4] + ' voix'));
         L.push('ancienne cyan  ' + (o === null ? '—' : f(o[1]) + '  [' + f(o[0]) + ' ; ' + f(o[2]) + ']'));
         for (const v of C.voix(t)) {
             L.push('  voix ' + v.nom.padEnd(18) + f(v.m) + '  −' + v.bas.toFixed(2) + ' +' + v.haut.toFixed(2));
-            for (const m of v.membres) L.push('      ' + m.id.padEnd(26) + f(m.v[1]) + '  [' + f(m.v[0]) + ' ; ' + f(m.v[2]) + ']  ' + C.CREDENCES[m.id].credence + ' %');
+            for (const m of v.membres) L.push('      ' + m.id.padEnd(26) + f(m.v[1]) + '  [' + f(m.v[0]) + ' ; ' + f(m.v[2]) + ']  ' + C.CREDENCES[m.id].credence + ' %' + (m.emprunte ? '  σ non publié : emprunté au plus grand voisin' : ''));
         }
         const R = [];
         for (const s of C.SERIES) {
