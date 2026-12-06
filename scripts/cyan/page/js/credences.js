@@ -3,7 +3,8 @@
 //       groupe), crédence en % (PROPOSITION de l'IA, à corriger par l'utilisateur) et sa raison. Lu par cyan.js (construction)
 //       et par la page (légende). Rôles : 'vote' ; 'modele' (repère : un modèle de climat ne juge pas un modèle) ; 'derivee'
 //       (construite sur d'autres séries de la liste) ; 'locale' (pas une moyenne globale) ; 'composante' (contenue dans une
-//       autre série qui vote). groupe = nom, ou [[t_max, nom], …] quand la dépendance change avec l'âge (t en années avant 2025).
+//       autre série qui vote). groupe = nom, ou [[t_max, nom], …] quand la dépendance change avec l'âge (t en années avant 2025) ;
+//       depuis = âge minimal du vote (série en tranches longues).
 // Version 1.0.0
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -51,6 +52,7 @@ window.CYAN.CREDENCES = {
     // ── Phanérozoïque ──
     phanda_judd2024: { role: 'vote', groupe: 'd18O-phan', credence: 50, pourquoi: 'assimilation de SST (PhanSST) dans HadCM3L, le modèle de Valdes : vote faute de mieux, sa dépendance au modèle couverte par la largeur de bande ; aucune donnée continentale' },
     scotese2021: { role: 'vote', groupe: [[65e6, 'benthique'], [Infinity, 'scotese']], credence: 35, pourquoi: 'ceintures de Köppen (lithologie) + correction δ18O tropical lissé (Song 2019, aussi dans PhanSST), retouché à la main ; pas de HadCM3L ; aucun σ publié' },
+    zheng2026: { role: 'vote', groupe: 'zheng-CIA', depuis: 66e6, credence: 40, pourquoi: 'altération chimique (CIA) de 18 368 roches : aucun δ18O, indépendant des données de PhanDA et de Scotese ; mais passage local → global par HadCM3L ; une valeur par PÉRIODE (21–79 Ma) dont la bande (dispersion des échantillons) couvre la variabilité dans la période : ne vote qu\'avant 66 Ma, où les autres voix sont à l\'étage ; centre = borne chaude des auteurs (CIA corrigé du K)' },
     grossman_joachimski2022: { role: 'locale', groupe: 'd18O-phan', credence: 55, pourquoi: 'SST tropicale, pas une GMST' },
     valdes2021_foster: { role: 'modele', groupe: 'HadCM3L', credence: 30, pourquoi: 'modèle HadCM3L forcé par un CO2 supposé : repère' },
     valdes2021_lisse: { role: 'modele', groupe: 'HadCM3L', credence: 30, pourquoi: 'même modèle, autre CO2 : repère' },

@@ -27,10 +27,10 @@
         }
         const R = [];
         for (const s of C.SERIES) {
-            if (s.cr.role === 'vote' && C.valeur(s, t) !== null) continue;
+            if (C.vote(s, t) !== null) continue;
             if (!E.visibles[s.id] || (s.cr.role !== 'vote' ? !E.calques.reperes : !E.calques.sources)) continue;
             const v = interp(s.pleins, t);
-            if (v !== null) R.push('      ' + s.id.padEnd(26) + f(v[1]) + '  [' + f(v[0]) + ' ; ' + f(v[2]) + ']  ' + s.cr.credence + ' %' + (s.cr.role === 'vote' ? '  (interpolation trop longue : ne vote pas)' : '  (' + s.cr.role + ')'));
+            if (v !== null) R.push('      ' + s.id.padEnd(26) + f(v[1]) + '  [' + f(v[0]) + ' ; ' + f(v[2]) + ']  ' + s.cr.credence + ' %' + (s.cr.role === 'vote' ? (s.cr.depuis !== undefined && t < s.cr.depuis ? '  (ne vote qu\'avant ' + C.dateLisible(s.cr.depuis) + ')' : '  (interpolation trop longue : ne vote pas)') : '  (' + s.cr.role + ')'));
         }
         if (R.length > 0) L.push('  ne votent pas ici :', ...R);
         return L.join('\n');

@@ -13,9 +13,10 @@
 //          (C.SIGMA, calculé sur la grille avant les voix) ;
 //       6. RACCORD : là où aucune source ne vote, la cyan et sa bande sont interpolées linéairement entre les deux dates voisines
 //          qui ont des voix (la page le trace en tirets et la bulle le dit) — pas d'interruption ;
+//       7. une série qui ne résout que des tranches longues (cr.depuis) ne vote qu'aux âges ≥ depuis ;
 //       4. une source qui « cède » (credences.js, cede: [groupes]) se tait là où l'un de ces groupes vote : KT2018 ignore les
 //          glaciations globales, les fenêtres datées le remplacent (comme dans l'ancienne cyan).
-// Version 1.2.1
+// Version 1.3.0
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CYAN = window.CYAN || {};
@@ -61,12 +62,14 @@ window.CYAN = window.CYAN || {};
         }
         return null;   // une courbe ne vote qu'entre deux de ses points assez proches : son point isolé (ex. « aujourd'hui » de Scotese) ne vote pas
     };
+    /** Valeur de s à t si s VOTE à t : rôle 'vote', date ≥ cr.depuis s'il est donné (série qui ne résout que des tranches
+     *  longues : elle ne vote qu'aux âges où les autres voix sont aussi grossières), et s résout t. Sinon null. */
+    C.vote = (s, t) => s.cr.role === 'vote' && (s.cr.depuis === undefined || t >= s.cr.depuis) ? C.valeur(s, t) : null;
     /** Les voix à t : [{ nom, m, bas, haut, membres: [{ id, v }] }]. */
     C.voix = function (t) {
         const G = {};
         for (const s of C.SERIES) {
-            if (s.cr.role !== 'vote') continue;
-            const v = C.valeur(s, t);
+            const v = C.vote(s, t);
             if (v === null) continue;
             const g = C.groupeA(s.cr, t);
             (G[g] = G[g] || []).push({ id: s.id, v: v, cede: s.cr.cede });
@@ -94,8 +97,7 @@ window.CYAN = window.CYAN || {};
     C.sigmaPublie = function (t) {
         let b = 0, h = 0, n = 0;
         for (const s of C.SERIES) {
-            if (s.cr.role !== 'vote') continue;
-            const v = C.valeur(s, t);
+            const v = C.vote(s, t);
             if (v === null || v[0] === v[2]) continue;
             b = Math.max(b, v[1] - v[0]); h = Math.max(h, v[2] - v[1]); n++;
         }

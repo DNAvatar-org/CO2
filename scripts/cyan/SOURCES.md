@@ -102,3 +102,10 @@ préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
   en degrés, mais la bande large le rend surtout qualitatif.
 - **Crédences et groupes** : l'utilisateur ne peut pas les juger et s'en remet à l'IA ; d'où une relecture sceptique
   indépendante des groupes de dépendance.
+- **Groupes relus (relecture sceptique + réfutation, 2026-12-06)** : instrumental = UNE voix (mêmes relevés bruts) ;
+  shakun2012 → 'locale' (pas une GMST) ; scotese2021 voix propre au-delà de 65 Ma (lithologie, pas HadCM3L) ; snowball
+  paléoprotérozoïque en palier (−48, bande −73/+22) ; snyder2016 ancré sur Kaufman (et non la médiane PhanDA). Non appliqué
+  faute de preuve : PhanDA et tierney2022_petm dans un même groupe au PETM (sites DeepMIP dans PhanSST non vérifiés).
+- **Zheng et al. 2026** (Nat. Commun. 17:5995, CIA) : 3ᵉ voix au Phanérozoïque, `depuis: 66e6` (une valeur par période :
+  ne vote qu'où les autres voix sont à l'étage). Médianes recalculées sur Data S2 (le « med » publié en S3 est le milieu de
+  l'étendue, pas une médiane). Centre = variante corrigée du K = borne chaude des auteurs. Bande du Phanérozoïque : 9 → 19 °C.
