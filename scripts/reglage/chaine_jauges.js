@@ -1,0 +1,49 @@
+// File: CO2/scripts/reglage/chaine_jauges.js
+// Desc: Chaîne de clics ⚫ → 2025 (comme bench_headless/courbe_modele.js, mode clics) avec les 9 jauges de flou réglées UNE PAR UNE
+//       (window.__JAUGES__ = { clé de FINE_TUNING_BOUNDS : % }, posé par reglage.py). Chaque point porte aussi les masses de gaz
+//       et les bornes 🔒 de son époque, pour repérer les concentrations hors fourchette. Écrit window.__COURBE__.
+// Version 1.0.0
+// Date: [December 06, 2026]
+// Copyright 2026 DNAvatar.org - Arnaud Maignan
+window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
+(async () => { try {
+  const api = window.getBilanRadiatifAPI(function () {}), D = window.DATA, J = window.__JAUGES__;
+  // Les 9 jauges, chacune sur sa plage mesurée (0 % → min, 100 % → max), comme tuning.js mais clé par clé.
+  for (const t of window.FINE_TUNING_BOUNDS.targets) {
+    const p = J[t.key];
+    if (!(p >= 0 && p <= 100)) throw new Error('jauge ' + t.key + ' : ' + p);
+    D['🎚️'][t.group][t.key] = t.min + (t.max - t.min) * p / 100;
+  }
+  D['🌕']['🧲🌕〰️'] = null;   // la courbe magma de 🔥 dépend des jauges (tuning.js applyTuningPayload)
+  const GAZ = ['⚖️🏭', '⚖️🐄', '⚖️💨', '⚖️✈', '⚖️🫁', '⚖️💧'];
+  window.__PASSAGES__ = [];
+  const note = (etape, cle, dt, mode) => {
+    const p = window.HISTOIRE.pointModele(etape, cle, dt, mode);
+    const E = window.TIMELINE.find((e) => e['📅'] === p.ep);
+    p.masses = {}; p.hors = [];
+    for (const g of GAZ) {
+      p.masses[g] = D['⚖️'][g];
+      const b = E['🔒'][g];
+      if (D['⚖️'][g] < b.min || D['⚖️'][g] > b.max) p.hors.push(g);
+    }
+    window.__PASSAGES__.push(p);
+  };
+  window.CLICS.frise('⚫');
+  window.__PROG__ = 'frise ⚫'; await api.run({ epochId: '⚫', animEnabled: false, precisionK: 0 });
+  note('frise ⚫', null, null, 'frise');
+  while (!(D['📜']['🗿'] === '📱' && D['📜']['📿💫'] === 1)) {
+    const depuis = D['📜']['🗿'], key = window.CLICS.prochaineAction(), t0 = D['📜']['⏳'];
+    const r = window.CLICS.jouer(key);
+    const dt = D['📜']['⏳'] - t0;
+    if (r.passage !== null) window.CLICS.passer(r.passage);
+    window.__PROG__ = 'clic ' + depuis + ' ' + key + (r.passage !== null ? ' → ' + r.passage : ' ' + D['📜']['📿🕰']);
+    await api.run({ epochId: D['📜']['🗿'], animEnabled: true, precisionK: 0 });
+    note(r.passage !== null ? depuis + ' →' + key + ' ' + r.passage : depuis + ' ' + key + ' (' + (+D['📜']['⏳'].toFixed(4)) + ' Ma écoulés)', key, dt, 'clic');
+  }
+  window.__COURBE__ = { mode: 'clics', jauges: J, points: window.__PASSAGES__ };
+  window.__PROG__ = 'done';
+} catch (e) {
+  // Un clic qui plante : la chaîne s'arrête là ; les points déjà calculés sont rendus avec l'erreur (reglage.py la note).
+  window.__COURBE__ = { mode: 'clics', jauges: window.__JAUGES__, points: window.__PASSAGES__, plante: String(e && e.message || e), au: window.__PROG__ };
+  window.__PROG__ = 'done';
+} })(); 'x'
