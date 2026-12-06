@@ -1,0 +1,17 @@
+# id: cryogenien_fenetre
+# titre: Snowballs du Cryogénien et leurs sorties (Pierrehumbert 2005, Hoffman 2017, Yang 2017, Le Hir 2009)
+# statut: contrainte
+# niveau: absolu
+# bande: fourchettes de modèles publiés (pas de loi)
+# grandeur: T moyenne de surface
+# resolution: ancres
+# traceurs: dates U-Pb ; températures = modèles
+# partage: aucune
+# notes: les bords sont KT2018 interpolé (raccord), comme dans litterature.js
+t,bas,med,haut
+717000000,-73,-48,-23
+659000000,-73,-48,-23
+659000000,40,50,60
+639000000,-73,-48,-23
+635200000,-73,-48,-23
+635200000,40,50,60

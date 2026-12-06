@@ -1,0 +1,15 @@
+# id: absolu_estimations
+# titre: Estimations publiées de la GMST absolue : Berkeley Earth 1951–1980 (air / eau sous banquise), Jones et al. 1999 (1961–1990), ERA5 1991–2020
+# statut: contrainte
+# niveau: absolu
+# bande: Berkeley : ± publié tel quel (0,019 °C, erreur statistique du champ seule, loi non dite) ; Jones 1999 et ERA5 : aucune incertitude publiée → bas = med = haut ; le GISS estime l'incertitude de toute base absolue globale à ~0,5 °C (FAQ « Elusive Absolute SAT »), à appliquer au tracé
+# grandeur: lignes 1–2 GMST (Berkeley, air ou eau sur banquise) ; ligne 3 SAT (climatologie d'air 1° × 1°, Jones) ; ligne 4 T2m réanalyse
+# resolution: une période de référence de 30 ans par ligne, t = son milieu (1965,5 ; 1975,5 ; 2005,5)
+# traceurs: stations + SST (Berkeley, Jones) ; réanalyse (ERA5)
+# partage: Berkeley = berkeley_earth ; ERA5 = era5_c3s et instrumental_copernicus (14,38 °C) ; Jones 1999 = la base qu'utilisent le Met Office (hadcrut5) et la plupart des communiqués
+# notes: ordre t décroissant, deux lignes Berkeley au même t ; l'écart air/eau Berkeley (0,60 °C) montre à lui seul que « l'absolu » dépend de la définition de la surface sur la banquise ; ERA5 1991–2020 (14,38) moins l'anomalie Berkeley 1991–2020 par rapport à 1951–1980 donne un 1951–1980 ERA5-compatible à comparer à 14,10 — ce calcul n'est PAS fait ici ; la valeur ±0,5 °C attribuée à Jones 1999 dans instrumental_copernicus ne figure pas dans le résumé de Jones 1999 (elle vient du GISS) ; NOAA (moyenne du XXᵉ siècle) non lue : page dynamique
+t,bas,med,haut
+59.5,14.0830,14.1020,14.1210
+59.5,14.6790,14.6980,14.7170
+49.5,14.0000,14.0000,14.0000
+19.5,14.3792,14.3792,14.3792

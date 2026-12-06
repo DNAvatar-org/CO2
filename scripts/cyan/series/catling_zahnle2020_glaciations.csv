@@ -1,0 +1,14 @@
+# id: catling_zahnle2020_glaciations
+# titre: Catling & Zahnle 2020, Sci. Adv. 6:eaax1420 — glaciations archéennes (Barberton 3,5 ; Pongola 2,9 ; Inde/Montana 2,7 Ga) ⇒ GMST < 20 °C (25 °C conservatif)
+# statut: contrainte
+# niveau: absolu
+# bande: borne haute seule : haut = 25 °C (limite « plus conservatrice » des flèches rouges, Fig. 5B) ; bas et med VIDES ; 20 °C = seuil cénozoïque des pôles englacés
+# grandeur: GMST (borne haute, épisodique)
+# resolution: trois dates de dépôts glaciaires
+# traceurs: diamictites, dropstones, galets striés (Pongola à 43–48° de paléolatitude)
+# partage: dépôt de Barberton 3,5 Ga = celui de de Wit & Furnes 2016 (Charnay 2020 en tire < 20 °C) ; seuil 20 °C = analogie cénozoïque (Zachos 2008), pas une mesure archéenne ; la Huronienne est déjà dans paleoproterozoique_fenetre
+# notes: borne valable « au moins épisodiquement » (durée des glaciations inconnue) : ne contraint pas l'Archéen entre ces dates ; la fourchette 0–40 °C du même article n'est PAS écrite ici : elle vient de KT2018 (réf. 34), doublon de kt2018
+t,bas,med,haut
+3500000000,,,25
+2900000000,,,25
+2700000000,,,25

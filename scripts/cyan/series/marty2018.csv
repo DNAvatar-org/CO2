@@ -1,0 +1,12 @@
+# id: marty2018
+# titre: Marty, Avice, Bekaert & Broadley 2018, C. R. Geoscience 350:154–163 — inclusions fluides du quartz, formation de Dresser 3,49 Ga
+# statut: traceur
+# niveau: absolu
+# bande: fourchette du texte 20–40 °C (intersection de la corrélation PI-02-39-02 avec les courbes de solubilité, Fig. 2 ; pas de loi), med = milieu
+# grandeur: autre — température de l'eau de mer (ou de l'eau de surface où les gaz nobles se sont dissous, selon les auteurs), PAS la GMST
+# resolution: un point (3,49 Ga), un échantillon
+# traceurs: Cl, K, Ar des inclusions fluides (Ar–Ar étendu), solubilités Hamme & Emerson 2004
+# partage: indépendante des isotopes de l'O (ni chert, ni phosphate) ; Pilbara (pas Barberton) ; B. Marty co-auteur de Charnay 2020 (qui la cite) ; camp « tempéré » avec hren2009 et blake2010
+# notes: un seul échantillon ; la fourchette suppose une salinité moderne (solution choisie par l'intersection) ; licence CC BY-NC-ND 4.0
+t,bas,med,haut
+3490000000,20,30,40

@@ -1,0 +1,74 @@
+# Sources de la future courbe cyan — inventaire, groupes, premières lectures
+
+Copyright 2026 DNAvatar.org - Arnaud Maignan
+
+47 séries au format commun (`FORMAT.md`), dans `series/`, chacune extraite par `extraire/<id>` depuis
+`_donnees_brutes/<id>/` (SOURCE.md : URL, citation, licence). Graphe : `page/index.html` (ouvrable en file://), régénéré
+par `node construire.js`. Chaque segment a été relu par un agent sceptique ; les défauts majeurs ont été corrigés
+(Westerhold : niveau ; Scotese : partage benthique ; Blake 2010 : plafond, pas fourchette ; Robert & Chaussidon : σ nul).
+
+## 1. Une seule échelle absolue (ancrage)
+
+Une anomalie n'a pas de niveau : on lui ajoute le niveau absolu de sa période de référence. Choix fait (dans
+`construire.js`, modifiable) :
+
+- **ERA5 1991–2020 = 14,38 °C** : la seule série absolue mesurée (réanalyse) sur toute une période de référence moderne ;
+- le réchauffement entre périodes de référence est **mesuré** par HadCRUT5, NOAA v6 et Berkeley : 1850–1900 = 13,49 °C,
+  1961–1990 = 13,85 °C ;
+- les références holocènes (0–4 ka de Tierney, 11,5–6,5 ka de Shakun) sont rattachées au préindustriel par **Kaufman 2020**,
+  seule série continue de 12 ka à 1800–1900.
+
+Ce que ça laisse ouvert : le niveau absolu lui-même est incertain d'environ ±0,5 °C (GISS), et les estimations publiées ne
+s'accordent pas (Berkeley 14,10 °C en 1951–1980, soit ≈ 0,3 °C au-dessus de cette chaîne ; Jones 1999 14,0 °C en 1961–1990).
+Les séries « absolues » des modèles (Osman/iCESM, Valdes/HadCM3L) portent le niveau de LEUR modèle : Valdes met le
+préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
+
+## 2. Groupes de dépendance proposés (à moyenner, compter une fois)
+
+| Segment | Groupe | Séries | Pourquoi |
+|---|---|---|---|
+| Instrumental | GHCN+ERSST | gistemp_v4, noaaglobaltemp_v6 | mêmes entrées, seule l'interpolation change |
+| Instrumental | HadSST4 | hadcrut5, berkeley_earth | même océan (70 % de la surface), stations communes |
+| Instrumental | réanalyse | era5_c3s | en partie indépendante (satellites, modèle) |
+| Instrumental | (dérivées) | instrumental_copernicus, absolu_estimations | construites sur les précédentes : pas de voix |
+| Holocène / DMG | iCESM-DASH | osman2021, tierney2020 | mêmes auteurs, modèle, code, SST |
+| Holocène / DMG | stacks | kaufman2020, shakun2012 | séries en partie communes (via Marcott 2013) |
+| Holocène / DMG | — | annan2022 | SST de Tierney, mais modèles PMIP : partiellement liée |
+| Quaternaire | SST mises à l'échelle | snyder2016, friedrich2016_traceurs, clark2024_texte | mêmes familles de carottes, même type de facteur d'échelle |
+| Cénozoïque | benthique | hansen2013, hansen2013_cenozoique, westerhold2020_cenogrid, scotese2021 (0–65 Ma) | mêmes δ18O benthiques (Zachos ⊂ CENOGRID), conversions voisines |
+| Cénozoïque | DeepMIP | inglis2020 (+ ses 6 méthodes), burke2018, tierney2022_petm | même compilation de surface (Hollis 2019) ; inglis2020 combinée contient les autres |
+| Phanérozoïque | δ18O | phanda_judd2024, scotese2021 (> 65 Ma), grossman_joachimski2022 | mêmes compilations de traceurs |
+| Phanérozoïque | HadCM3L | valdes2021_foster, valdes2021_lisse | même modèle (2 scénarios de CO2) ; c'est aussi l'a priori de PhanDA |
+| Précambrien | « chaud » (cherts) | knauth_lowe2003, robert_chaussidon2006, tartese2017, lowe2020 | même compilation δ18O, mêmes auteurs, même hypothèse δ18O eau ≈ actuelle |
+| Précambrien | « tempéré » | blake2010, hren2009, marty2018 | traceurs différents (phosphates, δD, gaz nobles) — plafonds |
+| Précambrien | modèle | kt2018 | seule courbe continue ; modèle du cycle du carbone |
+
+## 3. Ce que le graphe montre déjà (relevé numérique aux dates clés, sources globales seulement)
+
+| Date | Voix | Écart entre valeurs centrales | Remarque |
+|---|---|---|---|
+| 2000 | 5 mesures | 0,05 °C | forcé par l'ancrage ; le vrai doute est le niveau (±0,5) |
+| 1850–1900 | 4 mesures | 0,17 °C | Valdes (modèle) 15,0–15,5 hors du lot |
+| 6 ka | 6 reconstructions | 1,4 °C | Osman 13,3 vs Kaufman 14,0 — le « conundrum » holocène |
+| DMG 21 ka | 7 reconstructions | 6,4–9,8 °C (Osman 6,4 ; Hansen 9,8) | PhanDA, Scotese, Valdes y valent 11–15 : leur pas (étage, 5 Ma) ne résout pas le DMG |
+| Pliocène 3,2 Ma | 8 | 2,5 °C | accord correct |
+| Miocène 15 Ma | 6 | 7,9 °C | Valdes 16, PhanDA 24 |
+| EECO 51 Ma | 13 | 9,5 °C | méthodes d'Inglis 22,8–29,8 ; PhanDA 31,7 ; Valdes 22 |
+| PETM 56 Ma | 14 | 13 °C | Tierney 34 vs Valdes 21 |
+| Crétacé 90 Ma | 4 | 13,7 °C | PhanDA 34 vs Valdes 21 |
+| Ordovicien 450 Ma | 4 | 12,7 °C | PhanDA 28 vs Scotese 15 vs Valdes 18 |
+| Archéen 3,5 Ga | — | 20 °C → 70 °C | aucune moyenne globale mesurée : cherts locaux (chaud) vs plafonds (tempéré) ; seule KT2018 est globale |
+
+## 4. Questions de méthode que le graphe pose
+
+1. **La résolution décide de ce qu'on compare.** Une série au pas de l'étage ou de 5 Ma interpolée au DMG donne une valeur
+   sans sens (PhanDA 13,4, Valdes 15 au DMG). Il faut soit lisser les séries fines au pas des grossières, soit ne faire voter à
+   une date que les séries qui la résolvent. Même question pour la chaîne orange : un clic tombe à une date précise
+   (un maximum glaciaire), une moyenne d'étage non.
+2. **Les modèles de climat dans la cyan ?** Valdes (HadCM3L), Friedrich-LOVECLIM, PlioMIP2 et KT2018 sont des modèles, pas des
+   reconstructions. Les mettre dans la cyan, c'est juger notre modèle sur d'autres modèles. Proposition : ils restent sur le
+   graphe comme repères, hors de la moyenne — sauf KT2018 au Précambrien, seule courbe globale (à décider).
+3. **Moyenne contre médiane** : avec 2 à 4 groupes indépendants par date, la médiane n'a presque pas de sens ; la moyenne
+   des groupes (chaque groupe = moyenne de ses séries) est le choix le plus simple. Le σ maximaliste = max(σ publiés, écart des
+   groupes à la moyenne) — au Phanérozoïque il vaudra 5–7 °C, au DMG 1,5–2 °C, en 2000 le ±0,5 du niveau absolu.
+4. **Les séries non globales** (cherts, SST tropicale, SST seule) sont tracées pâles : elles bornent, elles ne votent pas.

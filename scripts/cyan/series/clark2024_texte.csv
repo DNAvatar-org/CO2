@@ -1,0 +1,16 @@
+# id: clark2024_texte
+# titre: Clark, Shakun, Rosenthal, Köhler & Bartlein 2024, Science 383:884-890 (doi 10.1126/science.adi1908) — ΔGMST 4,5 Ma, 5 valeurs lues dans le texte
+# statut: contrainte
+# niveau: anomalie préindustrielle (Fig. 1D « referenced to PI » ; ΔSST définie depuis la fin de l'Holocène, 0 °C à 0 ka)
+# bande: ±1σ publiés dans le texte (« (1σ) » explicite pour les ΔSST ; mêmes notations pour ΔGMST)
+# grandeur: GMST (température de surface moyenne globale) mise à l'échelle depuis la ΔSST globale
+# resolution: 4,5 / 4,0 / 0,8 Ma = moyennes de long terme (courbe bleue de la Fig. 1D) ; KM5c (20 ka) et LGM (26-19 ka) = tranches de temps
+# traceurs: pile de 128 SST publiées (69 alkénones, 42 Mg/Ca, faune…), alignées sur le δ18O benthique, échelle SST → GMST tirée de modèles de climat
+# partage: Snyder 2016 et friedrich2016_traceurs : mêmes familles de carottes SST pour < 2 Ma (Snyder est sa réf. 48, avec facteur d'échelle de même nature) ; mcclymont2020_pliovar : enregistrements pliocènes très probablement communs ; haywood2020_pliomip2 : simple comparaison (aucune donnée commune) ; tierney2020 (sa réf. 40) : sert à valider son facteur d'échelle froid et partage une partie des SST du LGM ; shakun2012 (sa réf. 10) : même famille de facteur d'échelle SST → GMST
+# notes: SÉRIE PROVISOIRE faute du fichier Data S1 (403 sur science.org le 2026-12-06) : à remplacer par la série complète (ΔGMSThi-res, pas natif ~ka, ±1σ) dès que Data S1 est récupéré à la main. Facteur SST → GMST implicite d'après les couples publiés ΔGMST/ΔSST : 4,5 Ma 3,7/2,6 = 1,42 ; 4 Ma 4,0/2,9 = 1,38 ; KM5c 2,9/1,8 = 1,61 ; après 0,8 Ma -3,8/-2,1 = 1,81 ; LGM -6,0/-3,3 = 1,82 (facteur dépendant de l'état, plus grand pour les climats froids). Le point 0,8 Ma est le palier moyen de 0,8 Ma au présent, pas une valeur à 0,8 Ma seulement. Âges BP + 75 ans.
+t,bas,med,haut
+4500075,2.3,3.7,5.1
+4000075,2.6,4.0,5.4
+3205075,2.1,2.9,3.7
+800075,-4.5,-3.8,-3.1
+22575,-6.6,-6.0,-5.4

@@ -1,0 +1,13 @@
+# id: tierney2020
+# titre: Tierney et al. 2020, Nature 584:569 — « Glacial cooling and climate sensitivity revisited » : ΔGMST LGM = -6.1 °C (IC 95 % -6.5 à -5.7)
+# statut: contrainte
+# niveau: anomalie 0-4 ka BP (fin d'Holocène « LH », tranche des auteurs ; PAS le préindustriel ni 1850-1900)
+# bande: IC 95 % publié (-6.5 à -5.7) → 1σ, z = 1,96 de chaque côté ; med = valeur centrale publiée
+# grandeur: GMST (température de l'air de surface moyenne globale du produit assimilé)
+# resolution: une tranche, LGM = moyenne 23-19 ka BP, écrite aux deux bords de la fenêtre
+# traceurs: SST seules (UK'37, TEX86, Mg/Ca, δ18O de foraminifères ; modèles bayésiens BAYSPLINE/BAYSPAR/BAYMAG/BAYFOX), assimilées dans un ensemble iCESM
+# partage: osman2021 : mêmes auteurs, même modèle iCESM, même code DASH, mêmes modèles bayésiens, base SST largement commune → à moyenner avec osman2021 et à compter une fois ; annan2022 : assimile la compilation SST de ce papier (TEA20) ; shakun2012, kaufman2020 : une partie des carottes marines
+# notes: valeur lue dans le résumé de la page de l'article (tierney2020_article.html) ; fenêtres lues dans le README du dépôt GitHub jesstierney/lgmDA. Les produits v2.0/2.1 (Zenodo 10.5281/zenodo.5171432, plus de priors) ne sont pas utilisés ici. Pas de série temporelle : une seule tranche. t = âge BP + 75.
+t,bas,med,haut
+23075,-6.3041,-6.1000,-5.8959
+19075,-6.3041,-6.1000,-5.8959

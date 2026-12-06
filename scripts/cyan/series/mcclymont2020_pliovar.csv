@@ -1,0 +1,12 @@
+# id: mcclymont2020_pliovar
+# titre: McClymont et al. 2020, Clim. Past 16:1599-1615 — PlioVAR, SST moyenne globale de KM5c (3,205 Ma), 32 sites
+# statut: contrainte
+# niveau: anomalie préindustrielle (NOAA-ERSST5, 1870-1899 CE)
+# bande: fourchette publiée sans loi = min/max des 4 choix de traceurs et calibrations de la table 1 (2.28 à 3.41), PAS un σ ; med = alkénones + Mg/Ca, calibrations d'origine (2.32, valeur mise en avant par l'article)
+# grandeur: GMSST (SST seule, moyenne globale par bandes de 15° de latitude) — PAS une température globale air + mer
+# resolution: une tranche de temps (KM5c, 3,195-3,215 Ma) placée à 3,205 Ma
+# traceurs: alkénones (U37K′, calibrations Müller 1998 et BAYSPLINE) et Mg/Ca de foraminifères planctoniques (original et BAYMAG)
+# partage: clark2024_texte : sa pile de 128 SST (69 alkénones, 42 Mg/Ca) contient très probablement une grande partie de ces 32 sites (non vérifié site par site) et cite cette valeur (+2,3 °C, sa réf. 35) ; haywood2020_pliomip2 et hansen2013 : lignée PRISM (PRISM4 vise la même fenêtre KM5c, recouvrement de sites probable, non vérifié) ; aucun lien avec Snyder 2016 (< 2 Ma)
+# notes: non convertie en globale (l'article ne publie pas de conversion). Valeurs par choix : U37K′ (original) = 3.24 ; U37K′ (BAYSPLINE) = 3.41 ; U37K′ (original) + Mg∕Ca = 2.32 ; U37K′ (BAYSPLINE) + Mg∕Ca (BAYMAG) = 2.28. Pour situer, Haywood 2020 publie pour PlioMIP2 une médiane ΔSAT/ΔSST = 1,4 et ΔSAT = 1,16 ΔSST(60N-60S) + 0,74 ; appliquer l'un ou l'autre ici serait une conversion faite par nous, à décider au tracé. L'article signale lui-même que la répartition inégale des sites (Atlantique Nord dense) ajoute une incertitude non chiffrée.
+t,bas,med,haut
+3205075,2.28,2.32,3.41

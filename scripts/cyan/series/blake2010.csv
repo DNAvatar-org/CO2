@@ -1,0 +1,13 @@
+# id: blake2010
+# titre: Blake, Chang & Lepland 2010, Nature 464:1029 — δ18O des phosphates sédimentaires, Barberton 3,2–3,5 Ga
+# statut: traceur
+# niveau: absolu
+# bande: borne haute seule : bas et med VIDES, haut = 35 °C (haut de la fourchette 26–35 °C du résumé, pas de loi). Les δ18OP les plus élevés donnent les T les PLUS BASSES de l'échantillon (les moins altérées) ; ce sont des plafonds parce que (1) δ18O eau = 0 ‰ est supposé, une eau appauvrie en 18O donnerait une T plus basse, et (2) l'altération ne fait que baisser δ18OP, donc monter T (Catling & Zahnle 2020 : « upper limits »)
+# grandeur: autre — température de l'eau de mer locale, PAS la GMST
+# resolution: un intervalle (3,5–3,2 Ga) écrit aux deux bornes
+# traceurs: δ18O des phosphates (apatite) sédimentaires
+# partage: Barberton comme hren2009, lowe2020, tartese2017, knauth_lowe2003 (autre minéral : traceur indépendant des cherts) ; même hypothèse δ18O eau = 0 ‰ que le camp chaud ; camp « tempéré » avec hren2009 et marty2018
+# notes: valeur lue dans le résumé (page HTML Nature) ; si l'eau était appauvrie en 18O (hren2009, Galili 2019), la T serait plus basse encore
+t,bas,med,haut
+3500000000,,,35
+3200000000,,,35

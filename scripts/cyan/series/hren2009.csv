@@ -1,0 +1,12 @@
+# id: hren2009
+# titre: Hren, Tice & Chamberlain 2009, Nature 462:205 — δ18O et δD des cherts de Buck Reef, 3,42 Ga
+# statut: traceur
+# niveau: absolu
+# bande: borne haute seule (≤ 40 °C, résumé) : bas et med VIDES
+# grandeur: autre — température de l'eau de formation des cherts (marin peu profond à profond), PAS la GMST
+# resolution: un point (3,42 Ga)
+# traceurs: δ18O et δD couplés des cherts (s'affranchit du δ18O de l'eau)
+# partage: Buck Reef Chert = même formation que l'échantillon 99SA03 de tartese2017 ; Barberton comme lowe2020, blake2010, knauth_lowe2003 ; C. P. Chamberlain co-auteur de lowe2020 ; méthode δD propre ; camp « tempéré » avec blake2010 et marty2018
+# notes: conclut aussi à un océan archéen appauvri en 18O ; contesté par lowe2020 (rééquilibrage de l'hydrogène) ; valeur lue dans le résumé (page HTML Nature)
+t,bas,med,haut
+3420000000,,,40

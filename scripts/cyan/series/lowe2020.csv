@@ -1,0 +1,13 @@
+# id: lowe2020
+# titre: Lowe, Ibarra, Drabon & Chamberlain 2020, Am. J. Sci. 320:790–814 — triple isotope de l'O des cherts de Barberton, 3,47–3,24 Ga
+# statut: traceur
+# niveau: absolu
+# bande: fourchette du résumé 66–76 °C (« perhaps as high as », pas de loi), med = milieu
+# grandeur: autre — « surface temperature » locale d'un plateau marin ouvert peu profond, PAS une moyenne globale
+# resolution: intervalle 3,472–3,239 Ga écrit aux deux bornes
+# traceurs: Δ'17O et δ'18O des cherts, eau de mer supposée moderne et sans glace
+# partage: D. Lowe co-auteur de knauth_lowe2003 (mêmes ceintures de Barberton, nouveaux échantillons, nouvelle méthode) ; C. P. Chamberlain co-auteur de hren2009 ; même hypothèse δ18O eau ≈ moderne que tartese2017 ; camp « chaud »
+# notes: fourchette haute assumée (« perhaps as high as ») ; tri géologique des échantillons (intrusions, eaux météoriques écartées) ; les auteurs contestent le thermomètre δD de hren2009 (rééquilibrage de H au-dessus de ~200 °C)
+t,bas,med,haut
+3472000000,66,71,76
+3239000000,66,71,76

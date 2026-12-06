@@ -1,0 +1,13 @@
+# id: paleoproterozoique_fenetre
+# titre: Glaciation globale du Paléoprotérozoïque 2,46–2,426 Ga (Gumsley 2017, Hoffman 2017 ; bas = snowball Pierrehumbert 2005)
+# statut: contrainte
+# niveau: absolu
+# bande: fourchettes de modèles publiés (pas de loi)
+# grandeur: T moyenne de surface
+# resolution: ancres
+# traceurs: dates U-Pb ; températures = modèles
+# partage: aucune
+# notes: les bords sont KT2018 interpolé (raccord), comme dans litterature.js
+t,bas,med,haut
+2460000000,-73,12.77153,21.99015
+2426000000,-73,12.56114,21.69559

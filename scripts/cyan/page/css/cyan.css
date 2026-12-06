@@ -1,0 +1,17 @@
+/* File: CO2/scripts/cyan/page/css/cyan.css — Desc: mise en page de la comparaison des sources. Copyright 2026 DNAvatar.org - Arnaud Maignan */
+body { margin: 0; font: 13px/1.4 system-ui, sans-serif; background: #fafafa; color: #222; }
+header { padding: 8px 16px; border-bottom: 1px solid #ddd; }
+header h1 { font-size: 17px; margin: 0 0 4px; }
+header p { margin: 0; color: #555; }
+main { display: flex; gap: 12px; padding: 12px; }
+#panneaux { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panneau { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 6px; }
+.panneau h2 { font-size: 13px; margin: 0 0 4px; }
+.panneau canvas { width: 100%; height: 340px; display: block; }
+#legende { width: 340px; max-height: calc(100vh - 90px); overflow: auto; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 6px; }
+#legende label { display: flex; gap: 6px; align-items: flex-start; padding: 3px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+#legende .pastille { width: 14px; height: 10px; flex: none; margin-top: 3px; border-radius: 2px; }
+#legende .meta { color: #666; font-size: 11px; }
+#legende .erreur { color: #b00; font-weight: bold; }
+#bulle { position: fixed; pointer-events: none; background: rgba(255,255,255,.96); border: 1px solid #aaa; border-radius: 3px;
+  padding: 4px 6px; font-size: 11px; display: none; max-width: 420px; white-space: pre; }

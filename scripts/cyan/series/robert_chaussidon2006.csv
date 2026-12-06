@@ -1,0 +1,13 @@
+# id: robert_chaussidon2006
+# titre: Robert & Chaussidon 2006, Nature 443:969 — courbe de paléotempérature de l'océan précambrien par le δ30Si des cherts
+# statut: traceur
+# niveau: absolu
+# bande: aucune publiée dans le résumé (« about ») : med seul, bas et haut VIDES (jamais une bande de largeur nulle) ; l'aire grise de leur Fig. 4 n'est pas reprise (figure seule, non numérisée)
+# grandeur: autre — température de l'eau de mer (formation des cherts), PAS la GMST
+# resolution: deux valeurs du résumé (3,5 Ga et 0,8 Ga) ; pas d'interpolation
+# traceurs: δ30Si et δ18O des cherts + modèle du cycle du silicium
+# partage: δ18O des cherts de knauth_lowe2003 (leur courbe sert de référence) ; mêmes auteurs (Robert, Chaussidon) que tartese2017 ; camp « chaud » avec knauth_lowe2003, tartese2017, lowe2020 — à moyenner avec eux
+# notes: Charnay 2020 range cette étude dans la fourchette 60–80 °C du camp chaud ; le modèle Si convertit δ30Si en T, ce n'est pas une mesure thermométrique directe ; valeur lue dans le résumé (page HTML Nature)
+t,bas,med,haut
+3500000000,,70,
+800000000,,20,

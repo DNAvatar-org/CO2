@@ -1,0 +1,12 @@
+# id: knauth_lowe2003
+# titre: Knauth & Lowe 2003, GSA Bull. 115:566 (repris par Knauth 2005, Palaeo3 219:53) — δ18O des cherts du Swaziland, ~3,5 Ga
+# statut: traceur
+# niveau: absolu
+# bande: fourchette publiée 70 ± 15 °C = 55–85 °C (pas de loi déclarée), med = 70
+# grandeur: autre — température de l'océan / « surface temperature » locale (cherts de Barberton), PAS une moyenne globale calculée
+# resolution: un point (~3,5 Ga)
+# traceurs: δ18O des cherts, fractionnement silice–eau (Knauth & Epstein 1976), δ18O de l'eau de mer supposé = 0 ‰
+# partage: socle du camp « chaud » : robert_chaussidon2006 (sa courbe δ18O est la référence de leur Fig. 4), tartese2017 (même compilation δ18O des cherts), lowe2020 (même auteur D. Lowe, mêmes ceintures de Barberton) ; hren2009 et blake2010 la citent pour la contester ; Charnay 2020 et Catling & Zahnle 2020 la reprennent
+# notes: article payant NON téléchargé : valeurs lues dans le texte des articles qui le citent (Hren 2009 et Blake 2010 : 55–85 °C ; Lowe et al. 2020, co-auteur : 70 ± 15 °C ; fichiers dans _donnees_brutes/hren2009, blake2010, lowe2020, catling_zahnle2020) ; Knauth 2005 donne 50–85 °C pour l'océan archéen (Catling & Zahnle 2020, réf. 227), non écrit en rangée séparée (même auteur, mêmes données) ; dépend entièrement de l'hypothèse δ18O eau = 0 ‰
+t,bas,med,haut
+3500000000,55,70,85

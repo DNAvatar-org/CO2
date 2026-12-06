@@ -1,0 +1,12 @@
+# id: haywood2020_pliomip2
+# titre: Haywood et al. 2020, Clim. Past 16:2095-2123 — PlioMIP2, 16 modèles, KM5c (3,205 Ma), CO2 400 ppm
+# statut: modele
+# niveau: anomalie préindustrielle (Eoi400 − E280, chaque modèle contre son propre contrôle préindustriel)
+# bande: moyenne des 16 modèles ± 1 écart-type intermodèle (n−1) calculé ici sur la table 2 (3.17 ± 1.08) ; ce n'est pas un σ publié
+# grandeur: GMST au sens SAT globale annuelle (air près de la surface) des modèles
+# resolution: une tranche de temps (KM5c, 3,195-3,215 Ma) placée à 3,205 Ma
+# traceurs: aucun en entrée directe ; conditions aux limites PRISM4 (Dowsett et al. 2016 : topographie, calottes, végétation), CO2 imposé 400 ppm
+# partage: hansen2013 (son facteur Pliocène vient de PlioMIP1 : même lignée PRISM, familles de modèles en partie communes) ; clark2024_texte (compare son KM5c à cette valeur) ; mcclymont2020_pliovar (sert à l'évaluer, pas d'entrée commune)
+# notes: valeurs par modèle de 1,7 (NorESM1-F) à 5,2 °C (CESM2) ; médiane publiée 3,0, P10/P90 publiés 2,1/4,8 ; MMM publié 3.2. Le CO2 de 400 ppm est une hypothèse du protocole (le bore donne 360 ± 55 ppm pour KM5c d'après McClymont 2020). Facteurs SST → globale publiés : médiane des rapports ΔSAT/ΔSST = 1,4 ; ΔSAT = 1,16 ΔSST(60N-60S) + 0,74. Clark 2024 cite cet ensemble comme +3,2 ± 1,7 °C (sa propre lecture de l'incertitude).
+t,bas,med,haut
+3205075,2.09,3.17,4.25

@@ -1,0 +1,15 @@
+# id: tartese2017
+# titre: Tartèse, Chaussidon, Gurenko, Delarue & Robert 2017, Geochem. Persp. Lett. 3:55–65 — T de formation des cherts, δ18O de l'eau de mer = 0 ± 5 ‰ (matière carbonée)
+# statut: traceur
+# niveau: absolu
+# bande: fourchettes du texte (pas de loi), med = milieu
+# grandeur: autre — température de formation des cherts (eaux de fond / interstitielles marines), PAS la GMST
+# resolution: ancres : « 50-60 °C pendant l'Archéen » écrit aux âges extrêmes des échantillons archéens du Tableau 1 (3,42 Ga Buck Reef, 2,7 Ga Wabigoon) ; « 35-50 °C à 2,2-2,5 Ga » aux deux bornes
+# traceurs: δ18O des cherts (compilation) + δ18O de la matière carbonée (SIMS, TC/EA) → δ18O de l'eau de mer
+# partage: même compilation δ18O des cherts que knauth_lowe2003 ; mêmes auteurs que robert_chaussidon2006 ; Buck Reef (99SA03, 3,42 Ga) = même chert que hren2009 ; Barberton comme lowe2020, blake2010 ; camp « chaud » — à moyenner avec knauth_lowe2003, robert_chaussidon2006, lowe2020
+# notes: borne seule non écrite : T < ~30 °C depuis 1,5 Ga ; le résumé dit aussi eaux de fond ~50-60 °C AU-DESSUS d'aujourd'hui à ~3,5 Ga ; les auteurs abaissent de 10-20 °C les T antérieures (diagenèse) ; ils notent eux-mêmes le conflit de 35-50 °C à 2,2-2,5 Ga avec les glaciations ; âges des échantillons : GPL1706_T1.xlsx
+t,bas,med,haut
+3420000000,50,55,60
+2700000000,50,55,60
+2500000000,35,42.5,50
+2200000000,35,42.5,50

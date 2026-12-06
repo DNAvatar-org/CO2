@@ -1,0 +1,107 @@
+# id: grossman_joachimski2022
+# titre: Grossman & Joachimski 2022, Sci. Rep. 12:8938 — Ocean temperatures through the Phanerozoic reassessed, SST basses latitudes (Locfit, Table S2)
+# statut: traceur
+# niveau: absolu
+# bande: aucune incertitude dans le tableau : bas = med = haut ; med = « Locfit mean T (PO4+CaCO3; iceV, lat, arag, bel corr) » de la Table S2. L'intervalle de confiance à 95 % de la régression n'existe que sur la figure 4E (non numérisée)
+# grandeur: autre — SST tropicale-subtropicale (30° S–30° N), eaux peu profondes ; PAS une température globale, et l'article ne publie aucune conversion en GMST
+# resolution: 5 Ma (valeurs de la régression Locfit, α = 0,05, échantillonnée tous les 5 Ma) ; lacunes là où les auteurs n'ont pas de données
+# traceurs: δ18O de carbonates « select » (brachiopodes, bélemnites, bivalves, foraminifères planctoniques…) et de phosphates (conodontes, poissons) ; δ18O de l'eau de mer corrigé du volume de glace et de la paléolatitude (Table S7), corrections aragonite −0,6 ‰ et bélemnites −1,5 ‰ ; équations Kim & O'Neil 1997 (carbonates) et Pucéat et al. 2010 (phosphates ; Song 2019 utilise Lécuyer 2013, jusqu'à −3,5 °C d'écart selon les auteurs)
+# partage: phanda_judd2024 : la base PhanSST (Judd et al. 2022) qu'assimile PhanDA reprend en grande partie les mêmes compilations δ18O (Grossman & Joachimski / StabisoDB, Veizer & Prokoph) — mêmes mesures ; scotese2021 : son ΔT tropical vient de Song 2019, qui contient 3 383 valeurs de Grossman 2012 (ancêtre de cette base) et 8 782 de Veizer & Prokoph 2015 ; les mêmes articles sources de brachiopodes et conodontes sont dans les trois ; Veizer & Prokoph 2015 (écarté, données brutes seulement) : compilation largement recouvrante, mais δ18O de l'eau traité à l'opposé (tendance séculaire vs eau tamponnée), d'où un niveau très différent ; valdes2021_* : aucun
+# notes: à NE PAS placer sur la courbe globale sans une conversion SST tropicale → GMST qui n'est pas publiée ici (Scotese 2021 en fait une dans son tableur, colonne « Tropical », avec la sienne). Âges GTS2020 en Ma, pris BP 1950 (+75 ans). Le 0 Ma vaut 23,5 °C. Les températures > 40 °C du Cambrien-Ordovicien inférieur dépendent de l'hypothèse d'une eau de mer à δ18O constant (−1,08 ‰ VSMOW sans glace) : c'est le point le plus discuté de la littérature. La Table S1 donne aussi des moyennes par étage avec 2SE (Paléozoïque et Trias seulement), non reprises ici.
+t,bas,med,haut
+495000075,49.008,49.008,49.008
+490000075,47.095,47.095,47.095
+485000075,45.268,45.268,45.268
+480000075,43.943,43.943,43.943
+475000075,42.731,42.731,42.731
+470000075,40.657,40.657,40.657
+465000075,38.048,38.048,38.048
+460000075,35.247,35.247,35.247
+455000075,34.551,34.551,34.551
+450000075,36.686,36.686,36.686
+445000075,34.387,34.387,34.387
+440000075,36.901,36.901,36.901
+435000075,34.891,34.891,34.891
+430000075,32.980,32.980,32.980
+425000075,35.378,35.378,35.378
+420000075,38.808,38.808,38.808
+415000075,39.138,39.138,39.138
+410000075,37.573,37.573,37.573
+405000075,35.856,35.856,35.856
+400000075,33.882,33.882,33.882
+395000075,32.618,32.618,32.618
+390000075,31.842,31.842,31.842
+385000075,32.168,32.168,32.168
+380000075,35.273,35.273,35.273
+375000075,37.432,37.432,37.432
+370000075,38.533,38.533,38.533
+365000075,37.265,37.265,37.265
+360000075,33.408,33.408,33.408
+355000075,27.667,27.667,27.667
+350000075,23.829,23.829,23.829
+345000075,19.837,19.837,19.837
+340000075,21.380,21.380,21.380
+335000075,23.685,23.685,23.685
+330000075,23.667,23.667,23.667
+325000075,22.513,22.513,22.513
+320000075,22.719,22.719,22.719
+315000075,24.930,24.930,24.930
+310000075,28.078,28.078,28.078
+305000075,25.889,25.889,25.889
+300000075,25.196,25.196,25.196
+295000075,23.194,23.194,23.194
+290000075,21.473,21.473,21.473
+285000075,19.562,19.562,19.562
+280000075,19.287,19.287,19.287
+275000075,20.985,20.985,20.985
+270000075,23.326,23.326,23.326
+265000075,26.424,26.424,26.424
+260000075,27.082,27.082,27.082
+255000075,31.049,31.049,31.049
+250000075,34.636,34.636,34.636
+245000075,28.979,28.979,28.979
+240000075,26.540,26.540,26.540
+235000075,26.388,26.388,26.388
+230000075,27.655,27.655,27.655
+225000075,28.257,28.257,28.257
+220000075,28.416,28.416,28.416
+215000075,28.030,28.030,28.030
+210000075,27.411,27.411,27.411
+205000075,26.952,26.952,26.952
+200000075,26.962,26.962,26.962
+195000075,27.288,27.288,27.288
+190000075,27.523,27.523,27.523
+185000075,27.529,27.529,27.529
+180000075,27.396,27.396,27.396
+175000075,26.706,26.706,26.706
+170000075,24.872,24.872,24.872
+165000075,21.927,21.927,21.927
+160000075,19.144,19.144,19.144
+155000075,17.733,17.733,17.733
+150000075,17.742,17.742,17.742
+145000075,18.660,18.660,18.660
+140000075,20.232,20.232,20.232
+135000075,22.821,22.821,22.821
+130000075,25.372,25.372,25.372
+125000075,25.838,25.838,25.838
+120000075,22.777,22.777,22.777
+115000075,22.046,22.046,22.046
+110000075,22.913,22.913,22.913
+105000075,23.886,23.886,23.886
+100000075,26.588,26.588,26.588
+95000075,31.034,31.034,31.034
+90000075,29.410,29.410,29.410
+85000075,29.613,29.613,29.613
+70000075,21.844,21.844,21.844
+65000075,24.326,24.326,24.326
+60000075,25.121,25.121,25.121
+55000075,25.945,25.945,25.945
+50000075,26.392,26.392,26.392
+45000075,26.157,26.157,26.157
+40000075,25.663,25.663,25.663
+35000075,25.307,25.307,25.307
+20000075,23.774,23.774,23.774
+15000075,23.528,23.528,23.528
+10000075,23.318,23.318,23.318
+5000075,23.375,23.375,23.375
+75,23.500,23.500,23.500
