@@ -79,6 +79,26 @@ préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
   repères ; KT2018 vote au Précambrien mais cède aux fenêtres de glaciation datées) ;
 - à la date t, une série vote si ses deux points qui encadrent t sont à moins du seuil de résolution (1,5 an → 100 Ma selon la
   période, `C.SEUILS`) ; une contrainte vote sur son palier ou près de son point ;
-- une voix par groupe de dépendance (moyenne de ses membres) ; cyan = moyenne des voix ; σ = max(σ publiés, écarts) ;
+- une voix par groupe de dépendance (moyenne de ses membres) ; cyan = moyenne des voix ; bande = ENVELOPPE des bandes ±1σ de toutes les voix et de leurs membres (écarts + σ, additionnés) ; σ non publié → le plus grand σ publié par une autre source à la même date ;
 - les crédences (%) sont des PROPOSITIONS affichées, pas encore des poids ;
 - l'ancienne cyan (litterature.js) est tracée en noir pour comparaison. Clark 2024 complet (Data S1) remplace les 5 valeurs du texte.
+
+## 6. Décisions de l'utilisateur sur l'usage de la cyan (2026-12-06, suite)
+
+- **Objet** : les 4,5 Ga servent à valider un modèle GLOBAL ; ce qui compte vraiment est 1850 → 2300. Que le modèle reste dans
+  la bande de la littérature sur tout le passé est la condition de crédibilité de l'industriel et du futur, « indispensable,
+  limite suffisante faute de mieux ».
+- **Grandeur** : la courbe reste en air à 2 m (convention du débat), son ambiguïté de niveau (≈ ±0,5 °C, GISS) est assumée
+  « faute de mieux ». Elle sera traitée dans le χ² comme UN décalage commun à tous les points (pas un élargissement point par
+  point) : juger les variations avant le niveau.
+- **χ²** : outil de réglage (barycentres, ce qui manque au modèle), pas un résultat affiché. Il mesure la distance à la
+  BANDE, pas au centre : un point dans la bande est compatible. Les dates de raccord (aucune voix) en sortent.
+- **Phanérozoïque** : un écart de 13 °C entre PhanDA et Scotese est en soi un σ ; la bande doit couvrir PhanDA ± σ ET
+  Scotese ± σ. C'est déjà le cas (enveloppe ; Scotese, sans σ publié, emprunte celui de PhanDA). Exemple 450 Ma : PhanDA
+  24,8–30,8, Scotese 12,1–18,2 → bande 12,1–30,8 °C. PhanDA (assimilée dans HadCM3L) reste votante faute de mieux, son
+  ambiguïté de modèle couverte par la largeur de la bande ; recherche d'une voix indépendante en cours.
+- **Précambrien et Hadéen** : σ très grand assumé (ex. Hadéen 4,49 Ga, ≈ 280 °C) — « énorme, mais honnête ». Ce qui
+  compte : que le modèle montre les grands changements justifiés par la géologie (boules de neige datées). Le χ² y reste
+  en degrés, mais la bande large le rend surtout qualitatif.
+- **Crédences et groupes** : l'utilisateur ne peut pas les juger et s'en remet à l'IA ; d'où une relecture sceptique
+  indépendante des groupes de dépendance.
