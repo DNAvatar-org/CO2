@@ -1,6 +1,7 @@
 // File: CO2/scripts/cyan/extraire/litterature_actuelle.js
-// Desc: Sort les séries déjà dans CO2/static/histoire/litterature.js (la cyan actuelle) au format commun (FORMAT.md).
-// Version 1.0.0
+// Desc: Sort les séries de CO2/static/histoire/litterature.js au format commun (FORMAT.md). PhanDA n'en vient pas :
+//       extraire/phanda_judd2024.py lit le fichier des auteurs.
+// Version 1.2.0
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
@@ -15,11 +16,6 @@ const ecrire = (id, meta, rows) => {
     const corps = rows.map((r) => [r[0], r[1], r[2], r[3]].map((x) => +(+x).toPrecision(7)).join(',')).join('\n');
     fs.writeFileSync(path.join(__dirname, '../series', id + '.csv'), '# id: ' + id + '\n' + tete + '\nt,bas,med,haut\n' + corps + '\n');
 };
-ecrire('phanda_judd2024', { titre: 'Judd et al. 2024, Science 385:eadk3705 — PhanDA, GMST par étage', statut: 'assimilation',
-    niveau: 'absolu', bande: '5/95 % publiés → 1σ (z = 1,645, chaque côté), SANS l\'élargissement Inglis 2020 de la cyan actuelle',
-    grandeur: 'GMST', resolution: 'un étage géologique, à son âge moyen', traceurs: 'δ18O, Mg/Ca, TEX86, alkénones, Δ47 (SST) assimilés dans HadCM3L',
-    partage: 'Scotese 2021 et les courbes δ18O : mêmes compilations de traceurs', notes: 'âges PhanDA en Ma avant 1950 ≈ avant 2025 à cette échelle' },
-    L.unSigma(L.phanda, 1.645));
 ecrire('snyder2016', { titre: 'Snyder 2016, Nature 538:226 — GAST des 2 derniers Ma', statut: 'traceur',
     niveau: 'anomalie 0-5 ka (native ; litterature.js lui ajoutait 14,0 °C = médiane PhanDA de l\'Holocène, retiré ici)',
     bande: '2,5/97,5 % publiés → 1σ (z = 1,96)', grandeur: 'GAST (température de surface moyenne globale, mise à l\'échelle depuis les SST)',

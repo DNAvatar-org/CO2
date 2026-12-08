@@ -1,12 +1,12 @@
 // File: CO2/scripts/cyan/page/js/legende.js
 // Desc: Légende : les sources qui votent, rangées par groupe de dépendance (une voix par groupe), puis les repères. Pour
 //       chacune : crédence, statut, rôle, provenance, ancrage, bande, partage. Clic sur le nom : la vue va sur la série.
-// Version 2.0.0
+// Version 2.0.1
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CYAN.legende = function () {
     const C = window.CYAN, E = C.ETAT, el = document.getElementById('legende');
-    const ROLES = { modele: 'modèle de climat (repère)', derivee: 'dérivée d\'autres séries (repère)', locale: 'pas une moyenne globale (repère)', composante: 'contenue dans une autre série (repère)', controle: 'contrôle de pente, autre grandeur (repère)' };
+    const ROLES = { modele: 'modèle de climat (repère)', derivee: 'dérivée d\'autres séries (repère)', locale: 'pas une moyenne globale (repère)', composante: 'contenue dans une autre série (repère)', controle: 'contrôle de pente, autre grandeur (repère)', evenement: 'événement plus court que le pas de grille (repère)' };
     const ligne = (s) => {
         const lab = document.createElement('label'), cb = document.createElement('input');
         cb.type = 'checkbox'; cb.checked = E.visibles[s.id];

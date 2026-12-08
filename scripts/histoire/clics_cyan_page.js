@@ -1,16 +1,29 @@
 // File: CO2/scripts/histoire/clics_cyan_page.js
 // Desc: Partie PAGE de clics_cyan.py (banc headless) : les clics des époques à clics de la courbe cyan, chacun avec ce qui change
 //       en lui — sa durée 🔺⏳, et les écarts de CO₂ et de CH₄ (🔺⚖️🏭, 🔺⚖️🐄) entre la date où il part et celle où il arrive.
-//       Tout ce qui en est lu vient du moteur chargé (TIMELINE, CONST, HISTOIRE.litterature) ; clics_cyan.py injecte les mesures
-//       (window.__DONNEES__ : PhanDA, carottes) et relit window.__R6__.
-//       DATES (la règle) : les ▶ de toutes les époques (les points violets), les extrema de la cyan (médiane) dont la courbe s'éloigne
-//       ensuite d'au moins SEUIL_K, et, entre deux tels extrema, le milieu en temps de chaque petit contre-mouvement d'au moins
-//       N_MIN_K (et de moins de SEUIL_K) — la petite remontée d'une descente, la petite descente d'une montée.
-//       MASSES (mesures à la date d'arrivée) : CO₂ des carottes antarctiques (Bereiter et al. 2015, moyenne à ± 1 ka, interpolation
-//       linéaire sans mesure) jusqu'à la plus vieille mesure, au-delà CO2_50 de PhanDA (Judd et al. 2024) interpolé en ln entre les
-//       âges moyens des étages, comme la courbe cyan, tenu au plus proche hors du domaine ; CH₄ : carottes (Loulergue et al. 2008)
-//       sur 🦣, la règle de l'encadré « CH₄ DES ÉPOQUES » (Beerling et al. 2011) de 🍄 à 🏔, la fraction de 🚂 sur 🪼 (racine
-//       comprise : une FRACTION de l'air sec, que l'O₂ porté ne dilue pas), sinon celui de la racine (inchangé).
+//       Tout ce qui en est lu vient du moteur chargé (TIMELINE, CONST) ; clics_cyan.py injecte la courbe cyan et les mesures
+//       (window.__DONNEES__ : cyan, PhanDA, carottes, montées d'O₂) et relit window.__R6__.
+//       DATES (la règle), époque par époque, de ▶ à ◀ : les ▶ de toutes les époques (les points violets) ; les extrema de la cyan
+//       dont la courbe s'éloigne ENSUITE d'au moins SEUIL_K (ce qui suit ◀ compte, sans borne : un extremum de la fin d'une
+//       époque est validé par la suite de la courbe ; le premier extremum d'une époque est abandonné si, de ▶ à lui, la courbe
+//       ne s'est jamais écartée d'au moins N_MIN_K de son niveau au premier point de grille de l'époque : ▶ est déjà un clic au
+//       même niveau) ; entre deux tels extrema, le milieu en temps de chaque petit contre-mouvement d'au moins
+//       N_MIN_K et de moins de SEUIL_K — la petite remontée d'une descente, la petite descente d'une montée ; dans un segment
+//       sans sens (écart net entre ses bouts inférieur à N_MIN_K), ses pivots eux-mêmes. La courbe lue est le centre de la
+//       nouvelle cyan (CO2/scripts/cyan) à COMPOSITION FIGÉE (clics_cyan_courbe.js : l'entrée ou la sortie d'une source ne fait
+//       pas un extremum), lissée avant 🦣 par une moyenne glissante de LISSAGE_AN : les clics d'avant le Quaternaire restent à
+//       l'échelle géologique. Le lissage agit surtout de 66 à 2,58 Ma (pas de la cyan : 50 ka puis 1 ka) ; avant 66 Ma la grille
+//       de la cyan (0,5 Ma) est plus grossière que la fenêtre : poids 0,1 / 0,8 / 0,1 sur trois dates, 0,3 K au plus. Sur 🦣
+//       chaque cycle glaciaire est suivi, sans lissage ; son chemin 🦘 n'est pas une date de la règle (DMG_AN, 21 ka). ⚠️ La cible est
+//       lissée, pas le modèle : le moteur calcule l'orbite (La2004, jusqu'à 51 Ma) de la date d'arrivée de chaque clic.
+//       MASSES à la date d'arrivée : CO₂ des carottes antarctiques (Bereiter et al. 2015, moyenne à ± 1 ka, interpolation
+//       linéaire sans mesure) jusqu'à la plus vieille mesure (805,7 ka) ; au-delà CO2_50 de PhanDA (Judd et al. 2024) interpolé
+//       en ln entre les âges moyens des étages, comme la courbe cyan — sa tranche PETM en palier sur sa fenêtre (55,7–56 Ma),
+//       hors de l'interpolation des étages —, tenu au plus proche hors du domaine : une moyenne d'ÉTAGE, pas une mesure à la
+//       date (sur 🦣 avant 805,7 ka, glaciaires et interglaciaires portent presque le même CO₂). CH₄ : carottes (Loulergue et
+//       al. 2008) sur 🦣 tant que le CO₂ vient des carottes, tenu au-delà de sa plus vieille mesure (799,5 ka) à la moyenne
+//       des mesures à ± 1 ka de celle-ci ; la règle de l'encadré « CH₄ DES ÉPOQUES » (Beerling et al. 2011) de 🍄 à 🏔 ; la fraction de 🚂 sur 🪼
+//       (racine comprise : une FRACTION de l'air sec, que l'O₂ porté ne dilue pas) ; sinon celui de la racine (inchangé).
 //       Masses = fraction molaire d'air sec × moles d'air sec (N₂ et O₂ de l'époque, plus l'O₂ porté par les clics déjà arrivés
 //       — window.__DONNEES__.o2 —, plus le CO₂ et le CH₄) × masse molaire : le ppm mesuré est celui de l'air d'après le clic —
 //       sauf le CO₂ de PhanDA, une PRESSION PARTIELLE (pCO₂ en µatm écrite « ppm » à 1 atm : phytane, bore, alcénones par la loi
@@ -18,12 +31,16 @@
 //       qui donne p_CO₂ = x_PhanDA × P_1atm à la pression de l'air sec de l'époque, P_1atm étant celle de l'air sec de 📱 (moteur).
 //       Aussi la racine de chaque époque à CO₂ PhanDA (window.CLICS_CYAN_RACINES, lue par configTimeline.js), et le CH₄ [kg] des
 //       racines à CH₄ de 🚂 (window.CLICS_CYAN_RACINES_CH4).
+// Version 1.2.0
+// Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
 (function () { try {
-    const DON = window.__DONNEES__, L = window.HISTOIRE.litterature, TL = window.TIMELINE, C = window.CONST, AN = window.AN_PRESENT;
+    const DON = window.__DONNEES__, TL = window.TIMELINE, C = window.CONST, AN = window.AN_PRESENT;
     const SEUIL_K = 2.0;          // [K] extremum : la courbe s'en éloigne ensuite d'au moins ce seuil
     const N_MIN_K = 1.0;          // [K] petit contre-mouvement retenu entre deux extrema
+    const LISSAGE_AN = 0.4e6;     // [an] moyenne glissante de la cyan avant 🦣 : la plus longue période orbitale (excentricité, 405 ka)
+    const SANS_LISSAGE = ['🦣'];  // époques dont chaque cycle est suivi
     const FENETRE_AN = 1e3;       // [an] moyenne des carottes à ± FENETRE_AN
     const DMG_AN = 21e3;          // [an] le dernier maximum glaciaire, arrivée du chemin 🦘
     const AN_CAROTTES = 1950;     // [an] « avant 1950 », l'origine des âges des carottes
@@ -33,31 +50,68 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     const CH4_TRAIN = ['🪼'];                             // CH₄ = la fraction de 🚂 (Law Dome 1750) : époques sans CH₄ mesuré ni simulé
 
     // ── Dates ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-    const S = [];
-    for (const r of L.serie) { if (S.length && S[S.length - 1][0] === r[0]) S[S.length - 1] = r; else S.push(r); }
-    const t = S.map((r) => r[0]), T = S.map((r) => r[2]);
-    const zigzag = (a, b, d) => {
-        const ext = [];
-        let dir = 0, iE = a;
-        for (let i = a + 1; i <= b; i++) {
-            if (dir === 0) { if (Math.abs(T[i] - T[a]) >= d) { dir = T[i] > T[a] ? 1 : -1; iE = i; } continue; }
-            if (dir === 1) { if (T[i] > T[iE]) iE = i; else if (T[iE] - T[i] >= d) { ext.push(iE); dir = -1; iE = i; } }
-            else { if (T[i] < T[iE]) iE = i; else if (T[i] - T[iE] >= d) { ext.push(iE); dir = 1; iE = i; } }
-        }
-        return ext.filter((i) => i !== a && i !== b);
+    const tC = DON.cyan.map((r) => r[0]), TC = DON.cyan.map((r) => r[1]);   // du plus vieux au plus jeune
+    TC.forEach((v, i) => { if (!Number.isFinite(v)) throw new Error('[clics_cyan] cyan non finie à t = ' + tC[i]); });
+    /** La cyan à l'âge u (interpolation linéaire entre deux dates de sa grille). */
+    const cyan = (u) => {
+        let lo = 0, hi = tC.length - 1;
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tC[m] >= u) lo = m; else hi = m; }
+        return TC[lo] + (tC[lo] - u) / (tC[lo] - tC[hi]) * (TC[hi] - TC[lo]);
     };
-    const grands = [0].concat(zigzag(0, T.length - 1, SEUIL_K), [T.length - 1]);
-    const dates = grands.map((i) => t[i]);
-    for (let k = 1; k < grands.length; k++) {
-        const a = grands[k - 1], b = grands[k], sens = Math.sign(T[b] - T[a]), pts = [a].concat(zigzag(a, b, N_MIN_K), [b]);
-        for (let m = 1; m < pts.length; m++) {
-            const i = pts[m - 1], j = pts[m];
-            if (Math.sign(T[j] - T[i]) === -sens && Math.abs(T[j] - T[i]) < SEUIL_K) dates.push((t[i] + t[j]) / 2);
+    /** Moyenne de la cyan sur [x − LISSAGE_AN/2, x + LISSAGE_AN/2], bornée à son domaine (trapèzes sur ses propres dates). */
+    const lisse = (x) => {
+        const a = Math.min(tC[0], x + LISSAGE_AN / 2), b = Math.max(tC[tC.length - 1], x - LISSAGE_AN / 2);
+        const u = [a].concat(tC.filter((v) => v < a && v > b), [b]);
+        let s = 0;
+        for (let i = 1; i < u.length; i++) s += (cyan(u[i - 1]) + cyan(u[i])) / 2 * (u[i - 1] - u[i]);
+        return s / (a - b);
+    };
+    /** Extrema de T d'indice entre a et b : les points dont la courbe s'éloigne ENSUITE d'au moins d — la suite est lue jusqu'à
+     *  l'indice fin (au-delà de b : un extremum de la fin d'une époque est validé par ce qui la suit). Avant le premier, le
+     *  maximum et le minimum courants depuis a sont suivis tous les deux ; ce premier extremum est abandonné si, de a à lui, la
+     *  courbe ne s'est jamais écartée de T[a] d'au moins N_MIN_K (a est déjà un clic, au même niveau) — si abandon est vrai.
+     *  Rend aussi a ou b s'ils sont des extrema : à l'appelant de dire qu'ils sont déjà des clics. */
+    const zigzag = (T, a, b, d, fin, abandon) => {
+        const ext = [];
+        let dir = 0, iE = a, iMax = a, iMin = a;
+        for (let i = a + 1; i <= fin && iE <= b; i++) {
+            if (dir === 0) {
+                if (T[i] > T[iMax]) iMax = i;
+                if (T[i] < T[iMin]) iMin = i;
+                const haut = T[iMax] - T[i] >= d, bas = T[i] - T[iMin] >= d;
+                if (!haut && !bas) continue;
+                const p = haut ? iMax : iMin;
+                if (p <= b && (!abandon || T.slice(a, p + 1).some((v) => Math.abs(v - T[a]) >= N_MIN_K))) ext.push(p);
+                dir = haut ? -1 : 1; iE = i;
+            } else if (dir * (T[i] - T[iE]) > 0) iE = i;
+            else if (dir * (T[iE] - T[i]) >= d) { ext.push(iE); dir = -dir; iE = i; }
         }
-    }
+        return ext;
+    };
     const age = (E, an) => (E['▶'] > E['◀'] ? an : AN - an);
-    for (const E of TL) dates.push(age(E, E['▶']));
     const epoque = (id) => TL.find((E) => E['📅'] === id);
+    const LISSE = {};   // la cyan lissée aux dates de sa grille, calculée à la demande
+    const lisseA = (i) => { if (!(i in LISSE)) LISSE[i] = lisse(tC[i]); return LISSE[i]; };
+    /** Dates de la règle sur l'époque E : extrema et milieux de la cyan entre ▶ et ◀, plus les ▶ de toutes les époques. */
+    const datesRegle = (E) => {
+        const debut = age(E, E['▶']), fin = age(E, E['◀']), brut = SANS_LISSAGE.includes(E['📅']);
+        const a0 = tC.findIndex((v) => v <= debut), b0 = tC.length - 1 - tC.slice().reverse().findIndex((v) => v >= fin);
+        const T = tC.map((v, i) => (i < a0 ? NaN : brut ? TC[i] : lisseA(i)));
+        const E2 = zigzag(T, a0, b0, SEUIL_K, T.length - 1, true);
+        // un extremum sur le dernier point de grille de l'époque, s'il n'est pas ◀ lui-même, serait perdu : la règle ne le prévoit pas
+        if (E2.includes(b0) && tC[b0] !== fin) throw new Error('[clics_cyan] ' + E['📅'] + ' : extremum sur le dernier point de grille avant ◀ (' + tC[b0] + ')');
+        const grands = [a0].concat(E2.filter((i) => i !== a0 && i !== b0), [b0]);
+        const dates = grands.slice(1, -1).map((i) => tC[i]);
+        for (let k = 1; k < grands.length; k++) {
+            const a = grands[k - 1], b = grands[k], net = T[b] - T[a], pts = [a].concat(zigzag(T, a, b, N_MIN_K, b, false).filter((i) => i !== a && i !== b), [b]);
+            if (Math.abs(net) < N_MIN_K) { pts.slice(1, -1).forEach((i) => dates.push(tC[i])); continue; }   // segment sans sens : ses pivots
+            for (let m = 1; m < pts.length; m++) {
+                const i = pts[m - 1], j = pts[m], d = T[j] - T[i];
+                if (Math.sign(d) === -Math.sign(net) && Math.abs(d) >= N_MIN_K && Math.abs(d) < SEUIL_K) dates.push((tC[i] + tC[j]) / 2);
+            }
+        }
+        return dates.concat(TL.map((X) => age(X, X['▶'])));
+    };
 
     // ── Mesures ──────────────────────────────────────────────────────────────────────────────────────────────────────────
     const decal = AN - AN_CAROTTES;
@@ -70,8 +124,9 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         return { val: s[i][1] + (s[i + 1][1] - s[i][1]) * (x - s[i][0]) / (s[i + 1][0] - s[i][0]), n: 0 };
     };
     const plusVieille = (serie) => Math.max(...serie.map((p) => p[0])) + decal;
-    const PH = DON.phanda.slice().sort((p, q) => p[0] - q[0]);           // [âge moyen (an, comme la cyan), CO₂ ppm]
+    const PH = DON.phanda.slice().sort((p, q) => p[0] - q[0]);           // étages : [âge moyen (an, comme la cyan), CO₂ ppm]
     const phanda = (a) => {
+        if (a <= DON.phandaPetm[0] && a >= DON.phandaPetm[1]) return DON.phandaPetm[2];   // tranche PETM : palier sur sa fenêtre
         if (a <= PH[0][0]) return PH[0][1];
         if (a >= PH[PH.length - 1][0]) return PH[PH.length - 1][1];
         let i = 0;
@@ -86,12 +141,14 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     };
     /** CH₄ [ppb] à l'âge a pour l'époque id, ou null : celui de la racine, inchangé. */
     const ch4 = (id, a, ppmCO2) => {
-        if (id === '🦣') return a <= plusVieille(DON.ch4) ? carotte(DON.ch4, a).val : null;
+        if (id === '🦣') return a <= plusVieille(DON.co2) ? carotte(DON.ch4, Math.min(a, plusVieille(DON.ch4))).val : null;
         if (CH4_TRAIN.includes(id)) return ch4Train;
         return CH4_EOCENE.includes(id) ? beerling(ppmCO2) : null;
     };
-    /** O₂ [kg] porté par les clics de l'époque id arrivés à l'âge a ou avant. */
-    const o2Porte = (id, a) => DON.o2.filter((d) => d[0] === id && d[1] * 1e6 >= a - tol(a)).reduce((s, d) => s + d[2], 0);
+    /** O₂ [kg] porté par l'époque id à l'âge a : chaque montée [époque, début (Ma), fin (Ma), kg] est linéaire en temps entre
+     *  ses deux dates lues (rien avant, tout après). */
+    const o2Porte = (id, a) => DON.o2.filter((d) => d[0] === id)
+        .reduce((s, d) => s + d[3] * Math.min(1, Math.max(0, (d[1] * 1e6 - a) / ((d[1] - d[2]) * 1e6))), 0);
     /** Masses [kg] de CO₂ et de CH₄ de l'époque E à x₁ (CO₂) et x₂ (CH₄, null : la masse de la racine), O₂ porté mO2 [kg]. */
     const masses = (E, x1, x2, mO2) => {
         const nFixe = E['⚖️💨'] / C.M_N2 + (E['⚖️🫁'] + mO2) / C.M_O2;
@@ -140,14 +197,16 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         const x2r = CH4_TRAIN.includes(id) ? ch4Train * 1e-9 : null;   // CH₄ de la racine : fraction de 🚂, ou sa masse
         const racine = massesPression(E, co2(debut).ppm * 1e-6, x2r, 0), r0 = ppm(E, racine, 0);
         const ds = arrivees.concat([fin]);
-        let prec = racine, depart = debut;
+        // masses déjà portées : la racine comme le moteur la lit (5 chiffres, clics_cyan.py) puis les clics arrivés, arrondis reportés
+        let prec = { co2: Number(racine.co2.toPrecision(5)), ch4: x2r === null ? racine.ch4 : Number(racine.ch4.toPrecision(5)) }, depart = debut, precO2 = 0;
         const out = ds.map((a, k) => {
-            const mO2 = o2Porte(id, a), c = co2(a), m = ch4(id, a, c.ppm), x2 = m === null ? null : m * 1e-9;
+            const mO2 = o2Porte(id, a), dO2 = mO2 - precO2, c = co2(a), m = ch4(id, a, c.ppm), x2 = m === null ? null : m * 1e-9;
             const mm = c.src === 'PhanDA' ? massesPression(E, c.ppm * 1e-6, x2, mO2) : masses(E, c.ppm * 1e-6, x2, mO2);
             const derniere = k === ds.length - 1;
             const e = { '🕰': derniere && '🎇' in W && '⏩' in W['🎇'] ? '🎇' : cle, '🔺⏳': Number(((depart - a) / 1e6).toFixed(6)),
                 '🔺⚖️🏭': Number((mm.co2 - prec.co2).toPrecision(5)), '🔺⚖️🐄': Number((mm.ch4 - prec.ch4).toPrecision(5)),
-                note: { age: a, co2: c.ppm, src: c.src, ch4: ppm(E, mm, mO2).ch4, air: air(E, mm, mO2) } };
+                note: { age: a, co2: c.ppm, src: c.src, ch4: ppm(E, mm, mO2).ch4, air: air(E, mm, mO2), o2: mO2 } };
+            if (dO2 !== 0) { e['🔺⚖️🫁'] = Number(dO2.toPrecision(5)); precO2 += e['🔺⚖️🫁']; }
             prec = { co2: prec.co2 + e['🔺⚖️🏭'], ch4: prec.ch4 + e['🔺⚖️🐄'] };
             depart = a;
             return e;
@@ -159,7 +218,7 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     const res = {};
     for (const id of EPOQUES) {
         const E = epoque(id), debut = age(E, E['▶']), fin = age(E, E['◀']);
-        const arrivees = dates.filter((a) => a < debut - tol(debut) && a > fin + tol(fin)).sort((p, q) => q - p)
+        const arrivees = datesRegle(E).filter((a) => a < debut - tol(debut) && a > fin + tol(fin)).sort((p, q) => q - p)
             .filter((a, k, v) => k === 0 || v[k - 1] - a > tol(a));
         if (id === '🦣') res[id] = { '🐾': sequence(id, '🐾', arrivees), '🦘': sequence(id, '🦘', [DMG_AN]) };
         else res[id] = sequence(id, '💫', arrivees);
@@ -170,5 +229,6 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         res[id] = { racine: { co2: ppm(E, r, 0).co2, ch4: ppm(E, r, 0).ch4, regle: co2(a).ppm, kg: r.co2, kgCH4: null, air: air(E, r, 0) } };
     }
     res.P_1ATM = P_1ATM;
+    res.REGLE = { seuil: SEUIL_K, nMin: N_MIN_K, lissage: LISSAGE_AN, co2Vieille: plusVieille(DON.co2), ch4Vieille: plusVieille(DON.ch4) };
     window.__R6__ = res; window.__PROG__ = 'done';
 } catch (e) { window.__ERR__ = String(e.stack); window.__PROG__ = 'error'; } })();

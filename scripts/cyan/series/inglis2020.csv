@@ -4,11 +4,13 @@
 # niveau: absolu (°C ; les auteurs prennent le préindustriel à 14 °C pour leurs anomalies)
 # bande: IC 66 % publié (Table 4), écrit tel quel comme bas/haut (≈ ±1σ, 66 % contre 68 %) ; med = moyenne publiée ; IC asymétrique
 # grandeur: GMST (moyenne globale de surface, terre + mer), repère paléogéographique du manteau
-# resolution: trois intervalles : LP (ca. 57-56 Ma, écrit à 56,5 Ma), PETM (ca. 56 Ma), EECO (53,3-49,1 Ma, écrit au milieu 51,2 Ma)
+# resolution: trois intervalles : LP (ca. 57-56 Ma, en palier), PETM (ca. 56 Ma, à sa date : seconde ligne à 56 Ma, celle qui vote), EECO (53,3-49,1 Ma, en palier)
 # traceurs: tous ceux des six méthodes (SST, températures continentales, δ18O benthique)
-# partage: les séries inglis2020_* ne sont pas indépendantes entre elles (les auteurs le disent) : les quatre Dsurf utilisent la même compilation de surface DeepMIP (Hollis et al. 2019), Ddeep la même compilation benthique, Dcomb les deux → les Dsurf à moyenner et compter une fois ; inglis2020 (combinée) les contient toutes ; contient Ddeep-1 donc partage avec westerhold2020_cenogrid/hansen2013_cenozoique ; contient les Dsurf donc partage avec phanda_judd2024 et tierney2022_petm (SST DeepMIP) ; burke2018 (Caballero & Huber 2013, même famille que Dsurf-1)
+# partage: les séries inglis2020_* ne sont pas indépendantes entre elles (les auteurs le disent) : les quatre Dsurf utilisent la même compilation de surface DeepMIP (Hollis et al. 2019), Ddeep la même compilation benthique, Dcomb les deux → les Dsurf à moyenner et compter une fois ; inglis2020 (combinée) les contient toutes ; contient Ddeep-1 donc partage avec westerhold2020_cenogrid/hansen2013_cenozoique ; contient les Dsurf donc partage avec tierney2022_petm (SST DeepMIP) ; part commune avec phanda_judd2024 non vérifiée ; burke2018 (Caballero & Huber 2013, même famille que Dsurf-1)
 # notes: Monte-Carlo (1 000 000 tirages par méthode) sur les six méthodes de la Table 3, distribution bimodale à cause de Dcomb-1 (Fig. 7). IC 90 % : LP 21.3-29.1 ; PETM 25.9-35.6 ; EECO 22.2-30.7. Le texte de l'article donne 27,2 (PETM) et 29,7 (EECO) pour les bornes que la Table 4 écrit 27,3 et 29,6 : valeurs de la Table 4 retenues. Ce sont des moyennes d'intervalles, pas des maxima d'événement. t ≈ âge en Ma × 1e6 (le +75 ans est négligeable).
 t,bas,med,haut
-56500000,22.30,26.30,28.30
+57000000,22.30,26.30,28.30
+56000000,22.30,26.30,28.30
 56000000,27.30,31.60,34.50
-51200000,23.20,27.00,29.60
+53300000,23.20,27.00,29.60
+49100000,23.20,27.00,29.60

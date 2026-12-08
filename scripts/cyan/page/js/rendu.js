@@ -1,8 +1,8 @@
 // File: CO2/scripts/cyan/page/js/rendu.js
 // Desc: Dessin : grille ; sources (bande ±1σ, trait, points de donnée quand on zoome ; segment en pointillé fin quand ses deux
-//       points sont plus loin que le seuil de résolution = interpolation qui ne vote pas) ; ancienne cyan (noir, tirets) ;
-//       nouvelle cyan (bande et trait cyan) ; nombre de voix en bas.
-// Version 2.0.1
+//       points sont plus loin que le seuil de résolution = interpolation qui ne vote pas ; une contrainte n'a de bande et de
+//       trait que sur ses paliers) ; ancienne cyan (noir, tirets) ; nouvelle cyan (bande et trait cyan) ; nombre de voix en bas.
+// Version 2.0.2
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
@@ -48,11 +48,13 @@
         const vote = s.cr.role === 'vote', st = C.STYLES[s.statut], P = s.pleins;
         if (P.length > 0) {
             const [i0, i1] = fenetre(P);
-            if (P.length > 1) bande(ctx, P, i0, i1, s.couleur, vote ? 0.13 : 0.05);
+            const palier = s.statut === 'contrainte';   // contrainte : bande et trait sur ses paliers seulement, rien entre deux lignes différentes
+            if (palier) { for (let i = i0; i < i1; i++) if (C.memePalier(P[i], P[i + 1])) bande(ctx, P, i, i + 1, s.couleur, vote ? 0.13 : 0.05); }
+            else if (P.length > 1) bande(ctx, P, i0, i1, s.couleur, vote ? 0.13 : 0.05);
             ctx.strokeStyle = s.couleur; ctx.globalAlpha = vote ? 1 : 0.35;
             for (let i = i0; i < i1; i++) {   // segment par segment : résolu (style du statut) ou interpolation longue (pointillé fin)
                 const a = P[i], b = P[i + 1], long = a[0] - b[0] > C.seuil((a[0] + b[0]) / 2);
-                if (s.statut === 'contrainte' && !(a[1] === b[1] && a[2] === b[2] && a[3] === b[3])) continue;
+                if (palier && !C.memePalier(a, b)) continue;
                 ctx.lineWidth = long ? 0.8 : st.epais; ctx.setLineDash(long ? [1, 3] : st.tirets);
                 ctx.beginPath(); ctx.moveTo(C.x(a[0]), C.y(a[2])); ctx.lineTo(C.x(b[0]), C.y(b[2])); ctx.stroke();
             }

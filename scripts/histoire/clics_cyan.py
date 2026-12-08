@@ -1,7 +1,9 @@
 # File: CO2/scripts/histoire/clics_cyan.py
 # Desc: Écrit API_BILAN/config/clics_cyan.js, les séquences de clics des époques 🪼 🍄 🦕 🦤 🐊 🏔 🦣 : un clic par date de la règle
 #       de la courbe cyan, chacun avec ce qui change en lui (🔺⏳, 🔺⚖️🏭, 🔺⚖️🐄) — règle et mesures : clics_cyan_page.js, joué
-#       dans le banc headless (bench_headless/run.py, moteur chargé) avec les mesures injectées :
+#       dans le banc headless (bench_headless/run.py, moteur chargé) avec la courbe et les mesures injectées :
+#         · la nouvelle cyan (CO2/scripts/cyan), centre à composition figée : clics_cyan_courbe.js (node), qui rend aussi
+#           l'empreinte de la cyan lue, écrite dans l'en-tête du fichier engendré ;
 #         · PhanDA_GMSTandCO2_percentiles.csv — Judd et al. 2024 (Science 385:eadk3705), github.com/EJJudd/PhanDA, 5_Outputs
 #           (sha256 22cad7964bac3b679ad83bf8a9c83eb66e995898a01eb9e93142087b2d4f6e1f) : CO2_50 à l'âge moyen de chaque étage ;
 #         · antarctica2015co2composite.txt — CO₂, Bereiter et al. 2015 (GRL 42:542), NOAA NCEI ;
@@ -12,8 +14,8 @@
 #       Usage (depuis CO2/) : python3 -I scripts/histoire/clics_cyan.py scripts/sources/PhanDA_GMSTandCO2_percentiles.csv
 #                             scripts/sources/antarctica2015co2composite.txt scripts/sources/edc-ch4-2008.txt ../API_BILAN/config/clics_cyan.js
 #                             [arguments de run.py : --hote m4 --api bilan_radiatif/<copie>/]
-# Version 1.0.0
-# Date: [November 29, 2026]
+# Version 1.3.0
+# Date: [December 08, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import sys, os, json, csv, subprocess, tempfile
 
@@ -22,15 +24,23 @@ CO2_DIR = os.path.abspath(os.path.join(ICI, '..', '..'))
 phanda_csv, co2_txt, ch4_txt, sortie = sys.argv[1:5]
 ARGS_RUN = sys.argv[5:]
 
-phanda = [[float(r['AverageAge']) * 1e6, float(r['CO2_50'])] for r in csv.DictReader(open(phanda_csv, encoding='utf-8'))]
+LIGNES = list(csv.DictReader(open(phanda_csv, encoding='utf-8')))
+# CO₂ de PhanDA comme sa température dans la cyan : les étages à leur âge moyen, la tranche PETM en palier sur sa fenêtre.
+phanda = [[float(r['AverageAge']) * 1e6, float(r['CO2_50'])] for r in LIGNES if r['Stage'] != 'PETM']
+(petm,) = [r for r in LIGNES if r['Stage'] == 'PETM']
+phanda_petm = [float(petm['LowerAge']) * 1e6, float(petm['UpperAge']) * 1e6, float(petm['CO2_50'])]
 co2 = [list(map(float, l.split()[:2])) for l in open(co2_txt, encoding='utf-8-sig') if l[:1] in '-0123456789' and len(l.split()) == 3]
 ch4 = [[float(p[1]), float(p[2])] for p in (l.split() for l in open(ch4_txt, encoding='utf-8')) if len(p) == 5 and p[4] in ('b', 'g')]
 
-# O₂ porté par un clic [kg] : (époque, date d'arrivée en Ma) → (écart, note). Règle et valeurs : encadré O₂ de 🪼 (configTimeline.js) ; masse = fraction de l'air sec du moteur à la date.
-DELTA_O2 = {('🪼', 440.83): (3.6310e17, 'O₂ 6,70 → 13,34 % (Mills et al. 2023, fig. 6, à 481,965 et 440,83 Ma ; encadré O₂ de 🪼 dans configTimeline.js)')}
+# Montées d'O₂ [kg] : époque → (début en Ma, fin en Ma, écart, note). Deux lectures de la synthèse (encadré O₂ de 🪼,
+# configTimeline.js) ; entre elles la montée est linéaire en temps : chaque clic porte la part de sa durée (🔺⚖️🫁).
+# Masse = fraction de l'air sec du moteur à la date de fin.
+MONTEES_O2 = {'🪼': (481.965, 440.83, 3.6310e17, 'de la montée de l\'O₂ 6,70 → 13,34 % (Mills et al. 2023, fig. 6, lue à 481,965 et 440,83 Ma, linéaire en temps entre les deux)')}
 
-js = 'window.__DONNEES__ = ' + json.dumps({'phanda': phanda, 'co2': co2, 'ch4': ch4,
-                                          'o2': [[ep, ma, v[0]] for (ep, ma), v in DELTA_O2.items()]}) + ';\n' + open(os.path.join(ICI, 'clics_cyan_page.js'), encoding='utf-8').read()
+COURBE = json.loads(subprocess.run(['node', os.path.join(ICI, 'clics_cyan_courbe.js')], capture_output=True, text=True, check=True).stdout)
+cyan = COURBE['serie']
+js = 'window.__DONNEES__ = ' + json.dumps({'cyan': cyan, 'phanda': phanda, 'phandaPetm': phanda_petm, 'co2': co2, 'ch4': ch4,
+                                          'o2': [[ep, v[0], v[1], v[2]] for ep, v in MONTEES_O2.items()]}) + ';\n' + open(os.path.join(ICI, 'clics_cyan_page.js'), encoding='utf-8').read()
 with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
     f.write(js)
     tmp = f.name
@@ -44,7 +54,7 @@ res = json.loads(txt[txt.index('{'):])
 
 fr = lambda x, d: ('%.' + str(d) + 'f') % x
 def date(a):
-    return (fr(a / 1e6, 3).replace('.', ',') + ' Ma') if a >= 1e6 else ('%d ka' % round(a / 1e3)) if a >= 1e3 else '%d ans' % round(a)
+    return (fr(a / 1e6, 3).replace('.', ',') + ' Ma') if a >= 2.6e6 else (fr(a / 1e3, 1).replace('.', ',') + ' ka') if a >= 1e3 else '%d ans' % round(a)
 
 
 def bloc(ep, seq, retrait):
@@ -55,15 +65,16 @@ def bloc(ep, seq, retrait):
         com = '→ %s : CO₂ %s ppm (%s), CH₄ %s ppb' % (date(n['age']), fr(n['co2'], 1).replace('.', ','), n['src'], round(n['ch4']))
         if n['src'] == 'PhanDA':
             com += ' ; p_CO₂ %s Pa, %s ppm d\'air sec à %s Pa' % (fr(n['air']['p'], 2).replace('.', ','), fr(n['air']['x'], 1).replace('.', ','), fr(n['air']['P'], 0))
-        o2 = DELTA_O2.get((ep, round(n['age'] / 1e6, 3)))
-        if o2 is not None:
-            corps = corps[:-2] + ", '🔺⚖️🫁': %.4e }" % o2[0]
-            com += ', ' + o2[1]
+        if '🔺⚖️🫁' in e:
+            corps = corps[:-2] + ", '🔺⚖️🫁': %.4e }" % e['🔺⚖️🫁']
+            com += ', %s %% %s' % (fr(100 * e['🔺⚖️🫁'] / MONTEES_O2[ep][2], 1).replace('.', ','), MONTEES_O2[ep][3])
         lignes.append(retrait + corps + (',' if k < len(seq['clics']) - 1 else ' ') + '   // ' + com)
         print('%s %s' % (e['🕰'], com), file=sys.stderr)
     return '\n'.join(lignes)
 
 P_1ATM = res.pop('P_1ATM')
+REGLE = res.pop('REGLE')
+ka = lambda a: fr(a / 1e3, 1).replace('.', ',')
 racines, racinesCH4 = [], []
 for ep, v in res.items():
     rc = v['racine'] if 'racine' in v else next(iter(v.values()))['racine']
@@ -93,20 +104,27 @@ for ep, v in res.items():
 entete = """// File: API_BILAN/config/clics_cyan.js
 // Desc: SÉQUENCES DE CLICS des époques à clics de la courbe cyan (🪼 🍄 🦕 🦤 🐊 🏔 🦣 — chemins 🐾 et 🦘), lues par
 //       config/configTimeline.js (🕰.order) : un clic par date de la règle — les ▶ des époques (points violets), les extrema de la
-//       cyan dont elle s'éloigne ensuite d'au moins 2 °C, le milieu de chaque petit contre-mouvement de 1 à 2 °C entre deux extrema ;
-//       le dernier clic arrive à ◀. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma], 🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼), l'écart des masses de
-//       CO₂ et de CH₄ mesurées entre son départ et son arrivée (le premier part de la racine de l'époque) ; CLICS.jouer les cumule,
-//       getMasses les ajoute à la racine. CO₂ : carottes antarctiques (Bereiter et al. 2015, ± 1 ka) jusqu'à 805,7 ka, PhanDA
-//       (Judd et al. 2024, CO2_50 en ln entre étages) au-delà ; CH₄ : carottes (Loulergue et al. 2008) sur 🦣, règle de Beerling et
-//       al. 2011 de 🍄 à 🏔, la fraction de 🚂 sur 🪼 (encadré « CH₄ DES ÉPOQUES »), inchangé ailleurs. ⚠️ Des MESURES imposées : le moteur n'a pas de cycle
-//       long du carbone (dégazage, altération) — à ce CO₂ mesuré, quelle température.
+//       cyan dont elle s'éloigne ensuite d'au moins %(seuil)s °C, le milieu de chaque petit contre-mouvement de %(nMin)s à %(seuil)s °C entre
+//       deux extrema (dans un segment sans sens, ses pivots) ; le dernier clic arrive à ◀. Le premier extremum d'une époque est
+//       abandonné s'il est au niveau de ▶ (la courbe ne s'en est pas écartée de %(nMin)s °C) ; le chemin 🦘 n'est pas une date de la
+//       règle (dernier maximum glaciaire). Cyan = le centre de la courbe de référence (CO2/scripts/cyan), à composition figée
+//       (l'entrée ou la sortie d'une source ne fait pas un extremum), lissée sur %(lissage)s Ma avant 🦣 — empreinte de cette courbe :
+//       %(empreinte)s. Règle complète : CO2/scripts/histoire/clics_cyan_page.js. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma],
+//       🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼), l'écart des masses de CO₂ et de CH₄ entre son départ et son arrivée (le premier
+//       part de la racine de l'époque) ; CLICS.jouer les cumule, getMasses les ajoute à la racine. CO₂ : carottes antarctiques
+//       (Bereiter et al. 2015, ± 1 ka) jusqu'à %(co2)s ka ; au-delà PhanDA (Judd et al. 2024, CO2_50 en ln entre étages, tranche
+//       PETM en palier de 55,7 à 56 Ma), une moyenne d'étage et non une mesure à la date. CH₄ : carottes (Loulergue et al. 2008)
+//       sur 🦣 jusqu'à %(co2)s ka (au-delà de sa plus vieille mesure, %(ch4)s ka, la moyenne des mesures à ± 1 ka de celle-ci), règle
+//       de Beerling et al. 2011 de 🍄 à 🏔, la fraction de 🚂 sur 🪼 (encadré « CH₄ DES ÉPOQUES »), inchangé ailleurs. ⚠️ Des
+//       MESURES imposées : le moteur n'a pas de cycle long du carbone (dégazage, altération) — à ce CO₂ mesuré, quelle température.
 //       CO₂ de PhanDA : une PRESSION PARTIELLE (pCO₂ des proxys, µatm écrits « ppm » à 1 atm), tenue à p_CO₂ = x × P_1atm (P_1atm :
 //       l'air sec de 📱) à la pression de l'époque ; window.CLICS_CYAN_RACINES : le CO₂ des racines, de même.
 //       Engendré par CO2/scripts/histoire/clics_cyan.py — ne pas éditer.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 window.CLICS_CYAN = {
-"""
+""" % {'seuil': fr(REGLE['seuil'], 0), 'nMin': fr(REGLE['nMin'], 0), 'lissage': fr(REGLE['lissage'] / 1e6, 1).replace('.', ','),
+       'empreinte': COURBE['empreinte'], 'co2': ka(REGLE['co2Vieille']), 'ch4': ka(REGLE['ch4Vieille'])}
 pied = "\n// CO₂ [kg] des racines des époques à CO₂ PhanDA (configTimeline.js) — P_1atm = %s Pa (air sec de 📱).\nwindow.CLICS_CYAN_RACINES = {\n%s\n};\n" % (
     fr(P_1ATM, 1), '\n'.join(racines))
 pied += "\n// CH₄ [kg] des racines tenues à la fraction de CH₄ de 🚂 (configTimeline.js, encadré « CH₄ DES ÉPOQUES »).\nwindow.CLICS_CYAN_RACINES_CH4 = {\n%s\n};\n" % '\n'.join(racinesCH4)

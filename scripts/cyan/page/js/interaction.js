@@ -2,13 +2,16 @@
 // Desc: Molette = zoom du temps centré sur le curseur ; Shift + molette = zoom des °C ; glisser = déplacer ; double-clic =
 //       °C automatiques. Survol : à la date pointée, la nouvelle cyan (m, bande, voix), l'ancienne, chaque voix et ses
 //       membres, puis les repères cochés.
-// Version 2.0.1
+// Version 2.0.3
 // Date: [December 06, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     const C = window.CYAN, E = C.ETAT;
-    /** Valeur d'une série à t par simple interpolation entre ses deux points (repères : sans critère de résolution). */
+    /** Valeur d'une série à t par simple interpolation entre ses deux points (repères : sans critère de résolution) ;
+     *  une série d'UN point est lue à moins d'un demi-pas de grille de sa date. Une contrainte ne passe pas par ici : elle est
+     *  lue par C.valeur (son palier ou sa date), jamais interpolée entre deux lignes différentes. */
     const interp = (P, t) => {
+        if (P.length === 1) return Math.abs(t - P[0][0]) <= C.pasGrille(t) / 2 ? [P[0][1], P[0][2], P[0][3]] : null;
         if (P.length === 0 || t > P[0][0] || t < P[P.length - 1][0]) return null;
         let lo = 0, hi = P.length - 1;
         while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m][0] >= t) lo = m; else hi = m; }
@@ -25,12 +28,12 @@
             L.push('  voix ' + v.nom.padEnd(18) + f(v.m) + '  −' + v.bas.toFixed(2) + ' +' + v.haut.toFixed(2));
             for (const m of v.membres) L.push('      ' + m.id.padEnd(26) + f(m.v[1]) + '  [' + f(m.v[0]) + ' ; ' + f(m.v[2]) + ']  ' + C.CREDENCES[m.id].credence + ' %' + (m.emprunte ? '  σ non publié : emprunté au plus grand voisin' : ''));
         }
-        const R = [];
+        const R = [], votants = new Set(C.voix(t).flatMap((v) => v.membres.map((m) => m.id)));
         for (const s of C.SERIES) {
-            if (C.vote(s, t) !== null) continue;
+            if (votants.has(s.id)) continue;
             if (!E.visibles[s.id] || (s.cr.role !== 'vote' ? !E.calques.reperes : !E.calques.sources)) continue;
-            const v = interp(s.pleins, t);
-            if (v !== null) R.push('      ' + s.id.padEnd(26) + f(v[1]) + '  [' + f(v[0]) + ' ; ' + f(v[2]) + ']  ' + s.cr.credence + ' %' + (s.cr.role === 'vote' ? (s.cr.depuis !== undefined && t < s.cr.depuis ? '  (ne vote qu\'avant ' + C.dateLisible(s.cr.depuis) + ')' : '  (interpolation trop longue : ne vote pas)') : '  (' + s.cr.role + ')'));
+            const v = s.statut === 'contrainte' ? C.valeur(s, t) : interp(s.pleins, t);   // contrainte : son palier ou sa date, jamais d'interpolation
+            if (v !== null) R.push('      ' + s.id.padEnd(26) + f(v[1]) + '  [' + f(v[0]) + ' ; ' + f(v[2]) + ']  ' + s.cr.credence + ' %' + (s.cr.role === 'vote' ? (C.vote(s, t) !== null ? '  (cède à ' + s.cr.cede.join(', ') + ')' : s.cr.depuis !== undefined && t <= s.cr.depuis ? '  (ne vote qu\'avant ' + C.dateLisible(s.cr.depuis) + ')' : '  (interpolation trop longue : ne vote pas)') : '  (' + s.cr.role + ')'));
         }
         if (R.length > 0) L.push('  ne votent pas ici :', ...R);
         return L.join('\n');

@@ -2,10 +2,14 @@
 
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 
-47 séries au format commun (`FORMAT.md`), dans `series/`, chacune extraite par `extraire/<id>` depuis
-`_donnees_brutes/<id>/` (SOURCE.md : URL, citation, licence). Graphe : `page/index.html` (ouvrable en file://), régénéré
-par `node construire.js`. Chaque segment a été relu par un agent sceptique ; les défauts majeurs ont été corrigés
-(Westerhold : niveau ; Scotese : partage benthique ; Blake 2010 : plafond, pas fourchette ; Robert & Chaussidon : σ nul).
+53 séries au format commun (`FORMAT.md`), dans `series/`, écrites par les scripts de `extraire/` depuis
+`_donnees_brutes/<id>/` (SOURCE.md : URL, citation, licence), sauf huit : les deux séries de PhanDA sont lues dans
+`CO2/scripts/sources/PhanDA_GMSTandCO2_percentiles.csv` (fichier des auteurs, sans SOURCE.md), et six séries (snyder2016,
+kt2018, hadeen_ancres, paleoproterozoique_fenetre, cryogenien_fenetre, instrumental_copernicus) sont sorties de l'ancienne
+cyan (`CO2/static/histoire/litterature.js`) par `extraire/litterature_actuelle.js`. Graphe : `page/index.html` (ouvrable
+en file://), régénéré par `node construire.js`. Chaque segment a été relu par un agent sceptique ; les défauts majeurs
+trouvés ont été corrigés (Westerhold : niveau ; Scotese : partage benthique ; Blake 2010 : plafond, pas fourchette ;
+Robert & Chaussidon : σ nul).
 
 ## 1. Une seule échelle absolue (ancrage)
 
@@ -22,6 +26,9 @@ Ce que ça laisse ouvert : le niveau absolu lui-même est incertain d'environ ±
 s'accordent pas (Berkeley 14,10 °C en 1951–1980, soit ≈ 0,3 °C au-dessus de cette chaîne ; Jones 1999 14,0 °C en 1961–1990).
 Les séries « absolues » des modèles (Osman/iCESM, Valdes/HadCM3L) portent le niveau de LEUR modèle : Valdes met le
 préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
+
+> Les sections 2 à 4 sont les PREMIÈRES LECTURES, écrites avant la construction : gardées pour mémoire. L'état en vigueur
+> (rôles, groupes, règles, mesures) est dans `page/js/credences.js`, au § 5 et au § 6.
 
 ## 2. Groupes de dépendance proposés (à moyenner, compter une fois)
 
@@ -73,42 +80,197 @@ préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
    groupes à la moyenne) — au Phanérozoïque il vaudra 5–7 °C, au DMG 1,5–2 °C, en 2000 le ±0,5 du niveau absolu.
 4. **Les séries non globales** (cherts, SST tropicale, SST seule) sont tracées pâles : elles bornent, elles ne votent pas.
 
-## 5. Construction de la nouvelle cyan (page/js/construction.js, décisions du 2026-12-06)
+## 5. Construction de la cyan (page/js/construction.js)
 
-- votent : les séries de rôle « vote » de `page/js/credences.js` (modèles de climat, séries locales, dérivées et composantes =
-  repères ; KT2018 vote au Précambrien mais cède aux fenêtres de glaciation datées) ;
-- à la date t, une série vote si ses deux points qui encadrent t sont à moins du seuil de résolution de l'ère (`C.SEUILS`) ;
-  une contrainte vote sur son palier ou près de son point ;
-- **seuils sans coupure** (construction.js v1.4.0, relecture indépendante du 2026-12-06) : le seuil d'une ère est juste
-  au-dessus du plus grand pas des séries qui la résolvent ; une série vote sur toute son étendue dans l'ère, ou pas du tout.
-  Avec les seuils ronds d'avant (1 ka, 5 Ma, 10 Ma), les séries au pas irrégulier votaient par morceaux (hansen2013 en 5
-  morceaux sous 30 ka, phanda_judd2024 en 8, scotese2021 en 2) : le centre sautait à chaque entrée ou sortie, et la série
-  qui se taisait sortait de la bande — contraire à la décision « la bande couvre PhanDA ± σ ET Scotese ± σ ».
+Règles (les mêmes pour la page et pour `node construire.js`) :
 
-  | Ère | Seuil | Plus grand pas des séries qui votent (mesuré) | Ne votent pas, par leur pas |
-  |---|---|---|---|
-  | instrumental (< 200 ans) | 1,5 an | 1 an | — |
-  | Holocène, déglaciation (< 30 ka) | 1,5 ka (était 1 ka) | hansen2013 1,2 ka ; clark, snyder, friedrich 1 ka | westerhold2020_cenogrid (cases de 2 ka) |
-  | Quaternaire, Pliocène (< 5 Ma) | 10 ka | hansen2013 2,4 ka ; westerhold 2 ka | phanda (≈ 1 Ma), scotese (1 Ma) |
-  | Cénozoïque (< 66 Ma) | 8 Ma (était 5 Ma) | phanda 7,5 Ma ; scotese 5 Ma ; inglis2020 4,8 Ma | — |
-  | Phanérozoïque (< 541 Ma) | 16 Ma (était 10 Ma) | phanda 15,6 Ma ; scotese 13 Ma | — (zheng2026 : paliers par période) |
-  | Précambrien | 100 Ma | kt2018 40,5 Ma | — |
+- votent les séries de rôle « vote » de `page/js/credences.js` ; modèles de climat, séries locales, bornes seules
+  (plafonds), dérivées, composantes, contrôles et événements sont des repères tracés ; KT2018 vote au Précambrien et cède
+  aux fenêtres de glaciation datées ;
+- une COURBE vote à la date t si ses deux points qui encadrent t sont à moins du seuil de l'ère (`C.SEUILS`) ; le seuil
+  d'une ère est au moins égal au plus grand pas des séries admises à la résoudre : une courbe vote sur toute son étendue
+  dans l'ère, ou pas du tout. Le seuil reste un CHOIX : c'est lui qui dit quelles séries sont admises (colonne de droite) ;
+- une CONTRAINTE (valeur d'un intervalle ou d'une date) vote sur son palier si ses bornes sont publiées (deux lignes
+  voisines de mêmes valeurs), sinon à sa date seulement (± un demi-pas de grille), sans interpolation entre deux lignes
+  différentes ; le bord d'un palier vote lui aussi jusqu'à un demi-pas de grille hors du palier ; de deux lignes de même
+  date, la seconde du fichier vote (la sortie d'une glaciation est écrite après sa dernière ligne) — voir « Paliers et
+  grille » ;
+- un ÉVÉNEMENT plus court que le pas de grille est tracé et ne vote pas ; s'il dure au moins un pas, il vote en palier sur sa
+  fenêtre, pas au-delà ;
+- une voix par groupe de dépendance (moyenne de ses membres) ; cyan = moyenne des voix ; bande = ENVELOPPE des bandes ±1σ
+  de toutes les voix et de leurs membres (écarts + σ, additionnés) ; σ non publié → le plus grand σ publié par une autre
+  source à la même date ; là où personne ne vote, raccord linéaire entre les deux dates voisines qui ont des voix ;
+- les crédences (%) sont des PROPOSITIONS affichées, pas des poids ; l'ancienne cyan (litterature.js) est tracée en noir.
 
-  Sous 30 ka, 3 ka aurait aussi évité la coupure, mais aurait fait voter CENOGRID à l'Holocène : son propre en-tête
-  interdit de lire son décalage de −1 °C (δ18O plus lourd que celui de Zachos) comme un écart entre sources, et il aurait
-  abaissé le bas de la bande de 1,3 °C à 8 ka et de 2,8 °C à 11 ka. Non retenu.
+| Ère (âge avant 2025) | Seuil | Plus grand pas des séries qui votent (mesuré) | Ne votent pas, par leur pas |
+|---|---|---|---|
+| instrumental (≤ 175 ans : depuis 1850) | 1,5 an | 1 an | kaufman, osman, clark |
+| dernier millénaire (175 ans – 1,2 ka) | 250 ans | osman2021 200 ans ; kaufman2020 100 ans | clark2024 (1 050 ans), snyder2016 (1 ka), westerhold (2 ka) |
+| Holocène, déglaciation (1,2 – 30 ka) | 1,5 ka | hansen2013 1,2 ka ; clark, snyder, friedrich 1 ka | westerhold2020_cenogrid (cases de 2 ka) |
+| Quaternaire, Pliocène (30 ka – 5 Ma) | 10 ka | hansen2013 2,4 ka ; westerhold 2 ka | phanda (jusqu'à 1,8 Ma), scotese (jusqu'à 3 Ma) |
+| Cénozoïque (5 – 66 Ma) | 8 Ma | phanda 7,5 Ma ; scotese 5 Ma | zheng2026 (par `depuis`) |
+| Phanérozoïque (66 – 541 Ma) | 16 Ma | phanda 15,6 Ma ; scotese 13 Ma | kt2018 (40 Ma) |
+| Précambrien (> 541 Ma) | 100 Ma | kt2018 40,5 Ma | — |
 
-  Mesuré avant → après (même état des groupes, Zheng compris) : changements de composition des voix 15 → 7 au Quaternaire
-  (dont sauts du centre > 1 °C : 3 → 0), 18 → 13 au Cénozoïque (5 → 0), 14 → 2 au Phanérozoïque (11 → 1 : l'entrée de
-  PhanDA à 481,5 Ma, limite réelle de la série) ; dates où PhanDA est hors de la bande : 397 → 0 sur 1 220 entre 5 et 66 Ma (il y vote à 686 → 1 220
-  dates), 51 → 0 entre 66 et 541 Ma (vote à 626 → 831 dates) ; hansen2013 hors bande sous 30 ka : 65 → 0 (vote à 425 → 567
-  dates) ; PhanDA et Scotese restent hors bande avant 5 Ma, où leur pas d'un étage ne résout pas les cycles glaciaires : voulu ;
-  largeur médiane 1,76 → 1,76 °C à l'Holocène, 4,76 → 4,84 au Quaternaire, 4,91 → 5,28 au Cénozoïque, 19,4 → 20,3 au
-  Phanérozoïque ; DMG (21,05 ka) 5,96 / 7,96 / 9,89 (3 voix) → 5,96 / 8,41 / 11,27 (4 voix, le benthique de Hansen, 9,8,
-  ne se tait plus) ; 51 Ma 21,2 / 26,7 / 30,3 (1 voix) → 23,4 / 29,1 / 34,6 (2 voix) ; instrumental inchangé ;
-- une voix par groupe de dépendance (moyenne de ses membres) ; cyan = moyenne des voix ; bande = ENVELOPPE des bandes ±1σ de toutes les voix et de leurs membres (écarts + σ, additionnés) ; σ non publié → le plus grand σ publié par une autre source à la même date ;
-- les crédences (%) sont des PROPOSITIONS affichées, pas encore des poids ;
-- l'ancienne cyan (litterature.js) est tracée en noir pour comparaison. Clark 2024 complet (Data S1) remplace les 5 valeurs du texte.
+Ce que ces seuils ont d'arbitraire :
+
+- deux seuils sont très au-dessus du plus grand pas (10 ka pour 2,4 ka ; 100 Ma pour 40,5 Ma) : ils n'excluent personne
+  de plus ;
+- **dernier millénaire** : la borne de 1,2 ka est choisie juste au-dessus du point de Clark à 1 125 ans (an 900 ; son
+  point suivant est 1950) : sans elle, Clark votait jusqu'à 1775 par UNE interpolation de 1 050 ans. Toute valeur du seuil
+  entre 200 et 999 ans donne la même cyan. Votent Kaufman et Osman. Prix : la bande fait une marche à 1,2 ka (1,23 →
+  0,54 °C de large) ; Clark interpolé passe sous la bande à 5 dates sur 21 (de 0,04 °C au plus) ; snyder2016, dont le
+  dernier point est à 1 ka, se tait aussi ;
+- **zheng2026** vote au Phanérozoïque par paliers de période (25 à 79 Ma pour ceux qui votent, au-delà de 66 Ma),
+  plus longs que le seuil de 16 Ma : exception assumée (statut contrainte, `depuis: 66000075`), parce que c'est la
+  seule voix qui ne passe ni par le δ18O ni par HadCM3L ;
+- **frontière à 5 Ma** : PhanDA et Scotese cessent de voter (leur pas d'un étage ne résout pas les cycles glaciaires) :
+  le centre saute de +0,8 °C, sans changement de climat.
+
+**Paliers et grille** (décisions) :
+
+- *le bord d'un palier vote jusqu'à un demi-pas de grille hors du palier* : c'est la résolution de la grille. Sans
+  cela (mesuré), la boule de neige du Marinoen (639–635,2 Ma : 3,8 Ma pour un pas de 5 Ma) ne tombe sur aucune date de
+  grille et disparaît de la courbe. Conséquences, aux quatre seules dates que cette règle change : la cyan est boule de
+  neige à 640 Ma, 1 Ma avant l'entrée publiée (639 Ma), et à 2 425 Ma, 1 Ma après la fin publiée (2 426 Ma) ; les
+  paliers du DMG de Tierney 2020 et d'Annan 2022 (23,075–19,075 ka) votent aussi à 23,1 et 19,05 ka, 25 ans hors du
+  palier ;
+- *la sortie du Sturtien (659 Ma) ne tombe sur aucune date de grille* : 660 Ma est dans le palier (boule de neige),
+  655 Ma est à 4 Ma de la sortie (KT2018, 13,8 °C). `C.point` donne bien la sortie (40 / 50 / 60) de 659 à 656,5 Ma,
+  par exemple à 657 Ma, mais `CYAN.NOUVELLE` et la courbe tracée ne la montrent pas, alors que la sortie du Marinoen y
+  est (635 Ma, à 0,2 Ma de sa ligne). C'est une asymétrie de grille, pas de climat ;
+- *la grille n'est pas modifiée* : les dates des contraintes n'y sont pas ajoutées ;
+- *à égale distance de deux lignes de dates différentes*, la plus ancienne vote (4 505 Ma : 217 / 217 / 247) ; la règle
+  « la seconde du fichier » ne joue qu'entre deux lignes de même date.
+
+**CENOGRID** (westerhold2020_cenogrid) : la série est NOTRE conversion du δ18O de Westerhold par les équations de Hansen,
+calées sur un autre δ18O ; aucune température n'est publiée par ses auteurs. Elle vote dans le groupe benthique, avec
+Hansen, pour que la bande porte l'incertitude de la méthode (deux δ18O, mêmes équations). Quatre points, à juger :
+
+- *niveau* : traitée comme une anomalie, sa moyenne 0–5 ka est mise sur le préindustriel + Kaufman : +0,32 °C. La fenêtre
+  est un choix (celle de Snyder) : +0,2 à +0,3 °C de 0–2 à 0–5 ka, +0,8 avec 0–8 ka, +1,4 avec 0–10 ka — ses cases de
+  6 ka et plus sont plus froides que ses cases de 0–4 ka (12,9 °C à 6 ka contre 13,6–13,8, après ancrage), alors que
+  Kaufman et Hansen sont déjà au niveau de l'Holocène à 6 ka (14,0 °C) : c'est la série qui est en retard, pas le
+  climat. Avec 0–5 ka, la série interpolée dépasse la bande du dernier millénaire de 0,05 °C au plus (10 dates sur 21) ;
+  avec 0–8 ka elle la dépasserait de 0,35 à 0,55 °C aux 21 dates ;
+- *écart à Hansen après ancrage* (moyenne pondérée par le temps des deux séries interpolées) : −0,64 °C (30 ka–2,58 Ma),
+  −0,98 (Pliocène), −0,34 (5,33–23 Ma), +1,25 (23–65,5 Ma ; +1,66 de 34 à 65,5 Ma). Un décalage constant ne peut pas
+  accorder les deux séries : la bande les couvre toutes les deux ;
+- *sous 30 ka* elle ne vote pas, par la règle du pas (2 ka > 1,5 ka). Ce choix cache un désaccord : elle est sous Hansen
+  de 0,4 à 0,9 °C entre 18 et 28 ka et de 1,7 à 3,7 °C entre 8 et 16 ka, y compris quand Hansen est moyenné dans les
+  mêmes cases de 2 ka — ce n'est pas un effet de résolution. La même série vote au-delà de 30 ka, où le même retard
+  peut exister à chaque déglaciation ;
+- *si elle ne votait pas du tout* (mesuré) : bande du Pliocène 4,3 → 3,4 °C, saut à 5 Ma +0,8 → +1,8 °C, et la série
+  serait hors de la bande à 326 dates sur 2 550 entre 30 ka et 2,58 Ma, 1 049 sur 3 640 entre 2,58 et 66 Ma.
+
+**Événements courts** :
+
+- *hiver d'impact K/Pg* de Scotese (66 Ma, 8,4 °C) : valeur posée à la main par les auteurs (« have not been sampled in the
+  isotopic record »), qui dure des décennies — environ trois ordres de grandeur sous le pas de grille de 50 ka. Interpolée entre 70
+  et 65 Ma, elle pèserait sur 28 dates. Elle est dans `scotese2021_kpg` (rôle « evenement » : tracée, ne vote pas). C'est
+  une décision de ce projet : les auteurs disent ces excursions « not well-resolved » par leur échelle mais gardent
+  l'événement, et leur feuille au pas de 1 Ma donne encore 15,7 °C à 66 Ma, où la voix Scotese de la cyan vaut 23,5.
+  Effet mesuré sur la chaîne du modèle existante : son clic à 66,0 Ma (20,4 °C) était dans la bande quand le point
+  l'élargissait ; il est maintenant 1,2 °C sous la bande (21,6 / 25,0 / 28,3) ;
+- *PETM* : la tranche de PhanDA (55,7–56 Ma, 33,6 °C ; 16/84 % 31,6–36,2) est dans `phanda_judd2024_petm`, en palier sur
+  sa fenêtre de 0,3 Ma (7 dates) ; les étages de PhanDA lui cèdent. Tierney 2022 vote ses deux tranches (avant, pendant)
+  chacune à sa date, sans interpolation entre elles ; la date de la première (56,1 Ma) n'est pas publiée (« just prior
+  to the event ») : elle est posée par ce projet, 100 ka avant le PETM, et fait une bosse d'une date (voix DeepMIP
+  26,3 → 27,4 → 26,3 ; centre +0,45 °C à 56,1 Ma). Inglis 2020 vote son PETM à 56,0 Ma (bornes non publiées) et ses
+  deux intervalles aux bornes publiées en palier (57–56 Ma et 53,3–49,1 Ma) ; à 56,0 Ma, la fin du premier palier et
+  le PETM ont la même date : la seconde ligne du fichier, le PETM, vote. Relevé : 56,05 Ma 21,0 / 26,5 / 29,6 ;
+  56,0 Ma 20,8 / 30,7 / 36,2 ; 55,85 Ma 23,1 / 30,9 / 36,8 ; 55,65 Ma 24,0 / 27,2 / 30,7. Limites : (1) dans la fenêtre,
+  Hansen et Scotese, qui ne contiennent pas le PETM (≈ 25 °C), votent toujours et tirent le centre vers le bas ; le bas
+  de bande (20,8) est Hansen moins un σ emprunté à Inglis ; (2) hors de 56,0 Ma, seuls la tranche de PhanDA et CENOGRID
+  portent l'événement ; (3) la ligne « PETM » de Scotese (25,2 °C, pas une excursion) reste dans sa série ; (4) après la
+  fenêtre, PhanDA revient à son interpolation entre milieux d'étage (27,96 °C à 55,65 Ma), alors que l'étage qui contient
+  cette date, l'Yprésien, est publié à 32,3 °C (30,8–35,9) : le haut de la bande est sous cette médiane à 27 dates
+  (55,65 → 54,35 Ma), dont 7 sous son 16ᵉ centile. C'est l'effet de l'interpolation entre milieux d'étage, la même à
+  chaque frontière d'étage : cinq autres étages sont dans ce cas (« Ce que la bande ne couvre pas »). L'autre choix,
+  PhanDA en paliers d'étage, supprime le saut de sortie du PETM mais fait 9 sauts de plus de 1 °C au Cénozoïque au lieu
+  de 3 (toutes paires de dates voisines comptées) et élargit la bande de 5,33–66 Ma de 8,81 à 9,22 °C (mesuré sur cet
+  état) ;
+- *σ d'Inglis prêté sur toute la durée de ses paliers* : aux 105 dates de 57 → 56,05 Ma et 53,3 → 49,1 Ma, Hansen,
+  CENOGRID et Scotese, qui ne publient pas de bande, prennent côté froid le σ d'Inglis (4,0 °C au premier palier,
+  3,8 °C au second), et c'est l'une d'elles qui porte le bas de la bande. Il est de 1,2 à 3,2 °C plus bas que si chaque
+  intervalle d'Inglis votait à une seule date (mesuré sur 103 dates : 23,0 → 19,8 à 57 Ma ; 22,5 → 21,3 à 50 Ma).
+
+**Bandes de PhanDA** : percentiles 16 et 84 % publiés, écrits tels quels (`extraire/phanda_judd2024.py`).
+
+**Mesuré** (`CYAN.NOUVELLE`, 8 725 dates dont 101 raccords). Conventions : une paire = deux dates de grille voisines qui ont
+des voix (les raccords sont sautés) ; elle appartient au segment de sa date la plus jeune ; « changement de composition » =
+l'ensemble des séries qui votent ou leur groupement diffère ; « saut » = écart du centre sur la paire ; largeur = médiane
+pondérée par le temps. Segments de `API_BILAN/doc/CHI2.md`.
+
+| Segment | Changements de composition | dont sauts > 0,5 °C | dont sauts > 1 °C | Largeur de bande (°C) |
+|---|---|---|---|---|
+| instrumental (0 – 175 a) | 4 | 0 | 0 | 0,19 |
+| Holocène (175 a – 11,7 ka) | 3 | 0 | 0 | 1,76 (dernier millénaire : 0,51) |
+| Quaternaire (11,7 ka – 2,58 Ma) | 7 | 1 | 0 | 4,63 |
+| Cénozoïque (2,58 – 66 Ma) | 16 | 9 | 2 | 8,71 (Pliocène 4,30 ; 5,33–66 Ma 8,81) |
+| Phanérozoïque (66 – 538,8 Ma) | 2 | 1 | 1 | 20,09 |
+| Précambrien (538,8 Ma – 4,0 Ga) | 8 | 8 | 8 | 15,94 |
+
+Les sauts, un par un : Quaternaire, −0,5 °C à 24 ka (entrée d'Osman). Cénozoïque, plus de 1 °C : entrée (+4,2) et sortie
+(−2,7) du PETM ; de 0,5 à 1 °C : −0,5 à 65,5 Ma (début de hansen2013_cenozoique), +0,7 à 65 Ma (Scotese passe dans le
+groupe benthique), −0,8 à 55,95 Ma (Inglis et Tierney ne votent plus), −0,5 à 53,3 et +0,6 à 49,1 Ma (intervalle EECO
+d'Inglis), +0,8 à 5 Ma (frontière d'ère), +0,8 à 4,5 Ma (début de Clark). Phanérozoïque : +5,5 °C à 481,5 Ma (début de
+PhanDA). Précambrien : les entrées et sorties des trois glaciations datées (six paires), et deux paires qui enjambent
+un raccord : 4,4 → 4,0 Ga (Hadéen → KT2018, −31,4 °C) et 545 → 540 Ma (KT2018 → Scotese et Zheng, +8,6 °C). La sortie
+du Marinoen elle-même (640 → 635 Ma, +98 °C) se fait à composition constante (une seule série) : elle n'est pas dans la
+table. Aucun de ces sauts n'est un changement de climat, sauf le PETM et les glaciations ; la règle des clics les ignore
+(centre à composition figée).
+
+Dates clés (bas / centre / haut) : 2000 : 14,10 / 14,16 / 14,19 ; 1850–1900 : 13,50 ; 2011–2020 : 14,60 (+1,10) ;
+1825 : 13,26 / 13,49 / 13,72 ; DMG 21 ka : 5,96 / 8,41 / 11,27 ; 125 ka : 11,5 / 14,3 / 16,8 ; 3,2 Ma : 14,6 / 16,3 /
+17,6 ; 33,3 Ma : 16,5 / 21,4 / 26,0 ; 51 Ma : 21,2 / 28,5 / 35,3 ; 66 Ma : 21,6 / 25,0 / 28,3 ; 450 Ma : 3,1 / 17,6 /
+31,6 ; 635 Ma (sortie du Marinoen) : 40 / 50 / 60.
+
+Ce que la bande ne couvre pas :
+
+- PhanDA et Scotese interpolés entre 175 ans et 5 Ma (527 et 255 dates sur ≈ 5 500, de 2,6 et 1,1 °C au plus : leur
+  pas d'un étage ne résout pas les cycles glaciaires) ;
+- CENOGRID sous 30 ka (123 dates sur 597, 1,5 °C au plus) ;
+- les valeurs d'ÉTAGE de PhanDA. Au-delà de 5 Ma, la bande couvre PhanDA interpolée entre milieux d'étage (0 date
+  dehors sur 2 051), pas la médiane publiée de chaque étage sur toute sa durée : cette médiane est au-dessus du haut de
+  la bande à 95 dates (dates de grille au-delà de 5 Ma, bornes d'étage comprises, tranche PETM à part), et à 17 de ces
+  dates toute la bande 16–84 % de l'étage est dehors. Aucune médiane d'étage n'est sous la bande.
+
+| Étage de PhanDA (bornes) | Médiane publiée (16–84 %) | Dates où elle dépasse le haut de la bande | Écart max | dont 16–84 % entièrement dehors |
+|---|---|---|---|---|
+| Tortonien (11,63–7,25 Ma) | 20,6 °C (19,5–21,5) | 29 sur 88 (8,65 → 7,25 Ma) | 1,66 °C | 10 (7,7 → 7,25 Ma) |
+| Yprésien (55,7–48,07 Ma) | 32,3 °C (30,8–35,9) | 27 sur 152 (55,65 → 54,35 Ma) | 1,99 °C | 7 (55,65 → 55,3 Ma) |
+| Sélandien/Danien (66–59,24 Ma) | 28,9 °C (26,9–30,9) | 29 sur 136 (66 → 65,3 et 59,9 → 59,25 Ma) | 0,56 °C | 0 |
+| Ludfordien (425,01–422,73 Ma) | 34,1 °C (31,3–37,3) | 1 sur 5 (425 Ma) | 0,71 °C | 0 |
+| Katien (452,75–445,21 Ma) | 27,9 °C (24,4–31,5) | 2 sur 15 (446 et 445,5 Ma) | 0,80 °C | 0 |
+| Trémadocien (486,85–477,08 Ma) | 32,1 °C (24,0–35,7) | 7 sur 19 (485 → 482 Ma) | 4,01 °C | 0 |
+
+Cause : l'interpolation entre milieux d'étage (la valeur d'un étage n'est atteinte qu'à son milieu) ; pour le
+Trémadocien, PhanDA ne vote pas avant son premier milieu d'étage (481,965 Ma).
+
+Au DMG, le bord haut (11,27) est Hansen 9,8 + un σ de 1,5 emprunté à Friedrich, alors que l'amplitude glaciaire de
+Hansen est imposée, pas mesurée.
+
+**Journal des états** (mêmes conventions ; seuils ronds d541cf4 → seuils sans coupure 1617bea → cette version) :
+
+| Segment | Changements | Sauts > 0,5 °C | Sauts > 1 °C | Largeur (°C) |
+|---|---|---|---|---|
+| Holocène | 4 → 3 → 3 | 0 | 0 | 1,76 (dernier millénaire 0,53 → 0,80 → 0,51) |
+| Quaternaire | 15 → 7 → 7 | 6 → 1 → 1 | 3 → 0 → 0 | 4,74 → 4,75 → 4,63 |
+| Cénozoïque | 21 → 15 → 16 | 11 → 11 → 9 | 6 → 0 → 2 | 7,25 → 8,68 → 8,71 |
+| Phanérozoïque | 13 → 2 → 2 | 11 → 1 → 1 | 10 → 1 → 1 | 19,28 → 20,22 → 20,09 |
+
+Avec les seuils ronds (1 ka, 5 Ma, 10 Ma), les séries au pas irrégulier votaient par morceaux (hansen2013 en 5 morceaux
+sous 30 ka, phanda_judd2024 en 8, scotese2021 en 2) : le centre sautait à chaque entrée ou sortie et la série qui se
+taisait sortait de la bande (PhanDA à 397 dates sur 1 214 entre 5,33 et 66 Ma, à 51 sur 831 au-delà ; hansen2013 à 65 sur
+567 sous 30 ka ; 0 partout maintenant). Le prix des seuils sans coupure (effet de la règle seule, d541cf4 → 1617bea) :
+la bande s'élargit (Cénozoïque 7,25 → 8,68 °C, Phanérozoïque 19,28 → 20,22 °C) et le centre bouge là où PhanDA ne
+votait pas (+3,45 °C à 33,3 Ma ; 51 Ma : 26,7 → 29,1, puis 28,5 dans cette version, où l'intervalle EECO d'Inglis vote
+en palier : troisième voix), et de +0,45 °C au DMG, où Hansen ne se tait plus. La version actuelle ajoute : l'ère du
+dernier millénaire, l'ancrage de CENOGRID, les événements courts, les bandes 16/84 % de PhanDA, les intervalles d'Inglis
+en palier, la date 1825 rendue à Kaufman et Osman, la sortie du Marinoen à sa date (celle du Sturtien n'est sur aucune
+date de grille : « Paliers et grille »), et `zheng2026` qui ne vote plus son palier du Paléogène à la seule date
+66,0 Ma.
 
 ## 6. Décisions de l'utilisateur sur l'usage de la cyan (2026-12-06, suite)
 
@@ -121,8 +283,11 @@ préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
 - **χ²** : outil de réglage (barycentres, ce qui manque au modèle), pas un résultat affiché. Il mesure la distance à la
   BANDE, pas au centre : un point dans la bande est compatible. Les dates de raccord (aucune voix) en sortent.
 - **Phanérozoïque** : un écart de 13 °C entre PhanDA et Scotese est en soi un σ ; la bande doit couvrir PhanDA ± σ ET
-  Scotese ± σ. C'est déjà le cas (enveloppe ; Scotese, sans σ publié, emprunte celui de PhanDA). Exemple 450 Ma : PhanDA
-  24,8–30,8, Scotese 12,1–18,2 → bande 12,1–30,8 °C. PhanDA (assimilée dans HadCM3L) reste votante faute de mieux, son
+  Scotese ± σ. C'est le cas, avec les seuils sans coupure, pour Scotese et pour PhanDA interpolée entre milieux d'étage
+  (enveloppe ; Scotese, sans σ publié, emprunte le plus grand σ publié à la même date) ; ce ne l'est pas pour les valeurs
+  d'étage de PhanDA, dont la médiane publiée dépasse la bande à 95 dates (§ 5, « Ce que la bande ne couvre pas »).
+  Exemple 450 Ma : PhanDA 24,3–31,6, Scotese 8,1–22,3 (σ de Zheng), Zheng 3,1–17,3 → bande
+  3,1–31,6 °C. PhanDA (assimilée dans HadCM3L) reste votante faute de mieux, son
   ambiguïté de modèle couverte par la largeur de la bande ; recherche d'une voix indépendante en cours.
 - **Précambrien et Hadéen** : σ très grand assumé (ex. Hadéen 4,49 Ga, ≈ 280 °C) — « énorme, mais honnête ». Ce qui
   compte : que le modèle montre les grands changements justifiés par la géologie (boules de neige datées). Le χ² y reste
@@ -133,6 +298,6 @@ préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
   shakun2012 → 'locale' (pas une GMST) ; scotese2021 voix propre au-delà de 65 Ma (lithologie, pas HadCM3L) ; snowball
   paléoprotérozoïque en palier (−48, bande −73/+22) ; snyder2016 ancré sur Kaufman (et non la médiane PhanDA). Non appliqué
   faute de preuve : PhanDA et tierney2022_petm dans un même groupe au PETM (sites DeepMIP dans PhanSST non vérifiés).
-- **Zheng et al. 2026** (Nat. Commun. 17:5995, CIA) : 3ᵉ voix au Phanérozoïque, `depuis: 66e6` (une valeur par période :
+- **Zheng et al. 2026** (Nat. Commun. 17:5995, CIA) : 3ᵉ voix au Phanérozoïque, `depuis: 66000075` (une valeur par période :
   ne vote qu'où les autres voix sont à l'étage). Médianes recalculées sur Data S2 (le « med » publié en S3 est le milieu de
-  l'étendue, pas une médiane). Centre = variante corrigée du K = borne chaude des auteurs. Bande du Phanérozoïque : 9 → 19 °C.
+  l'étendue, pas une médiane). Centre = variante corrigée du K = borne chaude des auteurs. Bande du Phanérozoïque : 9 → 20 °C.

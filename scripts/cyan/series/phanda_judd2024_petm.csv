@@ -1,0 +1,13 @@
+# id: phanda_judd2024_petm
+# titre: Judd et al. 2024 — PhanDA, tranche PETM (55,7–56 Ma)
+# statut: contrainte
+# niveau: absolu
+# bande: percentiles 16 et 84 % publiés (GMST_16, GMST_84), écrits tels quels ; med = médiane publiée (GMST_50)
+# grandeur: GMST
+# resolution: une tranche de 0,3 Ma, en palier (deux lignes identiques à ses bornes UpperAge et LowerAge)
+# traceurs: comme phanda_judd2024
+# partage: phanda_judd2024 (même assimilation) ; tierney2022_petm et inglis2020 : part commune des SST du PETM non vérifiée
+# notes: la tranche dure 0,3 Ma, les étages voisins sont à 57,62 et 52,035 Ma : en palier, elle vote sur sa fenêtre et les étages de PhanDA lui cèdent (credences.js)
+t,bas,med,haut
+56000000,31.59813,33.58648,36.20464
+55700000,31.59813,33.58648,36.20464

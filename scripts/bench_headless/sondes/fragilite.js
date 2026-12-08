@@ -1,6 +1,7 @@
 // File: CO2/scripts/bench_headless/sondes/fragilite.js
 // Desc: Sonde de fragilité de la branche chaude (lecture seule) : seuil de bascule au Soleil ou au CO₂ depuis une frise, ou le clic
 //       de 440,83 Ma ; rétroactions figées (frz : mer, terre, nu, vap, cal, oht). Préfixer par window.__CFG__ = {…} (voir fragilite_lancer.sh).
+//       Le mode 🪼 s'arrête si le 3ᵉ clic de 🪼 (order[2]) n'arrive pas à 440,83 Ma : il est écrit pour cette séquence.
 //       Transports en x = sin φ signé (positif vers le nord) : vers le pôle, N = f(x), S = −f(−x).
 //       Gels (PRP, Soden et al. 2008, J. Climate 21:3504, doi 10.1175/2007JCLI2110.1) : frz.mer/terre figent aussi la glace par latitude
 //       (〰️, lue par le co-albédo de MERIDIEN.resoudre) ; frz.oht ré-évalue physics/meridien.js (D_o et C de Held sont mis en cache au 1er appel).
@@ -62,6 +63,8 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
    for (const p of G.pert) { sF=p.s; window.CLICS.frise(ep); H['🔺⚖️🏭']=(p.f-1)*D["📅"]['⚖️🏭']; window.__PROG__='f'+p.f+' s'+p.s;
      await api.run({ epochId:ep, animEnabled:false, precisionK:0 }); const r=rec('f'+p.f+' s'+p.s); if (G.stop && r.T<-20) break; }
  } else {   // 🪼 : frise + 2 clics (481,965 Ma, 3261 ppm), puis le clic de 440,83 Ma au CO₂ G.ppm et au Soleil G.s
+   const arrivee = 538.8 - window.TIMELINE.find((E) => E['📅'] === '🪼')['🕰'].order.slice(0, 3).reduce((a, c) => a + c['🔺⏳'], 0);
+   if (Math.abs(arrivee - 440.83) > 0.01) throw new Error('[fragilite] le 3ᵉ clic de 🪼 arrive à ' + arrivee.toFixed(3) + ' Ma, pas à 440,83 : la séquence a changé, sonde à réécrire');
    window.CLICS.frise('🪼'); await api.run({ epochId:'🪼', animEnabled:false, precisionK:0 });
    for (let k=0;k<2;k++){ window.CLICS.jouer('💫'); window.__PROG__='clic '+k; await api.run({ epochId:'🪼', animEnabled:true, precisionK:0 }); }
    capture(); rec('481,965 Ma');

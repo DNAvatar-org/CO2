@@ -1,6 +1,6 @@
 // File: CO2/static/histoire/causes_co2.js
 // Desc: CAUSES DOCUMENTÉES des variations du CO₂ entre deux clics (le CO₂ des clics est mesuré et imposé :
-//       API_BILAN/config/clics_cyan.js ; le moteur n'a pas de cycle long du carbone). Une entrée par intervalle de clics :
+//       API_BILAN/config/clics_cyan.js ; le moteur n'a pas de cycle long du carbone). Une entrée par intervalle de temps :
 //       t0 → t1 [années avant 2025], ce qui le cause, la masse de carbone quand une source la donne, son statut et sa source.
 //       Statuts : 'mesuré' (masse lue dans la source), 'modèle' (chiffre ou mécanisme issu d'un modèle publié), 'inconnu'
 //       (événement daté, masse non trouvée). Recherche et contre-vérification : API_BILAN/doc/PLAN_CYCLE_CARBONE.md (§ 4–5) ;

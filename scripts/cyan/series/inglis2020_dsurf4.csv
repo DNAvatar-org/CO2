@@ -4,11 +4,13 @@
 # niveau: absolu (°C ; les auteurs prennent le préindustriel à 14 °C pour leurs anomalies)
 # bande: ±1σ publié (Table 3)
 # grandeur: GMST (moyenne globale de surface, terre + mer), repère paléogéographique du manteau
-# resolution: trois intervalles : LP (ca. 57-56 Ma, écrit à 56,5 Ma), PETM (ca. 56 Ma), EECO (53,3-49,1 Ma, écrit au milieu 51,2 Ma)
+# resolution: trois intervalles : LP (ca. 57-56 Ma, en palier), PETM (ca. 56 Ma, à sa date : seconde ligne à 56 Ma, celle qui vote), EECO (53,3-49,1 Ma, en palier)
 # traceurs: mêmes traceurs de surface que Dsurf-1
-# partage: les séries inglis2020_* ne sont pas indépendantes entre elles (les auteurs le disent) : les quatre Dsurf utilisent la même compilation de surface DeepMIP (Hollis et al. 2019), Ddeep la même compilation benthique, Dcomb les deux → les Dsurf à moyenner et compter une fois ; inglis2020 (combinée) les contient toutes ; phanda_judd2024, tierney2022_petm : une grande part des mêmes SST DeepMIP
+# partage: les séries inglis2020_* ne sont pas indépendantes entre elles (les auteurs le disent) : les quatre Dsurf utilisent la même compilation de surface DeepMIP (Hollis et al. 2019), Ddeep la même compilation benthique, Dcomb les deux → les Dsurf à moyenner et compter une fois ; inglis2020 (combinée) les contient toutes ; tierney2022_petm : une grande part des mêmes SST DeepMIP ; phanda_judd2024 : part commune des SST non vérifiée
 # notes: valeurs lues dans la Table 3 de l'article (p. 1962), expériences « baseline », repère du manteau. Une des six méthodes de l'estimation combinée inglis2020 : ne pas compter à la fois inglis2020 et ses méthodes. t ≈ âge en Ma × 1e6.
 t,bas,med,haut
-56500000,25.50,26.80,28.10
+57000000,25.50,26.80,28.10
+56000000,25.50,26.80,28.10
 56000000,29.10,30.70,32.30
-51200000,24.60,25.70,26.80
+53300000,24.60,25.70,26.80
+49100000,24.60,25.70,26.80
