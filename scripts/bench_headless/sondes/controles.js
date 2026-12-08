@@ -45,8 +45,11 @@ window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
         };
         const col = MER.colonnesZones(window.RADIATIVE.colonneNuageuse());   // la colonne aux fractions de chaque zone
         const Arefait = albedoMeridien(col);
-        // Le moteur somme l'albédo latitude par latitude de la glace ; ici par zone, à l'albédo de surface moyen de la zone : l'écart
-        // (A n'est pas linéaire en Rg) vaut quelques 10⁻⁶. Au-delà de 10⁻⁴ (0,03 W/m²), ce ne serait plus le même état.
+        // Ce ne sont pas deux sommes du même nombre. Le moteur (MERIDIEN.resoudre, coP) évalue 1 − A_zone(albédo de surface) à
+        // CHAQUE latitude de la glace, avec la calotte, la neige et la banquise de cette latitude, et pondère par l'insolation de la
+        // latitude ; ici A_zone est évalué une fois par zone, à l'albédo de surface MOYEN de la zone. A_zone n'étant pas linéaire en
+        // albédo de surface, les deux diffèrent : 5 × 10⁻⁶ mesuré à 📱 (cause lue dans le code, non décomposée numériquement).
+        // Au-delà de 10⁻⁴ (0,03 W/m²), ce ne serait plus le même état.
         if (Math.abs(Arefait - A) > 1e-4) throw new Error('albédo méridien refait ' + Arefait + ' ≠ 🍰🪩📿 ' + A + ' : le ciel clair ne serait pas celui de cet état');
         const clair = {};
         for (const z in col) clair[z] = Object.assign({}, col[z], { fBas: 0, fMoyen: 0, fHaut: 0 });
