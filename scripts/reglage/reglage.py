@@ -16,10 +16,12 @@
 #       (REGLAGE § 2.1 ; la chaîne elle-même est déterministe) ; une jauge dont le pas de différence finie déplace le substitut
 #       de moins de 5 fois ce flou (0,063 dans l'unité du substitut) reste figée à l'itération, et la recherche
 #       s'arrête, sur le point courant, dès que le meilleur essai gagne moins de 0,3 : un tel pas est rejeté.
+#       Colinéarité : le cosinus des colonnes libres est affiché ; --figer laisse des jauges à leur départ (aucune chaîne jouée
+#       pour elles), pour ne pas déplacer plusieurs jauges que le critère ne départage pas.
 #       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
-#       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2]
+#       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2] [--figer CLÉ,CLÉ]
 #       Sorties : _journal/reglage.tsv (une ligne par chaîne), _journal/etat.json (meilleur point), stdout.
-# Version 2.3.0
+# Version 2.4.0
 # Date: [December 08, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, time
@@ -206,11 +208,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--iterations', type=int, default=4)
     ap.add_argument('--m1', type=int, default=2); ap.add_argument('--m4', type=int, default=2)
+    ap.add_argument('--figer', default='', help='jauges laissées à leur départ, séparées par des virgules (raison : REGLAGE § 2)')
     a = ap.parse_args()
     import queue
     os.makedirs(CACHE, exist_ok=True)
     CLES, p0 = cibles()
     print('jauges :', ', '.join('%s (%s) %.0f %%' % (k, g, x) for (k, g), x in zip(CLES, p0)), flush=True)
+    figees = [k for k in a.figer.split(',') if k]
+    for k in figees:
+        if k not in [c[0] for c in CLES]:
+            raise SystemExit('--figer : jauge inconnue ' + k)
+    actifs = [j for j, c in enumerate(CLES) if c[0] not in figees]
+    if figees:
+        print('figées à leur départ (--figer) :', ', '.join(figees), flush=True)
     slots = queue.Queue()
     for _ in range(a.m1):
         slots.put('m1')
@@ -230,15 +240,15 @@ def main():
         for it in range(1, a.iterations + 1):
             print('itération %d : F %.3f, score %.3f, δ %+.2f, portes %s' % (it, Fp, M['score'], M['delta'], M['portes']), flush=True)
             # Jacobienne : une chaîne par jauge, pas +H (−H en butée haute).
-            pts, hs = [], []
-            for j in range(len(p)):
-                h = H_FD if p[j] + H_FD <= 100 else -H_FD
-                q = list(p); q[j] += h; pts.append(q); hs.append(h)
-            res = evaluer_lot(pts, ['J%d %s' % (it, CLES[j][0][:10]) for j in range(len(p))], pool, slots, p0)
+            pts, hs = {}, {}
+            for j in actifs:
+                hs[j] = H_FD if p[j] + H_FD <= 100 else -H_FD
+                pts[j] = list(p); pts[j][j] += hs[j]
+            res = evaluer_lot([pts[j] for j in actifs], ['J%d %s' % (it, CLES[j][0][:10]) for j in actifs], pool, slots, p0)
             r0 = residu(p, p0, M, M['w'])
             J = [[0.0] * len(p) for _ in r0]
-            libres = [True] * len(p)
-            for j, (Mj, _) in enumerate(res):
+            libres = [j in actifs for j in range(len(p))]
+            for j, (Mj, _) in zip(actifs, res):
                 if Mj['plante'] or Mj['N'] != M['N']:
                     libres[j] = False   # cette jauge fait planter ou change la chaîne : on ne la bouge pas à cette itération
                     print('  jauge %s figée à cette itération (%s)' % (CLES[j][0], Mj['plante'] or 'points différents'), flush=True)
@@ -256,6 +266,15 @@ def main():
                     continue
                 for i in range(len(r0)):
                     J[i][j] = (rj[i] - r0[i]) / hs[j]
+            # Colinéarité des colonnes libres (sans le rappel) : deux jauges à cosinus proche de 1 sont une seule direction pour le
+            # critère ; le pas les déplacerait toutes deux sans que rien ne les départage (voir --figer et REGLAGE § 2).
+            n = len(r0) - len(p)
+            col = {j: [J[i][j] for i in range(n)] for j in range(len(p)) if libres[j]}
+            for x in col:
+                for y in col:
+                    if x < y:
+                        c = sum(u * v for u, v in zip(col[x], col[y])) / math.sqrt(sum(u * u for u in col[x]) * sum(v * v for v in col[y]))
+                        print('  cosinus %s – %s : %.3f%s' % (CLES[x][0], CLES[y][0], c, '  ← une seule direction' if abs(c) > 0.9 else ''), flush=True)
             if not any(libres):
                 print('aucune jauge libre à cette itération : arrêt sur le point courant', flush=True)
                 break
