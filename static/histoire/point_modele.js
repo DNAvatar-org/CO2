@@ -31,7 +31,8 @@ window.HISTOIRE.pointModele = function (etape, cle, dt, mode) {
         Tint: N['🌡️🌕'] > 0 ? +(N['🌡️🌕'] - 273.15).toFixed(1) : null,
         geo: +(+N['🧲🌕']).toPrecision(4),
         // Flux reçu de l'océan profond, W/m² (🧲🌊🔽 : négatif quand il prend la chaleur de la surface, moyenne sur le clic) :
-        // avec geo, le déséquilibre radiatif du clic, −(ocean + geo) — porte 4 du critère (scripts/cyan/critere).
+        // −ocean = la chaleur que l'océan prend, comparée aux inventaires par la porte 4 du critère (scripts/cyan/critere) ;
+        // la géothermie (geo) n'y entre pas.
         ocean: +(+D['🧲']['🧲🌊🔽']).toPrecision(4),
         TW: +(N['🔋🌕'] / 1e12).toFixed(2),
         solidif: N['📅🧊🌕'] > 0 ? Math.round(N['📅🧊🌕']) : null,

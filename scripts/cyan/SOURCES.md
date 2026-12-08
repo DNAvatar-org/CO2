@@ -1,4 +1,4 @@
-# Sources de la future courbe cyan — inventaire, groupes, premières lectures
+# Sources de la courbe cyan — inventaire, groupes, premières lectures
 
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 
@@ -82,7 +82,7 @@ préindustriel à 15,0–15,5 °C, 1,5–2 °C au-dessus des mesures.
 
 ## 5. Construction de la cyan (page/js/construction.js)
 
-Règles (les mêmes pour la page et pour `node construire.js`) :
+Règles (les mêmes pour la page et pour node : `critere/cyan.js`, `histoire/clics_cyan_courbe.js`) :
 
 - votent les séries de rôle « vote » de `page/js/credences.js` ; modèles de climat, séries locales, bornes seules
   (plafonds), dérivées, composantes, contrôles et événements sont des repères tracés ; KT2018 vote au Précambrien et cède
@@ -92,14 +92,23 @@ Règles (les mêmes pour la page et pour `node construire.js`) :
   dans l'ère, ou pas du tout. Le seuil reste un CHOIX : c'est lui qui dit quelles séries sont admises (colonne de droite) ;
 - une CONTRAINTE (valeur d'un intervalle ou d'une date) vote sur son palier si ses bornes sont publiées (deux lignes
   voisines de mêmes valeurs), sinon à sa date seulement (± un demi-pas de grille), sans interpolation entre deux lignes
-  différentes ; le bord d'un palier vote lui aussi jusqu'à un demi-pas de grille hors du palier ; de deux lignes de même
-  date, la seconde du fichier vote (la sortie d'une glaciation est écrite après sa dernière ligne) — voir « Paliers et
-  grille » ;
+  différentes ; le bord d'un palier vote lui aussi jusqu'à un demi-pas de grille hors du palier ; de plusieurs lignes de
+  même date, la dernière du fichier vote (la sortie d'une glaciation est écrite après sa dernière ligne) — voir « Paliers
+  et grille » ;
 - un ÉVÉNEMENT plus court que le pas de grille est tracé et ne vote pas ; s'il dure au moins un pas, il vote en palier sur sa
   fenêtre, pas au-delà ;
 - une voix par groupe de dépendance (moyenne de ses membres) ; cyan = moyenne des voix ; bande = ENVELOPPE des bandes ±1σ
-  de toutes les voix et de leurs membres (écarts + σ, additionnés) ; σ non publié → le plus grand σ publié par une autre
-  source à la même date ; là où personne ne vote, raccord linéaire entre les deux dates voisines qui ont des voix ;
+  de toutes les voix et de leurs membres (écarts + σ, additionnés) ; le groupe d'une source qui « cède » se tait là où
+  l'un des groupes à qui elle cède vote ; σ non publié → le plus grand σ publié par une autre source à la même date ; à
+  défaut (501 dates : de 5,0 à 4,501 Ma, où Hansen et CENOGRID votent seuls, et 4 505 Ma), le σ publié le plus proche
+  dans le temps — PhanDA à 5,05 Ma jusqu'à 4,78 Ma, puis Clark à 4,5 Ma : une marche du σ emprunté à 4,775 Ma ; hors
+  grille (`C.point` à la date d'un clic), le σ emprunté est celui de la date de grille la plus proche (17 des 109 clics
+  sont hors grille, 9 y prennent un σ différent de celui des votants à leur date, de 0,22 °C au plus) ;
+- RACCORD : là où personne ne vote, interpolation linéaire entre les deux VOTES voisins — dates de grille qui ont des
+  voix, et lignes hors grille des contraintes qui votent. Sans ces lignes, les 18 dates de 4 600 à 4 515 Ma prolongeaient
+  l'océan de magma d'après l'impact lunaire (2 550 °C), alors que la seule source de cet intervalle, le corps noir de
+  `hadeen_ancres` (lignes à 4 700 et 4 510,001 Ma, qu'aucune date de grille ne voit), y donne −78 °C ; la bulle et le
+  trait en tirets de la page lisent la même fonction (`C.raccord`, `C.TRACE`) ;
 - les crédences (%) sont des PROPOSITIONS affichées, pas des poids ; l'ancienne cyan (litterature.js) est tracée en noir.
 
 | Ère (âge avant 2025) | Seuil | Plus grand pas des séries qui votent (mesuré) | Ne votent pas, par leur pas |
@@ -141,7 +150,16 @@ Ce que ces seuils ont d'arbitraire :
   est (635 Ma, à 0,2 Ma de sa ligne). C'est une asymétrie de grille, pas de climat ;
 - *la grille n'est pas modifiée* : les dates des contraintes n'y sont pas ajoutées ;
 - *à égale distance de deux lignes de dates différentes*, la plus ancienne vote (4 505 Ma : 217 / 217 / 247) ; la règle
-  « la seconde du fichier » ne joue qu'entre deux lignes de même date.
+  « la dernière du fichier » ne joue qu'entre lignes de même date (`hadeen_ancres` en a trois à 4 509,999 Ma : 2 550,
+  2 171, 1 984 °C — celle du milieu n'est jamais lue) ;
+- *défaut connu à 541 Ma* : le demi-pas d'une ligne isolée est celui de la date LUE, pas celui de la ligne. Le pas de
+  grille passant de 0,5 à 5 Ma à 541 Ma, la dernière ligne de Zheng (540 Ma) cesse de voter à 540,25 Ma puis revote de
+  541,0 à 542,5 Ma. Aucune date de grille n'est touchée (541 et 540,5 Ma sont des raccords, 545 Ma est KT2018 seul), et
+  aucun clic jugé : seul `C.point` hors grille l'est. Les raccords de 541 et 540,5 Ma en héritent : leurs appuis sont la
+  date de grille 545 Ma et la ligne de Zheng à 540,000075 Ma, pas ces votes hors grille plus proches (KT2018 et Zheng
+  jusqu'à 541,000001 Ma, 14,14 °C ; Zheng seul dès 540,250075 Ma, 15,46 °C) ; le raccord y vaut 19,75 et 20,62 °C, une
+  bosse de 5,6 °C en tirets au-dessus de ses deux votes voisins. Sans effet sur le critère (clics exclus à un pas d'un
+  raccord).
 
 **CENOGRID** (westerhold2020_cenogrid) : la série est NOTRE conversion du δ18O de Westerhold par les équations de Hansen,
 calées sur un autre δ18O ; aucune température n'est publiée par ses auteurs. Elle vote dans le groupe benthique, avec
@@ -200,7 +218,9 @@ Hansen, pour que la bande porte l'incertitude de la méthode (deux δ18O, mêmes
 **Mesuré** (`CYAN.NOUVELLE`, 8 725 dates dont 101 raccords). Conventions : une paire = deux dates de grille voisines qui ont
 des voix (les raccords sont sautés) ; elle appartient au segment de sa date la plus jeune ; « changement de composition » =
 l'ensemble des séries qui votent ou leur groupement diffère ; « saut » = écart du centre sur la paire ; largeur = médiane
-pondérée par le temps. Segments de `API_BILAN/doc/CHI2.md`.
+pondérée par le temps. Bornes des segments de `API_BILAN/doc/CHI2.md`, mais prises ici ]borne jeune, borne ancienne]
+(2025 compris), à l'inverse du critère ([borne jeune, borne ancienne[) : la paire 4,4 → 4,0 Ga est donc rangée au
+Précambrien.
 
 | Segment | Changements de composition | dont sauts > 0,5 °C | dont sauts > 1 °C | Largeur de bande (°C) |
 |---|---|---|---|---|
@@ -222,7 +242,7 @@ table. Aucun de ces sauts n'est un changement de climat, sauf le PETM et les gla
 (centre à composition figée).
 
 Dates clés (bas / centre / haut) : 2000 : 14,10 / 14,16 / 14,19 ; 1850–1900 : 13,50 ; 2011–2020 : 14,60 (+1,10) ;
-1825 : 13,26 / 13,49 / 13,72 ; DMG 21 ka : 5,96 / 8,41 / 11,27 ; 125 ka : 11,5 / 14,3 / 16,8 ; 3,2 Ma : 14,6 / 16,3 /
+1825 : 13,26 / 13,49 / 13,72 ; DMG 21 ka BP (t = 21 075) : 5,96 / 8,41 / 11,27 ; 125 ka : 11,5 / 14,3 / 16,8 ; 3,2 Ma : 14,6 / 16,3 /
 17,6 ; 33,3 Ma : 16,5 / 21,4 / 26,0 ; 51 Ma : 21,2 / 28,5 / 35,3 ; 66 Ma : 21,6 / 25,0 / 28,3 ; 450 Ma : 3,1 / 17,6 /
 31,6 ; 635 Ma (sortie du Marinoen) : 40 / 50 / 60.
 
@@ -240,9 +260,9 @@ Ce que la bande ne couvre pas :
 |---|---|---|---|---|
 | Tortonien (11,63–7,25 Ma) | 20,6 °C (19,5–21,5) | 29 sur 88 (8,65 → 7,25 Ma) | 1,66 °C | 10 (7,7 → 7,25 Ma) |
 | Yprésien (55,7–48,07 Ma) | 32,3 °C (30,8–35,9) | 27 sur 152 (55,65 → 54,35 Ma) | 1,99 °C | 7 (55,65 → 55,3 Ma) |
-| Sélandien/Danien (66–59,24 Ma) | 28,9 °C (26,9–30,9) | 29 sur 136 (66 → 65,3 et 59,9 → 59,25 Ma) | 0,56 °C | 0 |
-| Ludfordien (425,01–422,73 Ma) | 34,1 °C (31,3–37,3) | 1 sur 5 (425 Ma) | 0,71 °C | 0 |
-| Katien (452,75–445,21 Ma) | 27,9 °C (24,4–31,5) | 2 sur 15 (446 et 445,5 Ma) | 0,80 °C | 0 |
+| Sélandien/Danien (66–59,24 Ma) | 28,8 °C (26,9–30,9) | 29 sur 136 (66 → 65,3 et 59,9 → 59,25 Ma) | 0,56 °C | 0 |
+| Ludfordien (425,01–422,73 Ma) | 34,0 °C (31,3–37,3) | 1 sur 5 (425 Ma) | 0,71 °C | 0 |
+| Katien (452,75–445,21 Ma) | 27,8 °C (24,4–31,5) | 2 sur 15 (446 et 445,5 Ma) | 0,80 °C | 0 |
 | Trémadocien (486,85–477,08 Ma) | 32,1 °C (24,0–35,7) | 7 sur 19 (485 → 482 Ma) | 4,01 °C | 0 |
 
 Cause : l'interpolation entre milieux d'étage (la valeur d'un étage n'est atteinte qu'à son milieu) ; pour le
@@ -250,6 +270,16 @@ Trémadocien, PhanDA ne vote pas avant son premier milieu d'étage (481,965 Ma).
 
 Au DMG, le bord haut (11,27) est Hansen 9,8 + un σ de 1,5 emprunté à Friedrich, alors que l'amplitude glaciaire de
 Hansen est imposée, pas mesurée.
+
+Ce que le CENTRE amortit (la bande, elle, couvre les deux lectures) :
+
+- *transition Éocène–Oligocène* : de 34,4 à 33,5 Ma le centre perd 1,43 °C (22,95 → 21,52), la voix benthique 2,39 °C
+  (20,54 → 18,15 : Hansen −1,77, CENOGRID −4,51, Scotese −0,90) ; PhanDA, interpolée entre milieux d'étage, n'en perd que
+  0,46 (25,35 → 24,89) et compte pour une voix sur deux. Bande : 17,7–26,6 puis 16,8–26,1 °C. La position signée d'un
+  point du modèle autour de l'EOT ne mesure donc pas son écart à la marche observée ;
+- *Oligocène – Miocène moyen (33 → 14 Ma, 381 dates)* : le centre (20,3 à 22,1 °C) est de 1,4 à 3,3 °C au-dessus de la
+  voix benthique (17,7 à 20,4), tiré par PhanDA (22,1 à 24,6). C'est la règle (moyenne des voix, PhanDA vote faute de
+  mieux) ; un modèle proche de la voix benthique y est jugé contre le bord BAS de la bande.
 
 **Journal des états** (mêmes conventions ; seuils ronds d541cf4 → seuils sans coupure 1617bea → cette version) :
 
@@ -288,7 +318,7 @@ date de grille : « Paliers et grille »), et `zheng2026` qui ne vote plus son p
   d'étage de PhanDA, dont la médiane publiée dépasse la bande à 95 dates (§ 5, « Ce que la bande ne couvre pas »).
   Exemple 450 Ma : PhanDA 24,3–31,6, Scotese 8,1–22,3 (σ de Zheng), Zheng 3,1–17,3 → bande
   3,1–31,6 °C. PhanDA (assimilée dans HadCM3L) reste votante faute de mieux, son
-  ambiguïté de modèle couverte par la largeur de la bande ; recherche d'une voix indépendante en cours.
+  ambiguïté de modèle couverte par la largeur de la bande ; la voix indépendante cherchée est Zheng 2026 (ci-dessous).
 - **Précambrien et Hadéen** : σ très grand assumé (ex. Hadéen 4,49 Ga, ≈ 280 °C) — « énorme, mais honnête ». Ce qui
   compte : que le modèle montre les grands changements justifiés par la géologie (boules de neige datées). Le χ² y reste
   en degrés, mais la bande large le rend surtout qualitatif.

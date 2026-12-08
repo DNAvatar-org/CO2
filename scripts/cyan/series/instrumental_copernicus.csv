@@ -2,7 +2,7 @@
 # titre: Copernicus C3S : 1850–1900 = 13,5 °C, ERA5 1991–2020 = 14,38 °C, pente satellite 0,021 ± 0,0075 °C/an
 # statut: mesure
 # niveau: absolu
-# bande: ±0,5 °C absolu (Jones 1999) ⊕ pente, en quadrature
+# bande: ±0,5 °C absolu (estimation du GISS, « Elusive Absolute SAT ») ⊕ pente, en quadrature
 # grandeur: GMST
 # resolution: ancres
 # traceurs: stations + réanalyse + satellites

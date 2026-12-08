@@ -7,7 +7,7 @@
 # resolution: ancres
 # traceurs: dates U-Pb ; températures = modèles
 # partage: aucune
-# notes: les bords sont KT2018 interpolé (raccord), comme dans litterature.js
+# notes: hors des fenêtres, KT2018 vote
 t,bas,med,haut
 717000000,-73,-48,-23
 659000000,-73,-48,-23

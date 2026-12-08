@@ -2,8 +2,8 @@
 // Desc: Molette = zoom du temps centré sur le curseur ; Shift + molette = zoom des °C ; glisser = déplacer ; double-clic =
 //       °C automatiques. Survol : à la date pointée, la nouvelle cyan (m, bande, voix), l'ancienne, chaque voix et ses
 //       membres, puis les repères cochés.
-// Version 2.0.3
-// Date: [December 06, 2026]
+// Version 2.0.5
+// Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     const C = window.CYAN, E = C.ETAT;
@@ -21,8 +21,8 @@
     const f = (x) => (x >= 0 ? ' ' : '') + x.toFixed(2);
     C.texteSurvol = function (t) {
         const L = ['date : ' + C.dateLisible(t) + '   (seuil de résolution ' + C.dateLisible(C.seuil(t)).replace(/ \(.*/, '') + ')'];
-        const p = C.point(t), o = interp(C.ANCIENNE, t), q = interp(C.NOUVELLE, t);
-        L.push('NOUVELLE cyan  ' + (p === null ? f(q[1]) + '  [' + f(q[0]) + ' ; ' + f(q[2]) + ']  RACCORD : aucune voix, interpolé entre les dates voisines' : f(p[2]) + '  [' + f(p[1]) + ' ; ' + f(p[3]) + ']  ' + p[4] + ' voix'));
+        const p = C.point(t), o = interp(C.ANCIENNE, t);
+        L.push('NOUVELLE cyan  ' + (p === null ? ((q) => f(q[2]) + '  [' + f(q[1]) + ' ; ' + f(q[3]) + ']')(C.raccord(t)) + '  RACCORD : aucune voix, interpolé entre les votes voisins' : f(p[2]) + '  [' + f(p[1]) + ' ; ' + f(p[3]) + ']  ' + p[4] + ' voix'));
         L.push('ancienne cyan  ' + (o === null ? '—' : f(o[1]) + '  [' + f(o[0]) + ' ; ' + f(o[2]) + ']'));
         for (const v of C.voix(t)) {
             L.push('  voix ' + v.nom.padEnd(18) + f(v.m) + '  −' + v.bas.toFixed(2) + ' +' + v.haut.toFixed(2));

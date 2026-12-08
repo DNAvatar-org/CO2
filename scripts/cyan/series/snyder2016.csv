@@ -1,7 +1,7 @@
 # id: snyder2016
 # titre: Snyder 2016, Nature 538:226 — GAST des 2 derniers Ma
 # statut: traceur
-# niveau: anomalie 0-5 ka (native ; litterature.js lui ajoutait 14,0 °C = médiane PhanDA de l'Holocène, retiré ici)
+# niveau: anomalie 0-5 ka (native : sans les 14,0 °C, médiane PhanDA de l'Holocène, que litterature.js lui ajoute)
 # bande: 2,5/97,5 % publiés → 1σ (z = 1,96)
 # grandeur: GAST (température de surface moyenne globale, mise à l'échelle depuis les SST)
 # resolution: 1 ka

@@ -1,4 +1,4 @@
-# Séries de la future courbe cyan — format commun
+# Séries de la courbe cyan — format commun
 
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 
@@ -28,8 +28,9 @@ t,bas,med,haut
 ```
 
 - `t` : années AVANT 2025 (BP 1950 → + 75 ; an CE → 2025 − an). Ordre décroissant. Le + 75 n'est pas appliqué partout
-  aux séries en Ma : Scotese, Valdes, CENOGRID, Zheng, Grossman & Joachimski l'écrivent (66 Ma = 66000075) ; PhanDA,
-  Inglis, Burke, Tierney 2022 et les séries du Précambrien l'omettent (56 Ma = 56000000). Deux séries datées du même
+  aux séries en Ma : Scotese, Valdes, CENOGRID, Zheng, Grossman & Joachimski, Hansen (les deux séries), Clark, PlioMIP2
+  et PlioVAR l'écrivent (66 Ma = 66000075) ; PhanDA, Inglis, Burke, Tierney 2022 et les séries du Précambrien l'omettent
+  (56 Ma = 56000000), ainsi que snyder2016, qui garde les âges de litterature.js (dernier point t = 1 000). Deux séries datées du même
   âge ne tombent donc pas toujours sur la même valeur de `t` : `depuis: 66000075` (`page/js/credences.js`) en dépend.
 - `med` : la valeur centrale publiée (médiane ou moyenne : la dire dans `bande`).
 - `bas`/`haut` : ±1σ (16/84 %) ; une fourchette publiée sans loi (contrainte) est écrite telle quelle et `bande` le dit.
@@ -51,7 +52,7 @@ t,bas,med,haut
   dite dans `titre`, `traceurs` et `notes`.
 - **Palier** = deux lignes VOISINES de dates différentes et de mêmes valeurs (bas, med, haut) : les deux bornes publiées
   d'un intervalle. La série vote sur tout l'intervalle, et son bord jusqu'à un demi-pas de grille au-delà.
-- **Deux lignes de même date** : la seconde du fichier vote à cette date. L'ordre de ces lignes fait partie de la
+- **Plusieurs lignes de même date** : la dernière du fichier vote à cette date. L'ordre de ces lignes fait partie de la
   donnée : la sortie d'une glaciation est écrite après la dernière ligne de la glaciation (cryogenien_fenetre), le PETM
   d'Inglis après la fin de son palier du Paléocène terminal (inglis2020, 56 Ma).
 - **Rôle** (dans `page/js/credences.js`, pas dans le CSV) : `vote`, ou un rôle de repère (`modele`, `derivee`, `locale`,

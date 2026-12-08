@@ -1,7 +1,7 @@
 # File: extraire/absolu_estimations.py
 # Desc: estimations publiees de la GMST absolue (une ligne par estimation, t = milieu de la periode) -> series/absolu_estimations.csv
-# Version 1.0.0
-# Date: [December 06, 2026]
+# Version 1.0.1
+# Date: [December 08, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 D = '../../../_donnees_brutes/'
 # Berkeley : en-tête du fichier
@@ -41,7 +41,7 @@ ENTETE = """# id: absolu_estimations
 # resolution: une période de référence de 30 ans par ligne, t = son milieu (1965,5 ; 1975,5 ; 2005,5)
 # traceurs: stations + SST (Berkeley, Jones) ; réanalyse (ERA5)
 # partage: Berkeley = berkeley_earth ; ERA5 = era5_c3s et instrumental_copernicus (14,38 °C) ; Jones 1999 = la base qu'utilisent le Met Office (hadcrut5) et la plupart des communiqués
-# notes: ordre t décroissant, deux lignes Berkeley au même t ; l'écart air/eau Berkeley (0,60 °C) montre à lui seul que « l'absolu » dépend de la définition de la surface sur la banquise ; ERA5 1991–2020 (14,38) moins l'anomalie Berkeley 1991–2020 par rapport à 1951–1980 donne un 1951–1980 ERA5-compatible à comparer à 14,10 — ce calcul n'est PAS fait ici ; la valeur ±0,5 °C attribuée à Jones 1999 dans instrumental_copernicus ne figure pas dans le résumé de Jones 1999 (elle vient du GISS) ; NOAA (moyenne du XXᵉ siècle) non lue : page dynamique
+# notes: ordre t décroissant, deux lignes Berkeley au même t ; l'écart air/eau Berkeley (0,60 °C) montre à lui seul que « l'absolu » dépend de la définition de la surface sur la banquise ; ERA5 1991–2020 (14,38) moins l'anomalie Berkeley 1991–2020 par rapport à 1951–1980 donne un 1951–1980 ERA5-compatible à comparer à 14,10 — ce calcul n'est PAS fait ici ; le ±0,5 °C de la bande d'instrumental_copernicus vient du GISS (FAQ « Elusive Absolute SAT »), pas du résumé de Jones 1999 ; NOAA (moyenne du XXᵉ siècle) non lue : page dynamique
 t,bas,med,haut"""
 with open('series/absolu_estimations.csv', 'w') as f:
     f.write(ENTETE + '\n')

@@ -7,8 +7,8 @@
 //       peau : contrôle de pente, le niveau n'a pas de sens) ; 'evenement' (plus court que le pas de grille : montré, ne vote
 //       pas). groupe = nom, ou [[t_max, nom], …] quand la dépendance change avec l'âge (t en années avant 2025) ; depuis = âge
 //       minimal du vote (série en tranches longues) ; cede = groupes devant lesquels la série se tait.
-// Version 1.2.1
-// Date: [December 06, 2026]
+// Version 1.2.2
+// Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CYAN = window.CYAN || {};
 window.CYAN.CREDENCES = {
@@ -19,7 +19,7 @@ window.CYAN.CREDENCES = {
     gistemp_v4: { role: 'vote', groupe: 'instrumental', credence: 95, pourquoi: 'mesure directe ; σ de Lenssen 2019' },
     noaaglobaltemp_v6: { role: 'vote', groupe: 'instrumental', credence: 90, pourquoi: 'mesure directe, mêmes entrées que GISTEMP ; aucun σ publié' },
     era5_c3s: { role: 'vote', groupe: 'instrumental', credence: 85, pourquoi: 'réanalyse : observations assimilées dans un modèle de prévision ; seule série absolue' },
-    instrumental_copernicus: { role: 'derivee', groupe: 'reanalyse', credence: 85, pourquoi: 'ancienne cyan : ERA5 + pente satellite, construite sur les séries ci-dessus' },
+    instrumental_copernicus: { role: 'derivee', groupe: 'reanalyse', credence: 85, pourquoi: 'courbe de litterature.js : ERA5 + pente satellite, construite sur les séries ci-dessus' },
     absolu_estimations: { role: 'derivee', groupe: 'absolu', credence: 70, pourquoi: 'niveaux absolus publiés (Berkeley, Jones, ERA5) : ils fixent le niveau, pas la courbe' },
     // ── Instrumental : contrôles de pente (autre grandeur, ne votent pas) ──
     hadsst4: { role: 'controle', groupe: 'HadSST4', credence: 90, pourquoi: 'mer seule, sans aucune station : contrôle de l\'effet urbain sur la pente ; c\'est la partie océan de hadcrut5 et berkeley_earth' },
@@ -32,7 +32,7 @@ window.CYAN.CREDENCES = {
     tierney2020: { role: 'vote', groupe: 'iCESM', credence: 55, pourquoi: 'assimilation, mêmes auteurs et modèle qu\'Osman ; son niveau est ancré par Kaufman (groupe stacks)' },
     annan2022: { role: 'vote', groupe: 'annan', credence: 60, pourquoi: 'traceurs + ensemble de modèles PMIP ; partage TEA20 (1 compilation sur 3) avec iCESM, prior différent, résultat différent de 1,6 °C' },
     // ── Quaternaire et Pliocène ──
-    snyder2016: { role: 'vote', groupe: 'SST-echelle', credence: 50, pourquoi: 'SST mises à l\'échelle globale par un facteur tiré de modèles ; ancienne cyan' },
+    snyder2016: { role: 'vote', groupe: 'SST-echelle', credence: 50, pourquoi: 'SST mises à l\'échelle globale par un facteur tiré de modèles ; série de litterature.js' },
     clark2024: { role: 'vote', groupe: 'SST-echelle', credence: 60, pourquoi: '128 SST, facteur d\'échelle dépendant de l\'état, ±1σ publié' },
     friedrich2016_traceurs: { role: 'vote', groupe: 'SST-echelle', credence: 45, pourquoi: '14 séries longues seulement ; amplitude recalée sur un modèle' },
     friedrich2016_loveclim: { role: 'modele', groupe: 'loveclim', credence: 30, pourquoi: 'modèle de climat LOVECLIM : repère' },
@@ -62,9 +62,9 @@ window.CYAN.CREDENCES = {
     valdes2021_lisse: { role: 'modele', groupe: 'HadCM3L', credence: 30, pourquoi: 'même modèle, autre CO2 : repère' },
     // ── Précambrien et Hadéen ──
     kt2018: { role: 'vote', groupe: 'kt2018', cede: ['snowball-cryo', 'snowball-paleo'], credence: 35, pourquoi: 'modèle du cycle du carbone ; vote par décision (seule courbe globale du Précambrien) ; ignore les glaciations : cède aux fenêtres datées' },
-    paleoproterozoique_fenetre: { role: 'vote', groupe: 'snowball-paleo', credence: 30, pourquoi: 'glaciation datée ; T = modèles publiés (Pierrehumbert 2005) ; ancienne cyan' },
-    cryogenien_fenetre: { role: 'vote', groupe: 'snowball-cryo', credence: 35, pourquoi: 'snowballs datés (U-Pb) ; T = modèles publiés ; ancienne cyan' },
-    hadeen_ancres: { role: 'vote', groupe: 'hadeen', credence: 25, pourquoi: 'équations et ordres de grandeur (corps noir, Zahnle 2010) ; ancienne cyan' },
+    paleoproterozoique_fenetre: { role: 'vote', groupe: 'snowball-paleo', credence: 30, pourquoi: 'glaciation datée ; T = modèles publiés (Pierrehumbert 2005) ; série de litterature.js' },
+    cryogenien_fenetre: { role: 'vote', groupe: 'snowball-cryo', credence: 35, pourquoi: 'snowballs datés (U-Pb) ; T = modèles publiés ; série de litterature.js' },
+    hadeen_ancres: { role: 'vote', groupe: 'hadeen', credence: 25, pourquoi: 'équations et ordres de grandeur (corps noir, Zahnle 2010) ; série de litterature.js' },
     catling_zahnle2020_glaciations: { role: 'locale', groupe: 'glaciations-archeennes', credence: 50, pourquoi: 'plafonds tirés de dépôts glaciaires locaux (trois dates) : ils bornent la moyenne globale, ne fixent pas de valeur ; aucune ligne complète, donc aucune voix' },
     knauth_lowe2003: { role: 'locale', groupe: 'cherts-chauds', credence: 25, pourquoi: 'chert local ; δ18O de l\'eau de mer supposé' },
     robert_chaussidon2006: { role: 'locale', groupe: 'cherts-chauds', credence: 25, pourquoi: 'chert local ; valeur sans fourchette' },

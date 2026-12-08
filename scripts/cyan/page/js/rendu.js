@@ -1,9 +1,10 @@
 // File: CO2/scripts/cyan/page/js/rendu.js
 // Desc: Dessin : grille ; sources (bande ±1σ, trait, points de donnée quand on zoome ; segment en pointillé fin quand ses deux
 //       points sont plus loin que le seuil de résolution = interpolation qui ne vote pas ; une contrainte n'a de bande et de
-//       trait que sur ses paliers) ; ancienne cyan (noir, tirets) ; nouvelle cyan (bande et trait cyan) ; nombre de voix en bas.
-// Version 2.0.2
-// Date: [December 06, 2026]
+//       trait que sur ses paliers) ; ancienne cyan (noir, tirets) ; nouvelle cyan (bande et trait cyan sur C.TRACE : la grille
+//       et les appuis hors grille des raccords) ; nombre de voix en bas.
+// Version 2.0.3
+// Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     const C = window.CYAN, E = C.ETAT;
@@ -111,11 +112,11 @@
             trait(ctx, C.ANCIENNE, i0, i1, '#000', 1.6, [7, 4]);
         }
         if (E.calques.nouvelle) {
-            const [i0, i1] = fenetre(C.NOUVELLE);
-            bande(ctx, C.NOUVELLE, i0, i1, C.COULEUR_NOUVELLE, 0.22);
+            const [i0, i1] = fenetre(C.TRACE);
+            bande(ctx, C.TRACE, i0, i1, C.COULEUR_NOUVELLE, 0.22);
             ctx.strokeStyle = C.COULEUR_NOUVELLE; ctx.lineWidth = 3;   // segment par segment : raccord (aucune voix) en tirets
             for (let i = i0; i < i1; i++) {
-                const a = C.NOUVELLE[i], b = C.NOUVELLE[i + 1];
+                const a = C.TRACE[i], b = C.TRACE[i + 1];
                 ctx.setLineDash(a[4] === 0 || b[4] === 0 ? [6, 5] : []);
                 ctx.beginPath(); ctx.moveTo(C.x(a[0]), C.y(a[2])); ctx.lineTo(C.x(b[0]), C.y(b[2])); ctx.stroke();
             }

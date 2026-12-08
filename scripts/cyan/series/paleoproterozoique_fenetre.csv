@@ -7,7 +7,7 @@
 # resolution: ancres
 # traceurs: dates U-Pb ; températures = modèles
 # partage: aucune
-# notes: palier (deux lignes identiques) : vote sur toute la durée, KT2018 cède ; med et bas = snowball comme au Cryogénien, haut = 21.990148514851487 °C (max de l'ancienne fenêtre = KT2018)
+# notes: palier (deux lignes identiques) : vote sur toute la durée, KT2018 cède ; med et bas = snowball comme au Cryogénien, haut = 21.990148514851487 °C (max de la fenêtre de litterature.js = KT2018)
 t,bas,med,haut
 2460000000,-73,-48,21.99015
 2426000000,-73,-48,21.99015

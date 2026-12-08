@@ -1,8 +1,10 @@
 // File: CO2/scripts/cyan/construire.js
-// Desc: Lit series/*.csv (FORMAT.md) et écrit page/js/donnees.js (window.CYAN.SERIES) pour la page de comparaison, ouvrable
-//       en file://. Usage : node construire.js
-// Version 1.3.1
-// Date: [December 06, 2026]
+// Desc: Lit series/*.csv (FORMAT.md) et écrit page/js/donnees.js pour la page de comparaison, ouvrable en file:// :
+//       window.CYAN.SERIES (les séries, ancrées) et window.CYAN.ANCIENNE (la courbe de CO2/static/histoire/litterature.js sur
+//       la grille, avec API_BILAN config/clics_cyan.js, configTimeline.js et data/alphabet.js). Aucune règle de vote ici :
+//       la cyan est construite par page/js/construction.js. Usage : node construire.js
+// Version 1.3.2
+// Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -59,7 +61,7 @@ const ANCRAGES = {
     hadsst4: Object.assign(instr('hadsst4'), { pourquoi: 'contrôle de pente : moyenne 1991–2020 mise sur ERA5 (' + r2(REF9120) + ' °C) ; SST, le niveau n\'a pas de sens' }),
     ersst_v5: Object.assign(instr('ersst_v5'), { pourquoi: 'contrôle de pente : moyenne 1991–2020 mise sur ERA5 (' + r2(REF9120) + ' °C) ; SST, le niveau n\'a pas de sens' }),
     airs_peau: { dT: r2(moy('era5_c3s', ce(2007), ce(2016)) - moy('airs_peau', ce(2007), ce(2016))), pourquoi: 'contrôle de pente : moyenne 2007–2016 mise sur ERA5 ; peau, le niveau n\'a pas de sens' },
-    snyder2016: { dT: r2(k(5075, 75)), pourquoi: '0–5 ka BP = préindustriel + Kaufman(0–5 ka) = ' + r2(k(5075, 75)) + ' °C (au lieu de la médiane PhanDA, 14,0)' },
+    snyder2016: { dT: r2(k(5075, 75)), pourquoi: '0–5 ka BP = préindustriel + Kaufman(0–5 ka) = ' + r2(k(5075, 75)) + ' °C' },
     westerhold2020_cenogrid: { dT: r2(k(5075, 75) - moy('westerhold2020_cenogrid', 5075, 75)), pourquoi: 'niveau non publié (équations de Hansen sur un autre δ18O) : 0–5 ka BP (la fenêtre de Snyder) mis sur préindustriel + Kaufman(0–5 ka) = ' + r2(k(5075, 75)) + ' °C ; fenêtre choisie : +0,2 à +0,3 °C de 0–2 à 0–5 ka, +0,8 avec 0–8 ka, dont les cases de 6 et 8 ka sont plus froides que celles de 0–4 ka (série en retard sur Kaufman et Hansen)' },
     shakun2012: { dT: r2(k(11575, 6575)), pourquoi: '11,5–6,5 ka BP = préindustriel + Kaufman(11,5–6,5 ka) = ' + r2(k(11575, 6575)) + ' °C' }
 };
@@ -77,7 +79,7 @@ for (const f of ['API_BILAN/config/clics_cyan.js', 'API_BILAN/config/configTimel
 const LA = w.HISTOIRE.litterature;
 const ANCIENNE = w.CYAN.grille().map((t) => { const c = LA.a(t); return [t, c[1], c[2], c[3]].map((x) => +x.toPrecision(6)); });
 fs.writeFileSync(path.join(__dirname, 'page/js/donnees.js'),
-    '// File: CO2/scripts/cyan/page/js/donnees.js\n// Desc: ENGENDRÉ par construire.js depuis series/*.csv — ne pas éditer.\n'
+    '// File: CO2/scripts/cyan/page/js/donnees.js\n// Desc: ENGENDRÉ par construire.js depuis series/*.csv (SERIES) et CO2/static/histoire/litterature.js (ANCIENNE) — ne pas éditer.\n'
     + '// Copyright 2026 DNAvatar.org - Arnaud Maignan\nwindow.CYAN = window.CYAN || {};\nwindow.CYAN.SERIES = '
     + JSON.stringify(SERIES) + ';\nwindow.CYAN.ANCIENNE = ' + JSON.stringify(ANCIENNE) + ';\n');
 console.log(SERIES.length + ' séries : ' + SERIES.map((s) => s.id + '(' + s.rows.length + ')').join(' '));
