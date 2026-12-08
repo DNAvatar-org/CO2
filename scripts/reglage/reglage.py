@@ -14,11 +14,11 @@
 #       dans le critère de la chaîne de départ) : la chaîne s'arrête à ce clic et elle est rejetée de même.
 #       Bruit : deux chaînes aux mêmes jauges diffèrent (0,02 °C rms par point, 0,14 de score, REGLAGE § 2.1) ; une jauge dont
 #       la chaîne répond de moins de 5 fois ce bruit au pas de différence finie reste figée à l'itération, et la recherche
-#       s'arrête au premier pas accepté dont le gain est sous 0,3.
+#       s'arrête, sur le point courant, dès que le meilleur essai gagne moins de 0,3 : un tel pas est rejeté.
 #       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
 #       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2]
 #       Sorties : _journal/reglage.tsv (une ligne par chaîne), _journal/etat.json (meilleur point), stdout.
-# Version 2.2.0
+# Version 2.2.1
 # Date: [December 08, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, time
@@ -252,7 +252,10 @@ def main():
                 rj = residu(pts[j], p0, Mj, M['w'])
                 for i in range(len(r0)):
                     J[i][j] = (rj[i] - r0[i]) / hs[j]
-            # Pas d'essai : quatre amortissements, joués ensemble, le meilleur gagne s'il fait mieux que p.
+            if not any(libres):
+                print('aucune jauge libre à cette itération : arrêt sur le point courant', flush=True)
+                break
+            # Pas d'essai : quatre amortissements, joués ensemble ; le meilleur gagne s'il fait mieux que p de plus que le bruit.
             mus = [mu / 10, mu, mu * 10, mu * 100]
             essais = []
             for m_ in mus:
@@ -260,17 +263,18 @@ def main():
                 essais.append(borne([x + d for x, d in zip(p, D)]))
             res = evaluer_lot(essais, ['essai%d μ=%g' % (it, m_) for m_ in mus], pool, slots, p0)
             k = min(range(len(mus)), key=lambda i: res[i][1])
-            if res[k][1] < Fp:
-                gain = Fp - res[k][1]
+            gain = Fp - res[k][1]
+            if 0 < gain < GAIN_MIN:
+                print('  meilleur essai (μ %g) : gain %.3f sous le bruit du score (%g) : pas rejeté' % (mus[k], gain, GAIN_MIN), flush=True)
+                print('convergé à la résolution du bruit : arrêt sur le point courant', flush=True)
+                break
+            if gain >= GAIN_MIN:
                 p, (M, Fp), mu = essais[k], res[k], mus[k]
                 rappel = LAMBDA * sum(((x - x0) / ECHELLE) ** 2 for x, x0 in zip(p, p0))
                 print('  pas accepté (μ %g) : F −%.3f ; rappel vers le départ %.3f, score %.3f' % (mus[k], gain, rappel, M['score']), flush=True)
                 json.dump({'jauges': {c[0]: round(x, 2) for c, x in zip(CLES, p)}, 'F': Fp, 'score': M['score'], 'delta': M['delta'],
                            'portes': M['portes'], 'verdict': M['verdict'], 'segments': M['segments'], 'gaz_hors': M['hors_gaz'], 'iteration': it},
                           open(os.path.join(JOURNAL, 'etat.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-                if gain < GAIN_MIN:
-                    print('gain %.3f sous le bruit du score (%g) : arrêt, ce pas n\'est pas un résultat' % (gain, GAIN_MIN), flush=True)
-                    break
             else:
                 mu *= 100
                 print('  aucun essai ne fait mieux : μ → %g' % mu, flush=True)
