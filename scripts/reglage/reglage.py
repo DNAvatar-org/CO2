@@ -13,15 +13,16 @@
 #       quatre amortissements joués ensemble. Clic qui plante : rejet. Clic qui gèle là où la porte 2 l'interdit (dates lues
 #       dans le critère de la chaîne de départ) : la chaîne s'arrête à ce clic et elle est rejetée de même.
 #       Résolution numérique : un bit d'arrondi sur une jauge déplace la chaîne de 0,02 °C rms par point et le score de 0,14
-#       (REGLAGE § 2.1 ; la chaîne elle-même est déterministe) ; une jauge dont le pas de différence finie déplace le substitut
-#       de moins de 5 fois ce flou (0,063 dans l'unité du substitut) reste figée à l'itération, et la recherche
-#       s'arrête, sur le point courant, dès que le meilleur essai gagne moins de 0,3 : un tel pas est rejeté.
+#       (REGLAGE § 2.1 ; la chaîne elle-même est déterministe). Le flou est le plus grand déplacement du substitut mesuré
+#       entre chaînes à un bit près. Une jauge dont le pas de différence finie déplace le substitut de moins de 5 fois ce flou
+#       reste figée à l'itération — de moins de 3 fois si sa colonne est une direction distincte (cosinus < 0,9 avec toute
+#       colonne libre) ; la recherche s'arrête, sur le point courant, dès que le meilleur essai gagne moins de 0,3.
 #       Colinéarité : le cosinus des colonnes libres est affiché ; --figer laisse des jauges à leur départ (aucune chaîne jouée
 #       pour elles), pour ne pas déplacer plusieurs jauges que le critère ne départage pas.
 #       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
 #       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2] [--figer CLÉ,CLÉ]
 #       Sorties : _journal/reglage.tsv (une ligne par chaîne), _journal/etat.json (meilleur point), stdout.
-# Version 2.4.0
+# Version 2.5.0
 # Date: [December 08, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, time
@@ -35,9 +36,11 @@ ECHELLE = 25.0       # [%] échelle du rappel vers le départ
 LAMBDA = 0.1         # poids du rappel, en points de score (déplacer une jauge de 25 % coûte 0,1 : ≈ 1 % du score de départ)
 PENALITE_PORTE = 100.0   # points de score ajoutés par porte fermée (un réglage incompatible ne gagne jamais)
 SIGMA_PORTE = 0.10   # [K] ou [W/m²] échelle de l'excès des portes 3 et 4 dans le substitut lisse
-FLOU_R = 0.063       # norme du déplacement du substitut (sans le rappel) entre deux chaînes qui ne diffèrent que d'un bit sur une jauge
+FLOU_R = 0.088       # plus grande norme du déplacement du substitut (sans le rappel) mesurée entre chaînes à un bit près (REGLAGE § 2.1)
                      # (exposant de l'ozone, REGLAGE § 2.1 : ordre de grandeur, une paire) — la résolution numérique dans l'unité des colonnes
-SIGNAL_MIN = 5.0     # une colonne de la jacobienne ne compte que si le substitut y bouge de plus de SIGNAL_MIN × FLOU_R
+SIGNAL_MIN = 5.0     # une colonne de la jacobienne ne compte que si le substitut y bouge de plus de SIGNAL_MIN × FLOU_R…
+SIGNAL_DISTINCT = 3.0   # … ou de plus de SIGNAL_DISTINCT × FLOU_R si elle est une direction distincte des colonnes libres
+COS_DISTINCT = 0.9   # direction distincte : |cosinus| sous ce seuil avec toute colonne libre
 GAIN_MIN = 0.3       # [points de score] deux fois l'écart de score mesuré entre ces deux chaînes : en deçà, un gain n'est pas un résultat
 GEL = {'seuil': None, 'interdit': []}   # arrêt sur gel : rien d'interdit avant le critère de la chaîne de départ (main)
 
@@ -247,34 +250,49 @@ def main():
             res = evaluer_lot([pts[j] for j in actifs], ['J%d %s' % (it, CLES[j][0][:10]) for j in actifs], pool, slots, p0)
             r0 = residu(p, p0, M, M['w'])
             J = [[0.0] * len(p) for _ in r0]
-            libres = [j in actifs for j in range(len(p))]
+            libres = [False] * len(p)
+            n = len(r0) - len(p)
+            normes = {}
             for j, (Mj, _) in zip(actifs, res):
                 if Mj['plante'] or Mj['N'] != M['N']:
-                    libres[j] = False   # cette jauge fait planter ou change la chaîne : on ne la bouge pas à cette itération
+                    # cette jauge fait planter ou change la chaîne : on ne la bouge pas à cette itération
                     print('  jauge %s figée à cette itération (%s)' % (CLES[j][0], Mj['plante'] or 'points différents'), flush=True)
                     continue
-                # Réponse du substitut au pas de la jauge (sans le terme de rappel), face à la résolution numérique de la chaîne :
-                # sous SIGNAL_MIN × FLOU_R, la colonne ne porterait que le flou et le pas serait arbitraire dans cette direction.
+                # Réponse du substitut au pas de la jauge (sans le terme de rappel), face à la résolution numérique de la chaîne.
                 # Jugée sur le substitut et non sur les ΔT : un clic qui saute en restant dans la bande (deux états gelés) n'y pèse pas.
                 rj = residu(pts[j], p0, Mj, M['w'])
-                norme = math.sqrt(sum((a - b) ** 2 for a, b in zip(rj[:-len(p)], r0[:-len(p)])))
+                normes[j] = math.sqrt(sum((a - b) ** 2 for a, b in zip(rj[:n], r0[:n])))
                 dT = sorted(abs(a - b) for a, b in zip(Mj['T'], M['T'], strict=True))
-                print('  jauge %s à %+g %% : substitut déplacé de %.3f (%.1f × le flou), |ΔT| médian %.2f °C' % (CLES[j][0], hs[j], norme, norme / FLOU_R, dT[len(dT) // 2]), flush=True)
-                if norme < SIGNAL_MIN * FLOU_R:
-                    libres[j] = False
-                    print('  jauge %s figée à cette itération (substitut déplacé de moins de %g × le flou)' % (CLES[j][0], SIGNAL_MIN), flush=True)
-                    continue
+                print('  jauge %s à %+g %% : substitut déplacé de %.3f (%.1f × le flou), |ΔT| médian %.2f °C' % (CLES[j][0], hs[j], normes[j], normes[j] / FLOU_R, dT[len(dT) // 2]), flush=True)
                 for i in range(len(r0)):
                     J[i][j] = (rj[i] - r0[i]) / hs[j]
+
+            def cosinus(x, y):
+                return sum(J[i][x] * J[i][y] for i in range(n)) / math.sqrt(sum(J[i][x] ** 2 for i in range(n)) * sum(J[i][y] ** 2 for i in range(n)))
+            # Garde du flou. Sous SIGNAL_MIN × FLOU_R, une colonne ne porte que le flou et le pas serait arbitraire dans sa direction ;
+            # entre SIGNAL_DISTINCT et SIGNAL_MIN, elle n'est gardée que si elle apporte un degré de liberté de plus (direction distincte
+            # de toute colonne libre), les plus fortes d'abord.
+            for j in sorted(normes, key=lambda j: -normes[j]):
+                if normes[j] >= SIGNAL_MIN * FLOU_R:
+                    libres[j] = True
+                elif normes[j] >= SIGNAL_DISTINCT * FLOU_R and all(abs(cosinus(j, y)) < COS_DISTINCT for y in range(len(p)) if libres[y]):
+                    libres[j] = True
+                    print('  jauge %s gardée : direction distincte, substitut déplacé de plus de %g × le flou' % (CLES[j][0], SIGNAL_DISTINCT), flush=True)
+                else:
+                    print('  jauge %s figée à cette itération (substitut déplacé de moins de %g × le flou%s)'
+                          % (CLES[j][0], SIGNAL_DISTINCT if normes[j] < SIGNAL_DISTINCT * FLOU_R else SIGNAL_MIN, '' if normes[j] < SIGNAL_DISTINCT * FLOU_R else ', direction déjà prise'), flush=True)
+            for j in range(len(p)):
+                if not libres[j]:
+                    for i in range(len(r0)):
+                        J[i][j] = 0.0
             # Colinéarité des colonnes libres (sans le rappel) : deux jauges à cosinus proche de 1 sont une seule direction pour le
             # critère ; le pas les déplacerait toutes deux sans que rien ne les départage (voir --figer et REGLAGE § 2).
-            n = len(r0) - len(p)
-            col = {j: [J[i][j] for i in range(n)] for j in range(len(p)) if libres[j]}
+            col = [j for j in range(len(p)) if libres[j]]
             for x in col:
                 for y in col:
                     if x < y:
-                        c = sum(u * v for u, v in zip(col[x], col[y])) / math.sqrt(sum(u * u for u in col[x]) * sum(v * v for v in col[y]))
-                        print('  cosinus %s – %s : %.3f%s' % (CLES[x][0], CLES[y][0], c, '  ← une seule direction' if abs(c) > 0.9 else ''), flush=True)
+                        c = cosinus(x, y)
+                        print('  cosinus %s – %s : %.3f%s' % (CLES[x][0], CLES[y][0], c, '  ← une seule direction' if abs(c) > COS_DISTINCT else ''), flush=True)
             if not any(libres):
                 print('aucune jauge libre à cette itération : arrêt sur le point courant', flush=True)
                 break
