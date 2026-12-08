@@ -13,13 +13,13 @@
 #       quatre amortissements joués ensemble. Clic qui plante : rejet. Clic qui gèle là où la porte 2 l'interdit (dates lues
 #       dans le critère de la chaîne de départ) : la chaîne s'arrête à ce clic et elle est rejetée de même.
 #       Résolution numérique : un bit d'arrondi sur une jauge déplace la chaîne de 0,02 °C rms par point et le score de 0,14
-#       (REGLAGE § 2.1 ; la chaîne elle-même est déterministe) ; une jauge dont la chaîne répond de moins de 5 fois ce flou
-#       au pas de différence finie reste figée à l'itération, et la recherche
+#       (REGLAGE § 2.1 ; la chaîne elle-même est déterministe) ; une jauge dont le pas de différence finie déplace le substitut
+#       de moins de 5 fois ce flou (0,063 dans l'unité du substitut) reste figée à l'itération, et la recherche
 #       s'arrête, sur le point courant, dès que le meilleur essai gagne moins de 0,3 : un tel pas est rejeté.
 #       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
 #       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2]
 #       Sorties : _journal/reglage.tsv (une ligne par chaîne), _journal/etat.json (meilleur point), stdout.
-# Version 2.2.1
+# Version 2.3.0
 # Date: [December 08, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, time
@@ -33,8 +33,9 @@ ECHELLE = 25.0       # [%] échelle du rappel vers le départ
 LAMBDA = 0.1         # poids du rappel, en points de score (déplacer une jauge de 25 % coûte 0,1 : ≈ 1 % du score de départ)
 PENALITE_PORTE = 100.0   # points de score ajoutés par porte fermée (un réglage incompatible ne gagne jamais)
 SIGMA_PORTE = 0.10   # [K] ou [W/m²] échelle de l'excès des portes 3 et 4 dans le substitut lisse
-BRUIT_T = 0.02       # [°C] écart quadratique, par point, entre deux chaînes qui ne diffèrent que d'un bit sur une jauge (REGLAGE § 2.1 : ordre de grandeur, une paire)
-SIGNAL_MIN = 5.0     # une colonne de la jacobienne ne compte que si la chaîne répond de plus de SIGNAL_MIN × BRUIT_T (rms sur les points)
+FLOU_R = 0.063       # norme du déplacement du substitut (sans le rappel) entre deux chaînes qui ne diffèrent que d'un bit sur une jauge
+                     # (exposant de l'ozone, REGLAGE § 2.1 : ordre de grandeur, une paire) — la résolution numérique dans l'unité des colonnes
+SIGNAL_MIN = 5.0     # une colonne de la jacobienne ne compte que si le substitut y bouge de plus de SIGNAL_MIN × FLOU_R
 GAIN_MIN = 0.3       # [points de score] deux fois l'écart de score mesuré entre ces deux chaînes : en deçà, un gain n'est pas un résultat
 GEL = {'seuil': None, 'interdit': []}   # arrêt sur gel : rien d'interdit avant le critère de la chaîne de départ (main)
 
@@ -242,15 +243,17 @@ def main():
                     libres[j] = False   # cette jauge fait planter ou change la chaîne : on ne la bouge pas à cette itération
                     print('  jauge %s figée à cette itération (%s)' % (CLES[j][0], Mj['plante'] or 'points différents'), flush=True)
                     continue
-                # Réponse de la chaîne au pas de la jauge, face au bruit d'une chaîne à l'autre : sous SIGNAL_MIN × BRUIT_T, la colonne
-                # ne porterait que du bruit et le pas de Levenberg–Marquardt serait arbitraire dans cette direction.
-                rms = math.sqrt(sum((a - b) ** 2 for a, b in zip(Mj['T'], M['T'], strict=True)) / len(M['T']))
-                print('  jauge %s : réponse %.3f °C rms à %+g %%' % (CLES[j][0], rms, hs[j]), flush=True)
-                if rms < SIGNAL_MIN * BRUIT_T:
-                    libres[j] = False
-                    print('  jauge %s figée à cette itération (réponse sous %g × le bruit %g °C)' % (CLES[j][0], SIGNAL_MIN, BRUIT_T), flush=True)
-                    continue
+                # Réponse du substitut au pas de la jauge (sans le terme de rappel), face à la résolution numérique de la chaîne :
+                # sous SIGNAL_MIN × FLOU_R, la colonne ne porterait que le flou et le pas serait arbitraire dans cette direction.
+                # Jugée sur le substitut et non sur les ΔT : un clic qui saute en restant dans la bande (deux états gelés) n'y pèse pas.
                 rj = residu(pts[j], p0, Mj, M['w'])
+                norme = math.sqrt(sum((a - b) ** 2 for a, b in zip(rj[:-len(p)], r0[:-len(p)])))
+                dT = sorted(abs(a - b) for a, b in zip(Mj['T'], M['T'], strict=True))
+                print('  jauge %s à %+g %% : substitut déplacé de %.3f (%.1f × le flou), |ΔT| médian %.2f °C' % (CLES[j][0], hs[j], norme, norme / FLOU_R, dT[len(dT) // 2]), flush=True)
+                if norme < SIGNAL_MIN * FLOU_R:
+                    libres[j] = False
+                    print('  jauge %s figée à cette itération (substitut déplacé de moins de %g × le flou)' % (CLES[j][0], SIGNAL_MIN), flush=True)
+                    continue
                 for i in range(len(r0)):
                     J[i][j] = (rj[i] - r0[i]) / hs[j]
             if not any(libres):
