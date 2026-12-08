@@ -12,10 +12,13 @@
 #       score. Jacobienne par différences finies (une chaîne complète par jauge),
 #       quatre amortissements joués ensemble. Clic qui plante : rejet. Clic qui gèle là où la porte 2 l'interdit (dates lues
 #       dans le critère de la chaîne de départ) : la chaîne s'arrête à ce clic et elle est rejetée de même.
+#       Bruit : deux chaînes aux mêmes jauges diffèrent (0,02 °C rms par point, 0,14 de score, REGLAGE § 2.1) ; une jauge dont
+#       la chaîne répond de moins de 5 fois ce bruit au pas de différence finie reste figée à l'itération, et la recherche
+#       s'arrête au premier pas accepté dont le gain est sous 0,3.
 #       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
 #       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2]
 #       Sorties : _journal/reglage.tsv (une ligne par chaîne), _journal/etat.json (meilleur point), stdout.
-# Version 2.1.0
+# Version 2.2.0
 # Date: [December 08, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, time
@@ -29,6 +32,9 @@ ECHELLE = 25.0       # [%] échelle du rappel vers le départ
 LAMBDA = 0.1         # poids du rappel, en points de score (déplacer une jauge de 25 % coûte 0,1 : ≈ 1 % du score de départ)
 PENALITE_PORTE = 100.0   # points de score ajoutés par porte fermée (un réglage incompatible ne gagne jamais)
 SIGMA_PORTE = 0.10   # [K] ou [W/m²] échelle de l'excès des portes 3 et 4 dans le substitut lisse
+BRUIT_T = 0.02       # [°C] écart quadratique, par point, entre deux chaînes aux mêmes jauges (REGLAGE § 2.1 : ordre de grandeur, une paire)
+SIGNAL_MIN = 5.0     # une colonne de la jacobienne ne compte que si la chaîne répond de plus de SIGNAL_MIN × BRUIT_T (rms sur les points)
+GAIN_MIN = 0.3       # [points de score] deux fois l'écart de score mesuré entre ces deux chaînes : en deçà, un gain n'est pas un résultat
 GEL = {'seuil': None, 'interdit': []}   # arrêt sur gel : rien d'interdit avant le critère de la chaîne de départ (main)
 
 
@@ -78,7 +84,7 @@ def chaine(p, cles, hote):
 def mesure(C):
     """Le critère sur la chaîne C : score, portes, et le vecteur du substitut lisse (voir l'en-tête)."""
     hors = sorted({g for q in C['points'] for g in q['hors']})
-    M = {'plante': C.get('plante'), 'hors_gaz': hors, 'n_hors': sum(1 for q in C['points'] if q['hors'])}
+    M = {'plante': C.get('plante'), 'T': [q['T'] for q in C['points']], 'hors_gaz': hors, 'n_hors': sum(1 for q in C['points'] if q['hors'])}
     if M['plante']:
         return M
     with tempfile.TemporaryDirectory() as d:
@@ -235,6 +241,14 @@ def main():
                     libres[j] = False   # cette jauge fait planter ou change la chaîne : on ne la bouge pas à cette itération
                     print('  jauge %s figée à cette itération (%s)' % (CLES[j][0], Mj['plante'] or 'points différents'), flush=True)
                     continue
+                # Réponse de la chaîne au pas de la jauge, face au bruit d'une chaîne à l'autre : sous SIGNAL_MIN × BRUIT_T, la colonne
+                # ne porterait que du bruit et le pas de Levenberg–Marquardt serait arbitraire dans cette direction.
+                rms = math.sqrt(sum((a - b) ** 2 for a, b in zip(Mj['T'], M['T'], strict=True)) / len(M['T']))
+                print('  jauge %s : réponse %.3f °C rms à %+g %%' % (CLES[j][0], rms, hs[j]), flush=True)
+                if rms < SIGNAL_MIN * BRUIT_T:
+                    libres[j] = False
+                    print('  jauge %s figée à cette itération (réponse sous %g × le bruit %g °C)' % (CLES[j][0], SIGNAL_MIN, BRUIT_T), flush=True)
+                    continue
                 rj = residu(pts[j], p0, Mj, M['w'])
                 for i in range(len(r0)):
                     J[i][j] = (rj[i] - r0[i]) / hs[j]
@@ -249,12 +263,13 @@ def main():
             if res[k][1] < Fp:
                 gain = Fp - res[k][1]
                 p, (M, Fp), mu = essais[k], res[k], mus[k]
-                print('  pas accepté (μ %g) : F −%.2f' % (mus[k], gain), flush=True)
+                rappel = LAMBDA * sum(((x - x0) / ECHELLE) ** 2 for x, x0 in zip(p, p0))
+                print('  pas accepté (μ %g) : F −%.3f ; rappel vers le départ %.3f, score %.3f' % (mus[k], gain, rappel, M['score']), flush=True)
                 json.dump({'jauges': {c[0]: round(x, 2) for c, x in zip(CLES, p)}, 'F': Fp, 'score': M['score'], 'delta': M['delta'],
                            'portes': M['portes'], 'verdict': M['verdict'], 'segments': M['segments'], 'gaz_hors': M['hors_gaz'], 'iteration': it},
                           open(os.path.join(JOURNAL, 'etat.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-                if gain < 0.005 * Fp:
-                    print('gain < 0,5 % : arrêt', flush=True)
+                if gain < GAIN_MIN:
+                    print('gain %.3f sous le bruit du score (%g) : arrêt, ce pas n\'est pas un résultat' % (gain, GAIN_MIN), flush=True)
                     break
             else:
                 mu *= 100
