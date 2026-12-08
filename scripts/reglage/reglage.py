@@ -2,27 +2,32 @@
 # File: CO2/scripts/reglage/reglage.py
 # Desc: RÉGLAGE AUTONOME des 9 jauges de flou scientifique (FINE_TUNING_BOUNDS : 3 FROID, 4 CHAUD, 2 SUBTIL), chacune sur sa
 #       plage mesurée (0–100 %), pour que la chaîne orange ⚫ → 2025 suive la cyan au mieux, au voisinage du réglage actuel.
-#       Méthode : Levenberg–Marquardt borné sur les écarts pondérés z_i = (T_orange − T_cyan)/σ_i de la coupe 🦠 → 2025
-#       (residus.js, mêmes σ que valider.js), jacobienne par différences finies (une chaîne complète par jauge), pas d'essai
-#       à plusieurs amortissements en parallèle, pas accepté seulement si la chaîne mesurée fait mieux. Pénalités : boule de
-#       neige perdue au Sturtien ou au Marinoen, boule de neige hors des glaciations datées, clic qui plante (rejet).
-#       Rappel vers le point de départ (λ, échelle 25 %) : on cherche le point PROCHE, pas un autre modèle.
+#       Ce qu'on minimise : le SCORE du critère (CO2/scripts/cyan/critere/critere.js, API_BILAN/doc/CHI2.md), plus 100 par
+#       porte fermée, plus un rappel vers le départ (λ, échelle 25 %) : on cherche le point PROCHE, pas un autre modèle.
+#       Méthode : Levenberg–Marquardt borné. Le score n'est pas une somme de carrés (zéro dans la bande, max/2 par segment) :
+#       la descente suit un substitut lisse — par point jugé, √(poids du point) × excès / max(σ, plancher), le poids
+#       étant celui du segment divisé par son nombre de points, ou la moitié du poids du segment pour le point qui porte le
+#       segment par max/2 (poids figés au point courant de l'itération) ; le décalage δ / 0,35 ; l'excès des portes 3 et 4
+#       hors de leur intervalle, rapporté à 0,10 — et un pas n'est accepté que si la chaîne MESURÉE fait mieux sur le vrai
+#       score. Jacobienne par différences finies (une chaîne complète par jauge),
+#       quatre amortissements joués ensemble. Clic qui plante : rejet.
 #       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
 #       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2]
 #       Sorties : _journal/reglage.tsv (une ligne par chaîne), _journal/etat.json (meilleur point), stdout.
-# Version 1.0.0
-# Date: [December 06, 2026]
+# Version 2.0.0
+# Date: [December 08, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 BANC = os.path.join(RACINE, 'CO2', 'scripts', 'bench_headless')
 CACHE = os.path.join(HERE, '_cache'); JOURNAL = os.path.join(HERE, '_journal')
+CRITERE = os.path.join(RACINE, 'CO2', 'scripts', 'cyan', 'critere', 'critere.js')
 H_FD = 10.0          # [%] pas des différences finies
 ECHELLE = 25.0       # [%] échelle du rappel vers le départ
-LAMBDA = 2.0         # poids du rappel (en unités de χ²)
-PENALITE_EVT = 200.0 # χ² ajouté par glaciation datée perdue
-PENALITE_FAUX = 50.0 # χ² ajouté par point gelé hors glaciation datée
+LAMBDA = 0.1         # poids du rappel, en points de score (déplacer une jauge de 25 % coûte 0,1 : ≈ 1 % du score de départ)
+PENALITE_PORTE = 100.0   # points de score ajoutés par porte fermée (un réglage incompatible ne gagne jamais)
+SIGMA_PORTE = 0.10   # [K] ou [W/m²] échelle de l'excès des portes 3 et 4 dans le substitut lisse
 
 
 def cibles():
@@ -69,35 +74,47 @@ def chaine(p, cles, hote):
 
 
 def mesure(C):
-    """z (écarts pondérés, coupe 🦠 → 2025), χ² avec pénalités, et le détail."""
-    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as t:
-        json.dump(C, t); tmp = t.name
-    try:
-        R = json.loads(subprocess.check_output(['node', os.path.join(HERE, 'residus.js'), tmp], text=True))
-    finally:
-        os.unlink(tmp)
-    z = [q['r'] / q['s'] for q in R['points']]
-    E = R['evenements']
-    pen = PENALITE_EVT * ((E['sturtien'] is not True) + (E['marinoen'] is not True)) + PENALITE_FAUX * E['faux']
-    chi2 = sum(v * v for v in z)
-    N = len(z)
-    a = sum(q['r'] / q['s'] ** 2 for q in R['points']); b = sum(1 / q['s'] ** 2 for q in R['points'])
-    d = a / b
-    chi2d = sum(((q['r'] - d) / q['s']) ** 2 for q in R['points']) / (N - 1)
+    """Le critère sur la chaîne C : score, portes, et le vecteur du substitut lisse (voir l'en-tête)."""
     hors = sorted({g for q in C['points'] for g in q['hors']})
-    return {'z': z, 'chi2': chi2, 'pen': pen, 'N': N, 'chi2nu': chi2 / N, 'delta': d, 'chi2nu_d': chi2d, 'evt': E,
-            'plante': C.get('plante'), 'hors_gaz': hors, 'n_hors': sum(1 for q in C['points'] if q['hors'])}
+    M = {'plante': C.get('plante'), 'hors_gaz': hors, 'n_hors': sum(1 for q in C['points'] if q['hors'])}
+    if M['plante']:
+        return M
+    with tempfile.TemporaryDirectory() as d:
+        fjs, fjson = os.path.join(d, 'chaine.js'), os.path.join(d, 'critere.json')
+        with open(fjs, 'w', encoding='utf-8') as o:
+            o.write('window.HISTOIRE = window.HISTOIRE || {};\nwindow.HISTOIRE.modele = '
+                    + json.dumps({'mode': C['mode'], 'bary': C['jauges'], 'points': C['points']}, ensure_ascii=False) + ';\n')
+        subprocess.run(['node', CRITERE, fjs, '--json', fjson], check=True, stdout=subprocess.DEVNULL)
+        R = json.load(open(fjson, encoding='utf-8'))
+    S = R['segments']
+    u = [q['e'] / max(q['sigma'], 0.2) for q in R['points']]
+    # Poids de chaque point dans le substitut : poids du segment / n, ou poids / 2 pour le point qui porte le segment (max/2).
+    w = []
+    for q, v in zip(R['points'], u):
+        g = S[q['segment']]['score']
+        porte = g['max'] / 2 > g['moyenne'] and v * v == g['max']
+        w.append(g['poids'] * (0.5 if porte else 1 / g['n']))
+    z = [R['delta'] / 0.35]
+    P = R['portes']
+    for g, (lo, hi) in ((P[2], (P[2].get('cyan', 0) - 2 * P[2].get('sigma', 0), P[2].get('cyan', 0) + 2 * P[2].get('sigma', 0))), (P[3], tuple(P[3]['reference']))):
+        m = g.get('modele')
+        z.append(0.0 if m is None else (min(0.0, m - lo) + max(0.0, m - hi)) / SIGMA_PORTE)
+    M.update({'u': u, 'w': w, 'z': z, 'N': len(R['points']), 'score': R['total'], 'delta': R['delta'], 'verdict': R['verdict'],
+              'portes': ''.join('✅' if g['ok'] is True else '❌' if g['ok'] is False else '⬜' for g in P),
+              'fermees': sum(1 for g in P if g['ok'] is False),
+              'segments': {k: round(v['score']['penalite'], 3) for k, v in S.items()}})
+    return M
 
 
-def residu(p, p0, M):
-    """Vecteur des résidus du moindre carré : z, puis le rappel vers p0."""
-    return M['z'] + [math.sqrt(LAMBDA) * (x - x0) / ECHELLE for x, x0 in zip(p, p0)]
+def residu(p, p0, M, w):
+    """Vecteur du moindre carré : le substitut lisse du score (poids w, ceux du point courant), δ et portes, puis le rappel vers p0."""
+    return [math.sqrt(a) * v for a, v in zip(w, M['u'])] + M['z'] + [math.sqrt(LAMBDA) * (x - x0) / ECHELLE for x, x0 in zip(p, p0)]
 
 
 def F(p, p0, M):
     if M['plante']:
         return math.inf
-    return M['chi2'] + M['pen'] + LAMBDA * sum(((x - x0) / ECHELLE) ** 2 for x, x0 in zip(p, p0))
+    return M['score'] + PENALITE_PORTE * M['fermees'] + LAMBDA * sum(((x - x0) / ECHELLE) ** 2 for x, x0 in zip(p, p0))
 
 
 def resoudre(A, b):
@@ -139,7 +156,7 @@ def journal(ligne):
     neuf = not os.path.exists(f)
     with open(f, 'a', encoding='utf-8') as o:
         if neuf:
-            o.write('heure\trôle\t' + '\t'.join(k for k, _ in CLES) + '\tχ²_ν\tδ\tχ²_ν après δ\tpénalité\tF\tplante\tgaz hors fourchette\tpoints hors\thôte\tdurée_s\n')
+            o.write('heure\trôle\t' + '\t'.join(k for k, _ in CLES) + '\tscore\tδ\tportes 1-4\tF\tsegments\tplante\tgaz hors fourchette\tpoints hors\thôte\tdurée_s\n')
         o.write(ligne + '\n')
 
 
@@ -162,11 +179,15 @@ def evaluer_un(p, role, slots, p0):
         slots.put(hote)
     M = mesure(C)
     v = F(p, p0, M)
+    if M['plante']:
+        journal('\t'.join([time.strftime('%H:%M:%S'), role] + ['%.2f' % x for x in p] + ['', '', '', 'inf', '', str(M['plante']) + ' @ ' + str(C.get('au')),
+                           ' '.join(M['hors_gaz']), str(M['n_hors']), C['hote'], str(C['duree_s'])]))
+        print('  %-14s PLANTE %s (%s)' % (role, M['plante'], C.get('au')), flush=True)
+        return M, v
     journal('\t'.join([time.strftime('%H:%M:%S'), role] + ['%.2f' % x for x in p]
-                      + ['%.4f' % M['chi2nu'], '%.3f' % M['delta'], '%.4f' % M['chi2nu_d'], '%.0f' % M['pen'], '%.2f' % v,
-                         str(M['plante'] or ''), ' '.join(M['hors_gaz']), str(M['n_hors']), C['hote'], str(C['duree_s'])]))
-    print('  %-14s F %9.2f  χ²_ν %.3f  après δ %.3f  δ %+.2f  pén %.0f%s' % (role, v, M['chi2nu'], M['chi2nu_d'], M['delta'], M['pen'],
-          '  PLANTE ' + str(M['plante']) if M['plante'] else ''), flush=True)
+                      + ['%.3f' % M['score'], '%+.2f' % M['delta'], M['portes'], '%.3f' % v, json.dumps(M['segments'], ensure_ascii=False), '',
+                         ' '.join(M['hors_gaz']), str(M['n_hors']), C['hote'], str(C['duree_s'])]))
+    print('  %-14s F %8.3f  score %.3f  δ %+.2f  portes %s' % (role, v, M['score'], M['delta'], M['portes']), flush=True)
     return M, v
 
 
@@ -195,14 +216,14 @@ def main():
             raise SystemExit('le départ plante : ' + str(M['plante']))
         mu = 1.0
         for it in range(1, a.iterations + 1):
-            print('itération %d : F %.2f, χ²_ν %.3f (après δ %.3f)' % (it, Fp, M['chi2nu'], M['chi2nu_d']), flush=True)
+            print('itération %d : F %.3f, score %.3f, δ %+.2f, portes %s' % (it, Fp, M['score'], M['delta'], M['portes']), flush=True)
             # Jacobienne : une chaîne par jauge, pas +H (−H en butée haute).
             pts, hs = [], []
             for j in range(len(p)):
                 h = H_FD if p[j] + H_FD <= 100 else -H_FD
                 q = list(p); q[j] += h; pts.append(q); hs.append(h)
             res = evaluer_lot(pts, ['J%d %s' % (it, CLES[j][0][:10]) for j in range(len(p))], pool, slots, p0)
-            r0 = residu(p, p0, M)
+            r0 = residu(p, p0, M, M['w'])
             J = [[0.0] * len(p) for _ in r0]
             libres = [True] * len(p)
             for j, (Mj, _) in enumerate(res):
@@ -210,7 +231,7 @@ def main():
                     libres[j] = False   # cette jauge fait planter ou change la chaîne : on ne la bouge pas à cette itération
                     print('  jauge %s figée à cette itération (%s)' % (CLES[j][0], Mj['plante'] or 'points différents'), flush=True)
                     continue
-                rj = residu(pts[j], p0, Mj)
+                rj = residu(pts[j], p0, Mj, M['w'])
                 for i in range(len(r0)):
                     J[i][j] = (rj[i] - r0[i]) / hs[j]
             # Pas d'essai : quatre amortissements, joués ensemble, le meilleur gagne s'il fait mieux que p.
@@ -225,8 +246,8 @@ def main():
                 gain = Fp - res[k][1]
                 p, (M, Fp), mu = essais[k], res[k], mus[k]
                 print('  pas accepté (μ %g) : F −%.2f' % (mus[k], gain), flush=True)
-                json.dump({'jauges': {c[0]: round(x, 2) for c, x in zip(CLES, p)}, 'F': Fp, 'chi2nu': M['chi2nu'], 'chi2nu_apres_delta': M['chi2nu_d'],
-                           'delta': M['delta'], 'evenements': M['evt'], 'gaz_hors': M['hors_gaz'], 'iteration': it},
+                json.dump({'jauges': {c[0]: round(x, 2) for c, x in zip(CLES, p)}, 'F': Fp, 'score': M['score'], 'delta': M['delta'],
+                           'portes': M['portes'], 'verdict': M['verdict'], 'segments': M['segments'], 'gaz_hors': M['hors_gaz'], 'iteration': it},
                           open(os.path.join(JOURNAL, 'etat.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
                 if gain < 0.005 * Fp:
                     print('gain < 0,5 % : arrêt', flush=True)
@@ -234,7 +255,7 @@ def main():
             else:
                 mu *= 100
                 print('  aucun essai ne fait mieux : μ → %g' % mu, flush=True)
-        print('MEILLEUR :', {c[0]: round(x, 2) for c, x in zip(CLES, p)}, 'F %.2f χ²_ν %.3f après δ %.3f' % (Fp, M['chi2nu'], M['chi2nu_d']), flush=True)
+        print('MEILLEUR :', {c[0]: round(x, 2) for c, x in zip(CLES, p)}, 'F %.3f score %.3f δ %+.2f portes %s' % (Fp, M['score'], M['delta'], M['portes']), flush=True)
     finally:
         pool.shutdown(wait=True)
         if tunnel:
