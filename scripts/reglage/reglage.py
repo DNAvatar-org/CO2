@@ -12,8 +12,9 @@
 #       score. Jacobienne par différences finies (une chaîne complète par jauge),
 #       quatre amortissements joués ensemble. Clic qui plante : rejet. Clic qui gèle là où la porte 2 l'interdit (dates lues
 #       dans le critère de la chaîne de départ) : la chaîne s'arrête à ce clic et elle est rejetée de même.
-#       Bruit : deux chaînes aux mêmes jauges diffèrent (0,02 °C rms par point, 0,14 de score, REGLAGE § 2.1) ; une jauge dont
-#       la chaîne répond de moins de 5 fois ce bruit au pas de différence finie reste figée à l'itération, et la recherche
+#       Résolution numérique : un bit d'arrondi sur une jauge déplace la chaîne de 0,02 °C rms par point et le score de 0,14
+#       (REGLAGE § 2.1 ; la chaîne elle-même est déterministe) ; une jauge dont la chaîne répond de moins de 5 fois ce flou
+#       au pas de différence finie reste figée à l'itération, et la recherche
 #       s'arrête, sur le point courant, dès que le meilleur essai gagne moins de 0,3 : un tel pas est rejeté.
 #       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
 #       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2]
@@ -32,7 +33,7 @@ ECHELLE = 25.0       # [%] échelle du rappel vers le départ
 LAMBDA = 0.1         # poids du rappel, en points de score (déplacer une jauge de 25 % coûte 0,1 : ≈ 1 % du score de départ)
 PENALITE_PORTE = 100.0   # points de score ajoutés par porte fermée (un réglage incompatible ne gagne jamais)
 SIGMA_PORTE = 0.10   # [K] ou [W/m²] échelle de l'excès des portes 3 et 4 dans le substitut lisse
-BRUIT_T = 0.02       # [°C] écart quadratique, par point, entre deux chaînes aux mêmes jauges (REGLAGE § 2.1 : ordre de grandeur, une paire)
+BRUIT_T = 0.02       # [°C] écart quadratique, par point, entre deux chaînes qui ne diffèrent que d'un bit sur une jauge (REGLAGE § 2.1 : ordre de grandeur, une paire)
 SIGNAL_MIN = 5.0     # une colonne de la jacobienne ne compte que si la chaîne répond de plus de SIGNAL_MIN × BRUIT_T (rms sur les points)
 GAIN_MIN = 0.3       # [points de score] deux fois l'écart de score mesuré entre ces deux chaînes : en deçà, un gain n'est pas un résultat
 GEL = {'seuil': None, 'interdit': []}   # arrêt sur gel : rien d'interdit avant le critère de la chaîne de départ (main)
