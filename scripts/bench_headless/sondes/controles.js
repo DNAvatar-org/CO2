@@ -9,11 +9,11 @@
 //         · infrarouge : transfert sous le retrait '⛅' (calculateFluxForT0, RETRAIT_COUCHE : τ des nuages à 0, profil, vapeur
 //           et stratosphère de l'état) ;
 //         · solaire : albédo au sommet du bilan méridien, Σ_z w_z A_z(Rg_z), aux albédos de surface Rg_z de l'état, colonne
-//           sans nuages (fractions à 0, MERIDIEN.tableColonne) — ni glace, ni vapeur, ni profil refaits.
+//           de chaque zone sans nuages (fractions à 0, MERIDIEN.colonnesZones puis tableColonne) — ni glace, ni vapeur, ni profil refaits.
 //       Usage : python3 scripts/bench_headless/run.py scripts/bench_headless/sondes/controles.js --timeout 1800
-// Version 1.1.0
-// - v1.1.0 (2026-11-29): ciel clair sur la même atmosphère et la même surface (retrait '⛅', albédo méridien sans nuages).
-// Date: [November 29, 2026]
+// Version 1.2.0
+// - v1.2.0 (2026-12-08): colonnes par zone (MERIDIEN.colonnesZones), comme le moteur depuis les fractions GOCCP par zone.
+// Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
 (async () => { try {
@@ -43,10 +43,14 @@ window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
             for (const z in t) a += w[z] * t[z].A(md.Rg[z]);
             return window.applyVeilToPlanetaryAlbedo01(a);
         };
-        const col = window.RADIATIVE.colonneNuageuse();
+        const col = MER.colonnesZones(window.RADIATIVE.colonneNuageuse());   // la colonne aux fractions de chaque zone
         const Arefait = albedoMeridien(col);
-        if (Math.abs(Arefait - A) > 1e-9) throw new Error('albédo méridien refait ' + Arefait + ' ≠ 🍰🪩📿 ' + A + ' : le ciel clair ne serait pas celui de cet état');
-        const Ac = albedoMeridien(Object.assign({}, col, { fBas: 0, fMoyen: 0, fHaut: 0 }));
+        // Le moteur somme l'albédo latitude par latitude de la glace ; ici par zone, à l'albédo de surface moyen de la zone : l'écart
+        // (A n'est pas linéaire en Rg) vaut quelques 10⁻⁶. Au-delà de 10⁻⁴ (0,03 W/m²), ce ne serait plus le même état.
+        if (Math.abs(Arefait - A) > 1e-4) throw new Error('albédo méridien refait ' + Arefait + ' ≠ 🍰🪩📿 ' + A + ' : le ciel clair ne serait pas celui de cet état');
+        const clair = {};
+        for (const z in col) clair[z] = Object.assign({}, col[z], { fBas: 0, fMoyen: 0, fHaut: 0 });
+        const Ac = albedoMeridien(clair);
         // Ciel clair infrarouge : même profil, nuages retirés du transfert ; puis le transfert de l'état, qui rend DATA['📊'].
         await window.calculateFluxForT0('⛅', true);
         const olrC = D['📊'].total_flux;
@@ -58,9 +62,9 @@ window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
             ['SW réfléchi', S * A, CE.swReflechi],
             ['albédo planétaire', A, CE.swReflechi / CE.solaire],
             ['OLR ciel clair (modèle)', olrC, CE.olrClair + KC.dOlrClair],
-            ['SW clair réfléchi (modèle)', S * Ac, CE.swClair + KC.dSwClair],
+            ['SW clair réfléchi (modèle)', S * (Ac + A - Arefait), CE.swClair + KC.dSwClair],   // ramené à l'albédo du moteur
             ['effet nuages LW', olrC - olr, CE.creLW + KC.dOlrClair],     // (olrClair + dOlrClair) − olr
-            ['effet nuages SW', S * Ac - S * A, CE.creSW + KC.dSwClair],   // (swClair + dSwClair) − swReflechi
+            ['effet nuages SW', S * Ac - S * Arefait, CE.creSW + KC.dSwClair],   // (swClair + dSwClair) − swReflechi ; les deux par zone
             ['eau précipitable kg/m²', pwv, (M.eauPrecipitable.min + M.eauPrecipitable.max) / 2],
             ['nuages vus total', vu.total.a, IS.total.a],
             ['nuages vus bas', vu.niveaux.L.a, IS.niveaux.L.a],
