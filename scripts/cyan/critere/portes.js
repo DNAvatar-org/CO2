@@ -2,7 +2,7 @@
 // Desc: Les quatre PORTES du critère (API_BILAN/doc/CHI2.md §§ 5, 9), évaluées au décalage δ du score : points au-delà de 2σ,
 //       boules de neige datées, réchauffement industriel, chaleur stockée. Une porte sans donnée est « non évaluable »,
 //       jamais passée par défaut.
-// Version 1.3.0
+// Version 1.3.1
 // Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
@@ -70,7 +70,9 @@ exports.porte2 = function (K, clics) {
         || points.candidates(K, p).some((c) => { const B = cyan.bande(K, c.u, 0); return B !== null && B.bas.val < SEUIL_NEIGE_C; });
     const faux = clics.filter((p) => p.T < SEUIL_NEIGE_C && !permis(p));
     const ok = dans.some((g) => g.ok === false) || faux.length > 0 ? false : dans.some((g) => g.ok === null) ? null : true;
-    return { nom: 'boules de neige datées', glaciations: dans, faux: faux, fauxSansVoix: faux.filter((p) => K.C.voix(p.t).length === 0).length, ok: ok };
+    // seuil, interdit : les dates des clics où un gel ferme la porte (le réglage arrête là une chaîne qui y gèle).
+    return { nom: 'boules de neige datées', glaciations: dans, faux: faux, fauxSansVoix: faux.filter((p) => K.C.voix(p.t).length === 0).length, ok: ok,
+        seuil: SEUIL_NEIGE_C, interdit: clics.filter((p) => !permis(p)).map((p) => p.t) };
 };
 
 /** 3. Réchauffement industriel : T(2015,5) interpolé entre 2000 et 2025, moins T(1875). Le modèle est lu sur ses clics

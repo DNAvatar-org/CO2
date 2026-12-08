@@ -1,13 +1,14 @@
 // File: CO2/scripts/reglage/chaine_jauges.js
 // Desc: Chaîne de clics ⚫ → 2025 (comme bench_headless/courbe_modele.js, mode clics) avec les 9 jauges de flou réglées UNE PAR UNE
 //       (window.__JAUGES__ = { clé de FINE_TUNING_BOUNDS : % }, posé par reglage.py). Chaque point porte aussi les masses de gaz
-//       et, pour les époques qui déclarent des bornes 🔒, les gaz hors fourchette. Écrit window.__COURBE__.
-// Version 1.0.1
+//       et, pour les époques qui déclarent des bornes 🔒, les gaz hors fourchette. Arrêt au premier clic gelé là où la porte 2
+//       du critère l'interdit (window.__GEL__ = { seuil, interdit : dates }, posé par reglage.py). Écrit window.__COURBE__.
+// Version 1.1.0
 // Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
 (async () => { try {
-  const api = window.getBilanRadiatifAPI(function () {}), D = window.DATA, J = window.__JAUGES__;
+  const api = window.getBilanRadiatifAPI(function () {}), D = window.DATA, J = window.__JAUGES__, GEL = window.__GEL__;
   // Les 9 jauges, chacune sur sa plage mesurée (0 % → min, 100 % → max), comme tuning.js mais clé par clé.
   for (const t of window.FINE_TUNING_BOUNDS.targets) {
     const p = J[t.key];
@@ -25,6 +26,8 @@ window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
     for (const g of GAZ) p.masses[g] = D['⚖️'][g];
     p.hors = p.bornes ? GAZ.filter((g) => D['⚖️'][g] < E['🔒'][g].min || D['⚖️'][g] > E['🔒'][g].max) : [];
     window.__PASSAGES__.push(p);
+    // Gel à un clic où la porte 2 du critère l'interdit : la chaîne est rejetée, inutile de jouer la suite.
+    if (mode === 'clic' && GEL.interdit.includes(p.t) && p.T < GEL.seuil) throw new Error('gel hors glaciation datée : ' + p.T + ' °C, ' + p.t + ' ans avant 2025');
   };
   window.CLICS.frise('⚫');
   window.__PROG__ = 'frise ⚫'; await api.run({ epochId: '⚫', animEnabled: false, precisionK: 0 });
@@ -41,7 +44,7 @@ window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
   window.__COURBE__ = { mode: 'clics', jauges: J, points: window.__PASSAGES__ };
   window.__PROG__ = 'done';
 } catch (e) {
-  // Un clic qui plante : la chaîne s'arrête là ; les points déjà calculés sont rendus avec l'erreur (reglage.py la note).
+  // Un clic qui plante ou qui gèle hors glaciation : la chaîne s'arrête là ; les points déjà calculés sont rendus avec l'erreur (reglage.py la note).
   window.__COURBE__ = { mode: 'clics', jauges: window.__JAUGES__, points: window.__PASSAGES__, plante: String(e && e.message || e), au: window.__PROG__ };
   window.__PROG__ = 'done';
 } })(); 'x'

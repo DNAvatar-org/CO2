@@ -10,11 +10,12 @@
 #       segment par max/2 (poids figés au point courant de l'itération) ; le décalage δ / 0,35 ; l'excès des portes 3 et 4
 #       hors de leur intervalle, rapporté à 0,10 — et un pas n'est accepté que si la chaîne MESURÉE fait mieux sur le vrai
 #       score. Jacobienne par différences finies (une chaîne complète par jauge),
-#       quatre amortissements joués ensemble. Clic qui plante : rejet.
+#       quatre amortissements joués ensemble. Clic qui plante : rejet. Clic qui gèle là où la porte 2 l'interdit (dates lues
+#       dans le critère de la chaîne de départ) : la chaîne s'arrête à ce clic et elle est rejetée de même.
 #       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
 #       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2]
 #       Sorties : _journal/reglage.tsv (une ligne par chaîne), _journal/etat.json (meilleur point), stdout.
-# Version 2.0.0
+# Version 2.1.0
 # Date: [December 08, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, time
@@ -28,6 +29,7 @@ ECHELLE = 25.0       # [%] échelle du rappel vers le départ
 LAMBDA = 0.1         # poids du rappel, en points de score (déplacer une jauge de 25 % coûte 0,1 : ≈ 1 % du score de départ)
 PENALITE_PORTE = 100.0   # points de score ajoutés par porte fermée (un réglage incompatible ne gagne jamais)
 SIGMA_PORTE = 0.10   # [K] ou [W/m²] échelle de l'excès des portes 3 et 4 dans le substitut lisse
+GEL = {'seuil': None, 'interdit': []}   # arrêt sur gel : rien d'interdit avant le critère de la chaîne de départ (main)
 
 
 def cibles():
@@ -53,7 +55,7 @@ def chaine(p, cles, hote):
     if os.path.exists(f):
         return json.load(open(f, encoding='utf-8'))
     jauges = {k: round(x, 3) for (k, _), x in zip(cles, p)}
-    js = 'window.__JAUGES__ = ' + json.dumps(jauges) + ';\n' + open(os.path.join(HERE, 'chaine_jauges.js'), encoding='utf-8').read()
+    js = 'window.__JAUGES__ = ' + json.dumps(jauges) + ';\nwindow.__GEL__ = ' + json.dumps(GEL) + ';\n' + open(os.path.join(HERE, 'chaine_jauges.js'), encoding='utf-8').read()
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8', dir=HERE, prefix='_inj_') as t:
         t.write(js); tmp = t.name
     try:
@@ -101,7 +103,7 @@ def mesure(C):
         z.append(0.0 if m is None else (min(0.0, m - lo) + max(0.0, m - hi)) / SIGMA_PORTE)
     M.update({'u': u, 'w': w, 'z': z, 'N': len(R['points']), 'score': R['total'], 'delta': R['delta'], 'verdict': R['verdict'],
               'portes': ''.join('✅' if g['ok'] is True else '❌' if g['ok'] is False else '⬜' for g in P),
-              'fermees': sum(1 for g in P if g['ok'] is False),
+              'fermees': sum(1 for g in P if g['ok'] is False), 'gel': {'seuil': P[1]['seuil'], 'interdit': P[1]['interdit']},
               'segments': {k: round(v['score']['penalite'], 3) for k, v in S.items()}})
     return M
 
@@ -214,6 +216,8 @@ def main():
         [(M, Fp)] = evaluer_lot([p], ['départ'], pool, slots, p0)
         if M['plante']:
             raise SystemExit('le départ plante : ' + str(M['plante']))
+        GEL.update(M['gel'])   # dès maintenant, une chaîne qui gèle à un clic interdit par la porte 2 s'arrête à ce clic
+        print('arrêt sur gel : sous %g °C à %d dates de clic sur %d' % (GEL['seuil'], len(set(GEL['interdit'])), M['N']), flush=True)
         mu = 1.0
         for it in range(1, a.iterations + 1):
             print('itération %d : F %.3f, score %.3f, δ %+.2f, portes %s' % (it, Fp, M['score'], M['delta'], M['portes']), flush=True)
