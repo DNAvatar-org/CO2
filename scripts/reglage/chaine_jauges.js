@@ -3,17 +3,19 @@
 //       (window.__JAUGES__ = { clé de FINE_TUNING_BOUNDS : % }, posé par reglage.py). Chaque point porte aussi les masses de gaz
 //       et, pour les époques qui déclarent des bornes 🔒, les gaz hors fourchette. Arrêt au premier clic gelé là où la porte 2
 //       du critère l'interdit (window.__GEL__ = { seuil, interdit : dates }, posé par reglage.py). Écrit window.__COURBE__.
-// Version 1.1.0
+// Version 1.2.0
 // Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
 (async () => { try {
   const api = window.getBilanRadiatifAPI(function () {}), D = window.DATA, J = window.__JAUGES__, GEL = window.__GEL__;
-  // Les 9 jauges, chacune sur sa plage mesurée (0 % → min, 100 % → max), comme tuning.js mais clé par clé.
+  // Les 9 jauges, chacune sur sa plage mesurée (0 % → min, 100 % → max), comme tuning.js mais clé par clé. MÊME écriture
+  // que tuning.js (interpolate : × (p / 100)) : un bit d'écart sur une jauge déplace la chaîne (REGLAGE § 2.1). Les chaînes du
+  // réglage du 8 décembre (_cache_formule_1.1/) ont été jouées avec « × p / 100 ».
   for (const t of window.FINE_TUNING_BOUNDS.targets) {
     const p = J[t.key];
     if (!(p >= 0 && p <= 100)) throw new Error('jauge ' + t.key + ' : ' + p);
-    D['🎚️'][t.group][t.key] = t.min + (t.max - t.min) * p / 100;
+    D['🎚️'][t.group][t.key] = t.min + (t.max - t.min) * (p / 100);
   }
   D['🌕']['🧲🌕〰️'] = null;   // la courbe magma de 🔥 dépend des jauges (tuning.js applyTuningPayload)
   const GAZ = ['⚖️🏭', '⚖️🐄', '⚖️💨', '⚖️✈', '⚖️🫁', '⚖️💧'];

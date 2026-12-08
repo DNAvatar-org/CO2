@@ -1,4 +1,5 @@
 _cache/
+_cache_*/
 _journal/
 _inj_*
 __pycache__/
