@@ -1,9 +1,9 @@
 // File: CO2/scripts/reglage/chaine_jauges.js
 // Desc: Chaîne de clics ⚫ → 2025 (comme bench_headless/courbe_modele.js, mode clics) avec les 9 jauges de flou réglées UNE PAR UNE
 //       (window.__JAUGES__ = { clé de FINE_TUNING_BOUNDS : % }, posé par reglage.py). Chaque point porte aussi les masses de gaz
-//       et les bornes 🔒 de son époque, pour repérer les concentrations hors fourchette. Écrit window.__COURBE__.
-// Version 1.0.0
-// Date: [December 06, 2026]
+//       et, pour les époques qui déclarent des bornes 🔒, les gaz hors fourchette. Écrit window.__COURBE__.
+// Version 1.0.1
+// Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
 (async () => { try {
@@ -20,12 +20,10 @@ window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
   const note = (etape, cle, dt, mode) => {
     const p = window.HISTOIRE.pointModele(etape, cle, dt, mode);
     const E = window.TIMELINE.find((e) => e['📅'] === p.ep);
-    p.masses = {}; p.hors = [];
-    for (const g of GAZ) {
-      p.masses[g] = D['⚖️'][g];
-      const b = E['🔒'][g];
-      if (D['⚖️'][g] < b.min || D['⚖️'][g] > b.max) p.hors.push(g);
-    }
+    // Bornes 🔒 : seules les époques qui en déclarent (🦠, ⛄, 📱) sont jugées ; ailleurs « bornes » est faux et « hors » vide.
+    p.masses = {}; p.bornes = '🔒' in E;
+    for (const g of GAZ) p.masses[g] = D['⚖️'][g];
+    p.hors = p.bornes ? GAZ.filter((g) => D['⚖️'][g] < E['🔒'][g].min || D['⚖️'][g] > E['🔒'][g].max) : [];
     window.__PASSAGES__.push(p);
   };
   window.CLICS.frise('⚫');
