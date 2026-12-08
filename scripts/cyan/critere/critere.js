@@ -2,7 +2,7 @@
 // Desc: CRITÈRE D'ACCORD modèle / cyan (API_BILAN/doc/CHI2.md) : juge une courbe de CHAÎNE (orange) contre la bande de la
 //       cyan — alertes, portes, score par segment, décalage δ, diagnostics, points hors bande. Outil de réglage, pas un χ²
 //       statistique. Usage : node CO2/scripts/cyan/critere/critere.js <courbe de chaîne .js> [--json sortie.json]
-// Version 1.2.0
+// Version 1.3.0
 // Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
@@ -55,8 +55,12 @@ L.push('  2. ' + etat(G[1].ok) + ' — boules de neige : ' + G[1].glaciations.ma
 L.push('  3. ' + etat(G[2].ok) + ' — réchauffement de 1875 à 2015,5 (2015,5 interpolé entre 2000 et 2025) : ' + (G[2].modele === undefined ? G[2].manque : 'modèle ' + f(G[2].modele, 2) + ' °C')
     + ' pour ' + f(G[2].cyan, 2) + ' ± ' + f(2 * G[2].sigma, 2) + ' °C (même lecture de la cyan lissée : moyenne 1850–1900, droite 1995–2025 ; 2σ) ; pour information, la cyan aux trois années isolées : '
     + f(G[2].annees, 2) + ' °C, entre ses moyennes 1850–1900 et 2011–2020 : ' + f(G[2].periodes, 2) + ' °C');
-L.push('  4. ' + etat(G[3].ok) + ' — chaleur prise par l\'océan sur le clic 2000 → 2025 (−ocean) : ' + (G[3].modele === undefined ? G[3].manque : 'modèle ' + f(G[3].modele, 2) + ' W/m²')
-    + ' pour ' + f(G[3].reference[0], 2) + ' à ' + f(G[3].reference[1], 2) + ' W/m² (inventaires de chaleur 2005–2025)');
+L.push('  4. ' + (G[3].modele !== undefined && G[3].ok === null ? '⬜ au bord, non résolu' : etat(G[3].ok)) + ' — chaleur stockée par le modèle sur le clic 2000 → 2025 (−ocean, son seul réservoir) : '
+    + (G[3].modele === undefined ? G[3].manque + ' ; référence ' : 'modèle ' + f(G[3].modele, 4) + ' W/m² pour ') + f(G[3].reference[0], 2) + ' à ' + f(G[3].reference[1], 2) + ' W/m² (inventaires de chaleur TOTAUX 2005–2025)'
+    + (G[3].modele === undefined ? '' : ' ; marge ' + f(G[3].marge, 4) + ' W/m², le calcul laisse ±' + f(G[3].incertitude, 2) + ' sur −ocean'));
+if (G[3].modele !== undefined) L.push('       autres lectures (ne votent pas) : contre la part de l\'océan, ' + f(G[3].oceanSeul[0], 3) + ' à ' + f(G[3].oceanSeul[1], 3) + ' W/m² → ' + (G[3].okOceanSeul ? 'dedans' : 'DEHORS')
+    + ' ; bilan au sommet du modèle (−ocean − geo) ' + f(G[3].toa, 3) + ' W/m² → ' + (G[3].okToa ? 'dedans' : 'DEHORS') + ' (lecture non homogène : sans la chaleur de la géothermie)'
+    + ' ; clic précédent (' + f(G[3].precedentAns, 0) + ' ans, arrivée en 2000) : ' + f(G[3].precedent, 3) + ' W/m² (positif : l\'océan prend la chaleur)');
 L.push('');
 L.push('SCORE = ' + f(S.total, 2) + ' (à δ = 0 : ' + f(S0.total, 2) + ') — somme pondérée des segments + a priori sur δ ; deux scores ne se comparent que sur les mêmes clics jugés');
 L.push('  segment          N  poids  pénalité  (moyenne ; max)   dont σ emprunté  position  séquences z     ρ₁  N eff   pente K/doublement : modèle | cyan (N, étendue du CO₂)');
@@ -92,5 +96,5 @@ console.log(L.join('\n'));
 if (iJson >= 0) fs.writeFileSync(args[iJson + 1], JSON.stringify({ fichier: args[0], meta: O.meta, delta: S.delta, deltaSurLaBorne: S.surLaBorne, total: S.total, total_delta0: S0.total,
     verdict: verdict, alertes: alertes, portes: G.map((g) => Object.assign({}, g, { hors: undefined })), segments: segs,
     diagnostics: { sansEmprunt: { total: E.total, part: E.part }, amplitudeGlaciaire: A, quaternaireAuDessus2Sigma: chauds.map((x) => ({ t: x.p.t, T: x.p.T, p: x.r.p })) },
-    points: P.map((p, i) => ({ t: p.t, ep: p.ep, T: p.T, st: p.st, p: S.juges[i].p, e: S.juges[i].e, sigma: S.juges[i].sigma, bord: S.juges[i].bord.id, emprunte: S.juges[i].bord.emprunte,
+    points: P.map((p, i) => ({ t: p.t, segment: points.segment(p.t), ep: p.ep, T: p.T, st: p.st, p: S.juges[i].p, e: S.juges[i].e, sigma: S.juges[i].sigma, bord: S.juges[i].bord.id, emprunte: S.juges[i].bord.emprunte,
         u: S.juges[i].u, voisin: S.juges[i].voisin, bas: S.juges[i].B.bas.val, haut: S.juges[i].B.haut.val })), exclus: exclus.map((x) => ({ t: x.p.t, ep: x.p.ep, motif: x.motif })) }, null, 1));

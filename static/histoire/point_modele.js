@@ -4,7 +4,7 @@
 //       écrit courbe_modele*.js) et le banc de l'index (static/ui/bench_pilote.js, qui trace en direct dans l'onglet
 //       Histoire). Chargé avec le moteur (API_BILAN/loader/engine_manifest.js).
 // Version 1.2.0
-// - 1.2.0 : ocean, le flux de l'océan profond (déséquilibre radiatif du clic).
+// - 1.2.0 : ocean, le flux de l'océan profond (chaleur stockée sur le clic).
 // Date: 2026-12-06
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.HISTOIRE = window.HISTOIRE || {};
@@ -32,7 +32,7 @@ window.HISTOIRE.pointModele = function (etape, cle, dt, mode) {
         geo: +(+N['🧲🌕']).toPrecision(4),
         // Flux reçu de l'océan profond, W/m² (🧲🌊🔽 : négatif quand il prend la chaleur de la surface, moyenne sur le clic) :
         // −ocean = la chaleur que l'océan prend, comparée aux inventaires par la porte 4 du critère (scripts/cyan/critere) ;
-        // la géothermie (geo) n'y entre pas.
+        // geo n'y est ni ajouté ni retranché : la chaleur de la géothermie est déjà dans ce que l'océan stocke.
         ocean: +(+D['🧲']['🧲🌊🔽']).toPrecision(4),
         TW: +(N['🔋🌕'] / 1e12).toFixed(2),
         solidif: N['📅🧊🌕'] > 0 ? Math.round(N['📅🧊🌕']) : null,
