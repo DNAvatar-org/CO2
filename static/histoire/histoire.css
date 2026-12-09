@@ -1,7 +1,8 @@
 /* File: CO2/static/histoire/histoire.css
  * Desc: Styles de la page « Histoire thermique de la Terre » (CO2/histoire.html).
- * Version 1.0.1
- * Date: 2026-10-15
+ * Version 1.1.0
+ * Date: 2026-12-09
+ * - v1.1.0: panneau dépliable « accord à la cyan » (#critere).
  * - v1.0.1: fond transparent (étoiles de l'index visibles, comme Milankovitch).
  * Copyright 2026 DNAvatar.org - Arnaud Maignan
  */
@@ -14,3 +15,20 @@ p { margin: 0; font-size: 13px; color: #45a29e; }
 .kbd { background: #1f2833; padding: 2px 5px; border-radius: 3px; border: 1px solid #45a29e; }
 #bulle { position: absolute; max-width: 420px; background: #1f2833; color: #c5c6c7; border: 1px solid #45a29e;
          border-radius: 4px; padding: 5px 8px; font-size: 12px; pointer-events: none; }
+/* Panneau « accord à la cyan » (panneau_critere.js) : une ligne repliée en haut à droite, dépliée par un clic. */
+#critere { position: absolute; top: 12px; right: 15px; max-width: min(640px, calc(100vw - 30px)); font-size: 12px; background: rgba(31, 40, 51, 0.94);
+           border: 1px solid #45a29e; border-radius: 4px; }
+#critere summary { padding: 5px 9px; cursor: pointer; color: #66fcf1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#critere .corps { padding: 0 10px 8px 10px; max-height: calc(100vh - 70px); overflow-y: auto; }
+#critere h2 { margin: 10px 0 4px 0; font-size: 12px; font-weight: bold; color: #66fcf1; }
+#critere table { border-collapse: collapse; width: 100%; }
+#critere td { padding: 2px 6px 2px 0; vertical-align: top; }
+#critere td.signe { width: 18px; }
+#critere td.titre { white-space: nowrap; color: #e8e9ea; }
+#critere td.etat { white-space: nowrap; color: #45a29e; }
+#critere td.nombre { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#critere td.barre { width: 40%; }
+#critere td.barre span { display: block; height: 9px; margin-top: 3px; min-width: 1px; background: #ff9f43; border-radius: 2px; }
+#critere tr.entete td { color: #45a29e; }
+#critere p { margin: 6px 0 0 0; font-size: 12px; color: #c5c6c7; }
+#critere p.note { color: #45a29e; }

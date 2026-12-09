@@ -446,6 +446,18 @@
       "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu_causes.js"
     },
     {
+      "src": "static/histoire/critere_modele.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/critere_modele.js"
+    },
+    {
+      "src": "static/histoire/rendu_critere.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu_critere.js"
+    },
+    {
+      "src": "static/histoire/panneau_critere.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/panneau_critere.js"
+    },
+    {
       "src": "static/histoire/rendu.js",
       "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu.js"
     },

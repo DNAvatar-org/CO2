@@ -2,12 +2,11 @@
 <!-- File: CO2/histoire.html
      Desc: Histoire thermique de la Terre — squelette ; le code est dans static/histoire/.
            Logos d'époque lus dans le TIMELINE du modèle (API_BILAN/config/configTimeline.js).
-     Version 1.5.0
-     Date: 2026-10-14
-     logs : v1.5.0 — troisième modèle : courbe_modele_saut.js (chemin 🦘, rose).
+     Version 1.6.0
+     Date: 2026-12-09
+     logs : v1.6.0 — panneau « accord à la cyan » (critere_modele.js, panneau_critere.js) et clics hors bande (rendu_critere.js).
+            v1.5.0 — troisième modèle : courbe_modele_saut.js (chemin 🦘, rose).
             v1.4.0 — les deux modèles : courbe_modele.js (chaîne de clics, orange) et courbe_modele_frise.js (violette).
-            v1.3.0 — courbe orange = courbe_modele_frise.js (graine à chaque époque puis ses clics ;
-            courbe_modele.py frise).
      Copyright 2026 DNAvatar.org - Arnaud Maignan -->
 <html lang="fr">
 <head>
@@ -23,6 +22,7 @@
 </div>
 
 <canvas id="graph"></canvas>
+<details id="critere"></details>
 <div id="bulle" hidden></div>
 
 <script src="../API_BILAN/config/clics_cyan.js"></script>
@@ -30,6 +30,7 @@
 <script src="../API_BILAN/data/alphabet.js"></script>
 <script src="static/histoire/litterature.js"></script>
 <script src="static/histoire/courbe_modele.js"></script>
+<script src="static/histoire/critere_modele.js"></script>
 <script src="static/histoire/courbe_modele_frise.js"></script>
 <script src="static/histoire/courbe_modele_saut.js"></script>
 <script src="static/histoire/epoques.js"></script>
@@ -38,8 +39,10 @@
 <script src="static/astronomie.js"></script>
 <script src="static/histoire/causes_co2.js"></script>
 <script src="static/histoire/rendu_causes.js"></script>
+<script src="static/histoire/rendu_critere.js"></script>
 <script src="static/histoire/rendu.js"></script>
 <script src="static/histoire/interaction.js"></script>
+<script src="static/histoire/panneau_critere.js"></script>
 <script src="static/histoire/main.js"></script>
 </body>
 </html>

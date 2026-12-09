@@ -4,14 +4,12 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), chemin 🦘 (rose), frise de chaque
 //       époque (violette, tirets) —, insolation d'été à 65° N sur son axe à droite, logos d'époque en bandeau au début de
 //       leur époque. H.survol() donne la source de ce qui est sous le curseur.
-// Version 1.15.0
-// Date: [December 3, 2026]
+// Version 1.16.0
+// Date: [December 9, 2026]
 // logs :
+//   - v1.16.0: clics de l'orange hors de la bande du critère (rendu_critere.js), entrée de légende.
 //   - v1.15.0: années ERA5 retirées.
 //   - v1.14.0: bulles de la courbe verte : ligne 🫧 ppm de CO₂ de l'air (sec) obtenus par le calcul.
-//   - v1.13.0: étiquettes de la courbe verte dès 2000 (📱) : bulle verticale, une ligne et son logo par grandeur — bouton et année, 🏭 CO₂ du clic, 🌡️ T°.
-//   - v1.11.0: courbe du chemin 🦘 (courbe_modele_saut.js, rose, tirets-points) ; insolation sur au plus 1/3 de la hauteur.
-//   - v1.10.1: insolation d'été à 65° N jusqu'à la base de l'Holocène seulement.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
@@ -25,7 +23,7 @@
     let cibles = [];  // logos cliquables : { x0, x1, y0, y1, id } — l'époque à lancer, comme la frise
     // [couleur, symbole, texte, fond] : fond = la bande d'incertitude sous le symbole, comme sous la médiane cyan
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
-        [COUL.mod, '—', 'en continu'], [COUL.saut, '·-', 'saut 🦘 au DMG'], [COUL.frise, '- -', 'par époque'],
+        [COUL.mod, '—', 'en continu'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.saut, '·-', 'saut 🦘 au DMG'], [COUL.frise, '- -', 'par époque'],
         [COUL.scen, '—', 'mesures de la session'], ['#7bed9f', '▢', 'cause du CO₂ : mesurée / modèle / inconnue'], [COUL.scen, '●', 'dernier calcul'], [COUL.insol, '- -', 'insolation d\'été 65° N (W/m², à droite)']].map(
         ([couleur, symbole, texte, fond]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond }));
     const LEG_ECART = 24;   // px entre deux entrées de la légende
@@ -322,6 +320,7 @@
         // Modèles : chaîne de clics (courbe_modele.py, orange plein) puis frise à chaque époque (courbe_modele.py frise,
         // violette en tirets : l'orange se voit entre les tirets). La médiane de la littérature, en pointillés, passe
         // par-dessus les deux.
+        H.dessinerCritere(ctx, px, py, zones);   // clics hors de la bande du critère (rendu_critere.js), sous l'orange : son survol reste au centre
         courbe(ctx, H.modele, COUL.mod, [], 'Clictimes (graine = T du calcul précédent)');
         courbe(ctx, H.modeleSaut, COUL.saut, [10, 4, 2, 4], 'Clictimes, chemin 🦘 : saut au dernier maximum glaciaire puis déglaciation');
         courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques + graine (graine = courbe cyan à ▶)');
