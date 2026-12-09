@@ -1,10 +1,10 @@
 // File: CO2/scripts/reglage/chaine_jauges.js
 // Desc: Chaîne de clics ⚫ → 2025 (comme bench_headless/courbe_modele.js, mode clics) avec les 9 jauges de flou réglées UNE PAR UNE
 //       (window.__JAUGES__ = { clé de FINE_TUNING_BOUNDS : % }, posé par reglage.py). Chaque point porte aussi les masses de gaz
-//       et, pour les époques qui déclarent des bornes 🔒, les gaz hors fourchette. Arrêt au premier clic gelé là où la porte 2
+//       et, pour les époques qui déclarent des bornes 🔒, les gaz hors fourchette. Du Quaternaire à aujourd'hui, l'état des glaces par bande. Arrêt au premier clic gelé là où la porte 2
 //       du critère l'interdit (window.__GEL__ = { seuil, interdit : dates }, posé par reglage.py). Écrit window.__COURBE__.
-// Version 1.2.0
-// Date: [December 08, 2026]
+// Version 1.3.0
+// Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
 (async () => { try {
@@ -27,6 +27,14 @@ window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
     p.masses = {}; p.bornes = '🔒' in E;
     for (const g of GAZ) p.masses[g] = D['⚖️'][g];
     p.hors = p.bornes ? GAZ.filter((g) => D['⚖️'][g] < E['🔒'][g].min || D['⚖️'][g] > E['🔒'][g].max) : [];
+    // État des glaces au clic, du Quaternaire à aujourd'hui : par bande, banquise saisonnière [fraction, épaisseur m] et calotte
+    // [fraction de la bande, épaisseur m] — ce qui dit quelle glace saute quand deux chaînes s'écartent.
+    if (p.t < 3e6) {
+      const md = window._hystDiag.meridien; p.banquise = {}; p.calottes = {};
+      for (const k in md.saisons) p.banquise[k] = [+md.saisons[k].glace.toPrecision(4), +md.saisons[k].h_glace.toPrecision(4)];
+      for (const k in md.saisons) if (k in md.calottes) p.calottes[k] = [+md.calottes[k].a.toPrecision(4), +md.calottes[k].H.toPrecision(4)];   // md.calottes porte aussi masse et niveau
+      p.niveauMer = md.calottes.niveau;
+    }
     window.__PASSAGES__.push(p);
     // Gel à un clic où la porte 2 du critère l'interdit : la chaîne est rejetée, inutile de jouer la suite.
     if (mode === 'clic' && GEL.interdit.includes(p.t) && p.T < GEL.seuil) throw new Error('gel hors glaciation datée : ' + p.T + ' °C, ' + p.t + ' ans avant 2025');

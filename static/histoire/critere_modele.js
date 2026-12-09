@@ -1,21 +1,21 @@
 // File: CO2/static/histoire/critere_modele.js
 // Desc: CRITÈRE D'ACCORD de la courbe orange à la cyan et contrôles CERES de 📱 — ENGENDRÉ par CO2/scripts/histoire/critere_page.js,
-//       ne pas éditer. Chaîne jugée : r152_courbe.js ; sonde : r152_controles.out.
+//       ne pas éditer. Chaîne jugée : r153_courbe.js ; sonde : r153_controles.out.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.HISTOIRE = window.HISTOIRE || {};
 window.HISTOIRE.critere = {
- "chaine": "r152_courbe.js",
+ "chaine": "r153_courbe.js",
  "genere": "2026-12-09",
  "n": 143,
  "bary": {
-  "FROID": 17,
+  "FROID": 23,
   "CHAUD": 45,
-  "SUBTIL": 70
+  "SUBTIL": 60
  },
- "score": 14.18,
- "scoreSansDecalage": 31.01,
- "delta": 0.56,
- "niveau": 2.56,
+ "score": 9.1,
+ "scoreSansDecalage": 9.3,
+ "delta": -0.06,
+ "niveau": 0.03,
  "juges": 138,
  "portes": [
   {
@@ -24,8 +24,8 @@ window.HISTOIRE.critere = {
    "tolere": 5,
    "marge": 2,
    "N": 138,
-   "Neff": 100.40406576286547,
-   "rho1": 0.15769837698376443,
+   "Neff": 112.45689554012593,
+   "rho1": 0.10198602999046508,
    "NeffRequis": 60,
    "ok": true
   },
@@ -65,7 +65,7 @@ window.HISTOIRE.critere = {
    "annees": 1.1831875333333333,
    "periodes": 1.1014746078431426,
    "sigma": 0.1,
-   "modele": 0.9443999999999999,
+   "modele": 0.9572000000000003,
    "ok": true
   },
   {
@@ -75,17 +75,17 @@ window.HISTOIRE.critere = {
     1.25
    ],
    "incertitude": 0.05,
-   "modele": 0.5556,
-   "marge": -0.0044000000000000705,
+   "modele": 0.5303,
+   "marge": -0.02970000000000006,
    "ok": null,
    "oceanSeul": [
     0.49840000000000007,
     1.1125
    ],
    "okOceanSeul": true,
-   "toa": 0.50249,
+   "toa": 0.47719,
    "okToa": false,
-   "precedent": 0.2066,
+   "precedent": 0.2236,
    "precedentAns": 125
   }
  ],
@@ -94,37 +94,37 @@ window.HISTOIRE.critere = {
    "nom": "instrumental",
    "n": 3,
    "poids": 2,
-   "penalite": 0.29
+   "penalite": 0.086
   },
   {
    "nom": "Holocène",
    "n": 3,
    "poids": 1,
-   "penalite": 0.147
+   "penalite": 0
   },
   {
    "nom": "Quaternaire",
    "n": 76,
    "poids": 1,
-   "penalite": 0.164
+   "penalite": 0.306
   },
   {
    "nom": "Cénozoïque",
    "n": 10,
    "poids": 1,
-   "penalite": 6.875
+   "penalite": 4.765
   },
   {
    "nom": "Phanérozoïque",
    "n": 23,
    "poids": 1,
-   "penalite": 0.199
+   "penalite": 0
   },
   {
    "nom": "Précambrien",
    "n": 18,
    "poids": 1,
-   "penalite": 3.656
+   "penalite": 3.833
   },
   {
    "nom": "Hadéen",
@@ -137,206 +137,194 @@ window.HISTOIRE.critere = {
   {
    "t": 659000000,
    "ep": "hysteresis 1b",
-   "T": 36.38,
+   "T": 36.52,
    "bas": 40,
    "haut": 60,
-   "exces": -3.62,
+   "exces": -3.48,
    "sigma": 10,
    "bord": "cryogenien_fenetre",
    "emprunte": false,
-   "penalite": 0.13
+   "penalite": 0.12
   },
   {
    "t": 652000000,
    "ep": "hysteresis 1b",
-   "T": 25.84,
+   "T": 26.05,
    "bas": 11.05,
    "haut": 17.07,
-   "exces": 8.77,
+   "exces": 8.98,
    "sigma": 3.24,
    "bord": "kt2018",
    "emprunte": false,
-   "penalite": 7.31
+   "penalite": 7.67
   },
   {
    "t": 645000000,
    "ep": "hysteresis 1b",
-   "T": 18.06,
+   "T": 18.33,
    "bas": 11.07,
    "haut": 16.93,
-   "exces": 1.13,
+   "exces": 1.4,
    "sigma": 3.15,
    "bord": "kt2018",
    "emprunte": false,
-   "penalite": 0.13
+   "penalite": 0.2
   },
   {
    "t": 635200000,
    "ep": "hysteresis 1c",
-   "T": 36.3,
+   "T": 36.52,
    "bas": 40,
    "haut": 60,
-   "exces": -3.7,
+   "exces": -3.48,
    "sigma": 10,
    "bord": "cryogenien_fenetre",
    "emprunte": false,
-   "penalite": 0.14
-  },
-  {
-   "t": 308250000,
-   "ep": "🍄",
-   "T": 7.37,
-   "bas": 8.94,
-   "haut": 21.03,
-   "exces": -1.57,
-   "sigma": 2.49,
-   "bord": "zheng2026",
-   "emprunte": false,
-   "penalite": 0.4
+   "penalite": 0.12
   },
   {
    "t": 63650000,
    "ep": "🦤",
-   "T": 20.41,
+   "T": 20.55,
    "bas": 21.81,
    "haut": 30.1,
-   "exces": -1.4,
+   "exces": -1.26,
    "sigma": 1.89,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 0.55
+   "penalite": 0.44
   },
   {
    "t": 58300000,
    "ep": "🦤",
-   "T": 20.95,
+   "T": 21.16,
    "bas": 22.52,
    "haut": 27.63,
-   "exces": -1.57,
+   "exces": -1.36,
    "sigma": 0.84,
    "bord": "hansen2013_cenozoique",
    "emprunte": true,
-   "penalite": 3.51
+   "penalite": 2.64
   },
   {
    "t": 55850000,
    "ep": "🐊",
-   "T": 21.21,
+   "T": 21.56,
    "bas": 23.09,
-   "haut": 36.2,
-   "exces": -1.88,
+   "haut": 36.81,
+   "exces": -1.53,
    "sigma": 1.99,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 0.9
+   "penalite": 0.59
   },
   {
    "t": 55450000,
    "ep": "🐊",
-   "T": 20.06,
+   "T": 20.68,
    "bas": 23.76,
-   "haut": 30.53,
-   "exces": -3.7,
+   "haut": 30.78,
+   "exces": -3.08,
    "sigma": 1,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 13.75
+   "penalite": 9.53
   },
   {
    "t": 51500000,
    "ep": "🐊",
-   "T": 20.66,
+   "T": 21.09,
    "bas": 21.09,
    "haut": 35.6,
-   "exces": -0.43,
+   "exces": 0,
    "sigma": 3.8,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 0.01
-  },
-  {
-   "t": 34400000,
-   "ep": "hysteresis 2",
-   "T": 17.59,
-   "bas": 17.73,
-   "haut": 26.58,
-   "exces": -0.14,
-   "sigma": 0.97,
-   "bord": "scotese2021",
-   "emprunte": true,
-   "penalite": 0.02
-  },
-  {
-   "t": 2398000,
-   "ep": "🦣",
-   "T": 13.03,
-   "bas": 13.43,
-   "haut": 15.69,
-   "exces": -0.4,
-   "sigma": 0.7,
-   "bord": "hansen2013",
-   "emprunte": true,
-   "penalite": 0.33
+   "penalite": 0
   },
   {
    "t": 2072000,
    "ep": "🦣",
-   "T": 13.22,
-   "bas": 8.9,
-   "haut": 13.07,
-   "exces": 0.15,
+   "T": 13.77,
+   "bas": 9.52,
+   "haut": 13.69,
+   "exces": 0.08,
    "sigma": 0.72,
    "bord": "clark2024",
    "emprunte": false,
-   "penalite": 0.04
+   "penalite": 0.01
+  },
+  {
+   "t": 1663000,
+   "ep": "🦣",
+   "T": 13.36,
+   "bas": 9.66,
+   "haut": 12.86,
+   "exces": 0.5,
+   "sigma": 0.72,
+   "bord": "clark2024",
+   "emprunte": false,
+   "penalite": 0.47
+  },
+  {
+   "t": 1124000,
+   "ep": "🦣",
+   "T": 12.88,
+   "bas": 6.44,
+   "haut": 12.75,
+   "exces": 0.13,
+   "sigma": 1.52,
+   "bord": "hansen2013",
+   "emprunte": true,
+   "penalite": 0.01
   },
   {
    "t": 874000,
    "ep": "🦣",
-   "T": 12.37,
-   "bas": 6.43,
+   "T": 12.83,
+   "bas": 7.05,
    "haut": 11.79,
-   "exces": 0.58,
+   "exces": 1.04,
    "sigma": 1.33,
    "bord": "hansen2013",
    "emprunte": true,
-   "penalite": 0.19
+   "penalite": 0.61
   },
   {
-   "t": 7825,
-   "ep": "🛖",
-   "T": 12.33,
-   "bas": 12.45,
-   "haut": 14.8,
-   "exces": -0.12,
-   "sigma": 0.43,
-   "bord": "clark2024",
-   "emprunte": false,
-   "penalite": 0.08
+   "t": 150,
+   "ep": "🚂",
+   "T": 13.7,
+   "bas": 13.39,
+   "haut": 13.67,
+   "exces": 0.03,
+   "sigma": 0.2,
+   "bord": "noaaglobaltemp_v6",
+   "emprunte": true,
+   "penalite": 0.03
   },
   {
-   "t": 3925,
-   "ep": "🛖",
-   "T": 12.35,
-   "bas": 12.54,
-   "haut": 14.56,
-   "exces": -0.19,
-   "sigma": 0.36,
-   "bord": "clark2024",
-   "emprunte": false,
-   "penalite": 0.29
+   "t": 25,
+   "ep": "📱",
+   "T": 14.31,
+   "bas": 14.16,
+   "haut": 14.25,
+   "exces": 0.06,
+   "sigma": 0.2,
+   "bord": "noaaglobaltemp_v6",
+   "emprunte": true,
+   "penalite": 0.1
   },
   {
    "t": 0,
    "ep": "📱",
-   "T": 14.17,
-   "bas": 14.32,
-   "haut": 14.44,
-   "exces": -0.15,
+   "T": 14.87,
+   "bas": 14.94,
+   "haut": 15.06,
+   "exces": -0.07,
    "sigma": 0.2,
    "bord": "hadcrut5",
    "emprunte": false,
-   "penalite": 0.58
+   "penalite": 0.13
   }
  ],
  "controles": {
@@ -344,21 +332,21 @@ window.HISTOIRE.critere = {
   "lignes": [
    {
     "q": "effet nuages SW",
-    "modele": -53.57,
+    "modele": -52.96,
     "mesure": -45.56,
-    "ecart": -8.01
+    "ecart": -7.4
    },
    {
     "q": "SW réfléchi",
-    "modele": 107.35,
+    "modele": 106.74,
     "mesure": 99.1,
-    "ecart": 8.25
+    "ecart": 7.64
    },
    {
     "q": "OLR tous ciels",
-    "modele": 233.05,
+    "modele": 233.1,
     "mesure": 240.1,
-    "ecart": -7.05
+    "ecart": -7
    },
    {
     "q": "OLR ciel clair (modèle)",
@@ -368,15 +356,15 @@ window.HISTOIRE.critere = {
    },
    {
     "q": "effet nuages LW",
-    "modele": 28.12,
+    "modele": 28.07,
     "mesure": 26.65,
-    "ecart": 1.47
+    "ecart": 1.42
    },
    {
     "q": "eau précipitable kg/m²",
-    "modele": 16.83,
+    "modele": 16.84,
     "mesure": 24.7,
-    "ecart": -7.87
+    "ecart": -7.86
    }
   ]
  }

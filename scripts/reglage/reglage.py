@@ -20,12 +20,15 @@
 #       Colinéarité : le cosinus des colonnes libres est affiché ; --figer laisse des jauges à leur départ (aucune chaîne jouée
 #       pour elles), pour ne pas déplacer plusieurs jauges que le critère ne départage pas.
 #       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
-#       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2] [--figer CLÉ,CLÉ]
+#       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2] [--figer CLÉ,CLÉ] [--groupes] [--jacobienne] [--points …]
+#       --points "17,17,…;25,25,…" : joue et juge ces points (les 9 %, dans l'ordre des jauges), sans recherche.
+#       --groupes : les jauges d'un même groupe (FROID, CHAUD, SUBTIL) bougent ensemble, comme dans le moteur (baryByGroup).
+#       --jacobienne : s'arrête après la jacobienne et ses cosinus (l'effet de chaque jauge), sans jouer de pas.
 #       Sorties : _journal/reglage.tsv (une ligne par chaîne), _journal/etat.json (meilleur point), stdout.
-# Version 2.5.0
-# Date: [December 08, 2026]
+# Version 2.6.0
+# Date: [December 09, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
-import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, time
+import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 BANC = os.path.join(RACINE, 'CO2', 'scripts', 'bench_headless')
@@ -42,6 +45,7 @@ SIGNAL_MIN = 5.0     # une colonne de la jacobienne ne compte que si le substitu
 SIGNAL_DISTINCT = 3.0   # … ou de plus de SIGNAL_DISTINCT × FLOU_R si elle est une direction distincte des colonnes libres
 COS_DISTINCT = 0.9   # direction distincte : |cosinus| sous ce seuil avec toute colonne libre
 GAIN_MIN = 0.3       # [points de score] deux fois l'écart de score mesuré entre ces deux chaînes : en deçà, un gain n'est pas un résultat
+DEPART = threading.Lock()
 GEL = {'seuil': None, 'interdit': []}   # arrêt sur gel : rien d'interdit avant le critère de la chaîne de départ (main)
 
 
@@ -188,6 +192,8 @@ def evaluer_lot(pts, roles, pool, slots, p0):
 
 def evaluer_un(p, role, slots, p0):
     hote = slots.get()
+    with DEPART:   # un lancement à la fois : plusieurs ssh ouverts dans la même seconde vers le M4, l'un d'eux échoue
+        time.sleep(5)
     try:
         C = chaine(p, CLES, hote)
     finally:
@@ -212,6 +218,9 @@ def main():
     ap.add_argument('--iterations', type=int, default=4)
     ap.add_argument('--m1', type=int, default=2); ap.add_argument('--m4', type=int, default=2)
     ap.add_argument('--figer', default='', help='jauges laissées à leur départ, séparées par des virgules (raison : REGLAGE § 2)')
+    ap.add_argument('--groupes', action='store_true', help='les jauges d\'un groupe bougent ensemble (FROID, CHAUD, SUBTIL)')
+    ap.add_argument('--points', default='', help='points à jouer et juger, sans recherche : les 9 %% séparés par des virgules, les points par des points-virgules')
+    ap.add_argument('--jacobienne', action='store_true', help='jacobienne seule : aucun pas joué')
     a = ap.parse_args()
     import queue
     os.makedirs(CACHE, exist_ok=True)
@@ -222,6 +231,13 @@ def main():
         if k not in [c[0] for c in CLES]:
             raise SystemExit('--figer : jauge inconnue ' + k)
     actifs = [j for j, c in enumerate(CLES) if c[0] not in figees]
+    # Directions de recherche : chaque jauge libre ; ou, avec --groupes, les jauges libres d'un même groupe déplacées ENSEMBLE
+    # (ce que le moteur sait poser : DATA['🎚️'].baryByGroup).
+    if a.groupes:
+        DIRS = [(g, [j for j in actifs if CLES[j][1] == g]) for g in dict.fromkeys(c[1] for c in CLES)]
+        DIRS = [d for d in DIRS if d[1]]
+    else:
+        DIRS = [(CLES[j][0], [j]) for j in actifs]
     if figees:
         print('figées à leur départ (--figer) :', ', '.join(figees), flush=True)
     slots = queue.Queue()
@@ -239,60 +255,76 @@ def main():
             raise SystemExit('le départ plante : ' + str(M['plante']))
         GEL.update(M['gel'])   # dès maintenant, une chaîne qui gèle à un clic interdit par la porte 2 s'arrête à ce clic
         print('arrêt sur gel : sous %g °C à %d dates de clic sur %d' % (GEL['seuil'], len(set(GEL['interdit'])), M['N']), flush=True)
+        if a.points:
+            # Points donnés : joués, jugés, notés au journal ; aucune recherche.
+            pts = [[float(x) for x in q.split(',')] for q in a.points.split(';')]
+            for q in pts:
+                if len(q) != len(p0):
+                    raise SystemExit('--points : %d valeurs attendues par point' % len(p0))
+            evaluer_lot(pts, ['point %d' % (k + 1) for k in range(len(pts))], pool, slots, p0)
+            return
         mu = 1.0
         for it in range(1, a.iterations + 1):
             print('itération %d : F %.3f, score %.3f, δ %+.2f, portes %s' % (it, Fp, M['score'], M['delta'], M['portes']), flush=True)
-            # Jacobienne : une chaîne par jauge, pas +H (−H en butée haute).
+            # Jacobienne : une chaîne par DIRECTION (une jauge ; ou, avec --groupes, toutes les jauges d'un groupe ensemble),
+            # pas +H (−H si une jauge de la direction est en butée haute).
             pts, hs = {}, {}
-            for j in actifs:
-                hs[j] = H_FD if p[j] + H_FD <= 100 else -H_FD
-                pts[j] = list(p); pts[j][j] += hs[j]
-            res = evaluer_lot([pts[j] for j in actifs], ['J%d %s' % (it, CLES[j][0][:10]) for j in actifs], pool, slots, p0)
+            for d, (nom, membres) in enumerate(DIRS):
+                hs[d] = H_FD if all(p[j] + H_FD <= 100 for j in membres) else -H_FD
+                pts[d] = list(p)
+                for j in membres:
+                    pts[d][j] += hs[d]
+            res = evaluer_lot([pts[d] for d in range(len(DIRS))], ['J%d %s' % (it, nom[:10]) for nom, _ in DIRS], pool, slots, p0)
             r0 = residu(p, p0, M, M['w'])
-            J = [[0.0] * len(p) for _ in r0]
-            libres = [False] * len(p)
+            J = [[0.0] * len(DIRS) for _ in r0]
+            libres = [False] * len(DIRS)
             n = len(r0) - len(p)
             normes = {}
-            for j, (Mj, _) in zip(actifs, res):
+            for d, (Mj, _) in enumerate(res):
+                nom = DIRS[d][0]
                 if Mj['plante'] or Mj['N'] != M['N']:
-                    # cette jauge fait planter ou change la chaîne : on ne la bouge pas à cette itération
-                    print('  jauge %s figée à cette itération (%s)' % (CLES[j][0], Mj['plante'] or 'points différents'), flush=True)
+                    # cette direction fait planter ou change la chaîne : on ne la bouge pas à cette itération
+                    print('  %s figée à cette itération (%s)' % (nom, Mj['plante'] or 'points différents'), flush=True)
                     continue
-                # Réponse du substitut au pas de la jauge (sans le terme de rappel), face à la résolution numérique de la chaîne.
+                # Réponse du substitut au pas (sans le terme de rappel), face à la résolution numérique de la chaîne.
                 # Jugée sur le substitut et non sur les ΔT : un clic qui saute en restant dans la bande (deux états gelés) n'y pèse pas.
-                rj = residu(pts[j], p0, Mj, M['w'])
-                normes[j] = math.sqrt(sum((a - b) ** 2 for a, b in zip(rj[:n], r0[:n])))
-                dT = sorted(abs(a - b) for a, b in zip(Mj['T'], M['T'], strict=True))
-                print('  jauge %s à %+g %% : substitut déplacé de %.3f (%.1f × le flou), |ΔT| médian %.2f °C' % (CLES[j][0], hs[j], normes[j], normes[j] / FLOU_R, dT[len(dT) // 2]), flush=True)
+                rj = residu(pts[d], p0, Mj, M['w'])
+                normes[d] = math.sqrt(sum((x - y) ** 2 for x, y in zip(rj[:n], r0[:n])))
+                dT = sorted(abs(x - y) for x, y in zip(Mj['T'], M['T'], strict=True))
+                print('  %s à %+g %% : substitut déplacé de %.3f (%.1f × le flou), |ΔT| médian %.2f °C, score %+.2f, portes %s'
+                      % (nom, hs[d], normes[d], normes[d] / FLOU_R, dT[len(dT) // 2], Mj['score'] - M['score'], Mj['portes']), flush=True)
                 for i in range(len(r0)):
-                    J[i][j] = (rj[i] - r0[i]) / hs[j]
+                    J[i][d] = (rj[i] - r0[i]) / hs[d]
 
             def cosinus(x, y):
                 return sum(J[i][x] * J[i][y] for i in range(n)) / math.sqrt(sum(J[i][x] ** 2 for i in range(n)) * sum(J[i][y] ** 2 for i in range(n)))
             # Garde du flou. Sous SIGNAL_MIN × FLOU_R, une colonne ne porte que le flou et le pas serait arbitraire dans sa direction ;
             # entre SIGNAL_DISTINCT et SIGNAL_MIN, elle n'est gardée que si elle apporte un degré de liberté de plus (direction distincte
             # de toute colonne libre), les plus fortes d'abord.
-            for j in sorted(normes, key=lambda j: -normes[j]):
-                if normes[j] >= SIGNAL_MIN * FLOU_R:
-                    libres[j] = True
-                elif normes[j] >= SIGNAL_DISTINCT * FLOU_R and all(abs(cosinus(j, y)) < COS_DISTINCT for y in range(len(p)) if libres[y]):
-                    libres[j] = True
-                    print('  jauge %s gardée : direction distincte, substitut déplacé de plus de %g × le flou' % (CLES[j][0], SIGNAL_DISTINCT), flush=True)
+            for d in sorted(normes, key=lambda d: -normes[d]):
+                if normes[d] >= SIGNAL_MIN * FLOU_R:
+                    libres[d] = True
+                elif normes[d] >= SIGNAL_DISTINCT * FLOU_R and all(abs(cosinus(d, y)) < COS_DISTINCT for y in range(len(DIRS)) if libres[y]):
+                    libres[d] = True
+                    print('  %s gardée : direction distincte, substitut déplacé de plus de %g × le flou' % (DIRS[d][0], SIGNAL_DISTINCT), flush=True)
                 else:
-                    print('  jauge %s figée à cette itération (substitut déplacé de moins de %g × le flou%s)'
-                          % (CLES[j][0], SIGNAL_DISTINCT if normes[j] < SIGNAL_DISTINCT * FLOU_R else SIGNAL_MIN, '' if normes[j] < SIGNAL_DISTINCT * FLOU_R else ', direction déjà prise'), flush=True)
-            for j in range(len(p)):
-                if not libres[j]:
-                    for i in range(len(r0)):
-                        J[i][j] = 0.0
-            # Colinéarité des colonnes libres (sans le rappel) : deux jauges à cosinus proche de 1 sont une seule direction pour le
-            # critère ; le pas les déplacerait toutes deux sans que rien ne les départage (voir --figer et REGLAGE § 2).
-            col = [j for j in range(len(p)) if libres[j]]
-            for x in col:
-                for y in col:
-                    if x < y:
+                    print('  %s figée à cette itération (substitut déplacé de moins de %g × le flou%s)'
+                          % (DIRS[d][0], SIGNAL_DISTINCT if normes[d] < SIGNAL_DISTINCT * FLOU_R else SIGNAL_MIN, '' if normes[d] < SIGNAL_DISTINCT * FLOU_R else ', direction déjà prise'), flush=True)
+            # Colinéarité (sans le rappel) : deux directions à cosinus proche de 1 n'en font qu'une pour le critère ; le pas les
+            # déplacerait toutes deux sans que rien ne les départage (voir --figer, --groupes et REGLAGE § 2). Affichée pour toutes
+            # les colonnes mesurées, libres ou non.
+            for x in sorted(normes):
+                for y in sorted(normes):
+                    if x < y and normes[x] > 0 and normes[y] > 0:
                         c = cosinus(x, y)
-                        print('  cosinus %s – %s : %.3f%s' % (CLES[x][0], CLES[y][0], c, '  ← une seule direction' if abs(c) > COS_DISTINCT else ''), flush=True)
+                        print('  cosinus %s – %s : %.3f%s' % (DIRS[x][0], DIRS[y][0], c, '  ← une seule direction' if abs(c) > COS_DISTINCT else ''), flush=True)
+            for d in range(len(DIRS)):
+                if not libres[d]:
+                    for i in range(len(r0)):
+                        J[i][d] = 0.0
+            if a.jacobienne:
+                print('jacobienne seule : arrêt avant le pas', flush=True)
+                break
             if not any(libres):
                 print('aucune jauge libre à cette itération : arrêt sur le point courant', flush=True)
                 break
@@ -300,7 +332,11 @@ def main():
             mus = [mu / 10, mu, mu * 10, mu * 100]
             essais = []
             for m_ in mus:
-                D = pas_lm(J, r0, m_, p, libres)
+                Dd = pas_lm(J, r0, m_, DIRS, libres)
+                D = [0.0] * len(p)
+                for (_, membres), v in zip(DIRS, Dd):
+                    for j in membres:
+                        D[j] = v
                 essais.append(borne([x + d for x, d in zip(p, D)]))
             res = evaluer_lot(essais, ['essai%d μ=%g' % (it, m_) for m_ in mus], pool, slots, p0)
             k = min(range(len(mus)), key=lambda i: res[i][1])

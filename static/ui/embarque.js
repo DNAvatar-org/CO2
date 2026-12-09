@@ -8,14 +8,14 @@
 //       (co2:pret). ?miroir : l'organigramme en symétrie d'axe vertical, à DROITE de la Terre (configOrganigramme.js
 //       TERRE_ECRAN.miroir, html.miroir). Chargé dans <head>, avant tout le reste : la config de l'organigramme le lit à sa
 //       construction.
-// Version 1.13.1 — ETAT_VERSION 49 : banquise continue par cellule, lois du socle marin des calottes.
+// Version 1.13.2 — ETAT_VERSION 50 : jauges 23 / 45 / 60.
 // Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
     const p = new URLSearchParams(location.search);
     /** L'état de l'organigramme gardé d'un chargement à l'autre (garderEtat) ; sa version : à monter si le moteur change */
-    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 49;   // 49 : banquise continue par cellule, lois du socle marin des calottes ; 48 : clics sur les extrema de la nouvelle cyan (dates changées, O₂ de 🪼 en montée) ; 47 : O₂ de 🪼 de Mills 2023, CH₄ de 🪼 en fraction ; 46 : CO₂ de PhanDA en pression partielle (racines et clics) ; 45 : encadrement méridien vérifié, air des calottes hors point fixe ; 44 : 2 000 bins dans toutes les phases, glace de mer en mélange λ ; 43 : bins par phase du solveur (CONFIG_COMPUTE signe 🧲🌕〰️ : tout changement de CONFIG_COMPUTE périme l'état gardé) ; 42 : courbe magma de 🔥 dans DATA (🌕.🧲🌕〰️) ; 41 : colonne d'ozone dans DATA (🫧.🛡) ; 40 : parts d'EDS de l'O₃ et du N₂O (📛🛡, 📛🍳) ; 39 : calottes par bilan d'énergie de surface saisonnier et vent de pente ; 38 : nuages par zone CALIPSO-GOCCP, gradient polaire barocline, bary 10/55/70 ; 37 : stratosphère de l'Hadéen convergée, pluie au-dessus des nuages bas ; 36 : cycle des terres à l'insolation locale, marcheStrates à pas local ; 35 : bary 13/40/70 par défaut, exposant ozone en jauge 🔀 ; 34 : 🪩🍰🟫 (sol nu humide) ; 33 : 📜🔺⚖️🫁 (O₂ porté par les clics) ; 32 : profil méridien des deux hémisphères
+    const ETAT_CLE = 'co2_embarque_etat', ETAT_VERSION = 50;   // 50 : jauges FROID 23 / CHAUD 45 / SUBTIL 60 ; 49 : banquise continue par cellule, lois du socle marin des calottes ; 48 : clics sur les extrema de la nouvelle cyan (dates changées, O₂ de 🪼 en montée) ; 47 : O₂ de 🪼 de Mills 2023, CH₄ de 🪼 en fraction ; 46 : CO₂ de PhanDA en pression partielle (racines et clics) ; 45 : encadrement méridien vérifié, air des calottes hors point fixe ; 44 : 2 000 bins dans toutes les phases, glace de mer en mélange λ ; 43 : bins par phase du solveur (CONFIG_COMPUTE signe 🧲🌕〰️ : tout changement de CONFIG_COMPUTE périme l'état gardé) ; 42 : courbe magma de 🔥 dans DATA (🌕.🧲🌕〰️) ; 41 : colonne d'ozone dans DATA (🫧.🛡) ; 40 : parts d'EDS de l'O₃ et du N₂O (📛🛡, 📛🍳) ; 39 : calottes par bilan d'énergie de surface saisonnier et vent de pente ; 38 : nuages par zone CALIPSO-GOCCP, gradient polaire barocline, bary 10/55/70 ; 37 : stratosphère de l'Hadéen convergée, pluie au-dessus des nuages bas ; 36 : cycle des terres à l'insolation locale, marcheStrates à pas local ; 35 : bary 13/40/70 par défaut, exposant ozone en jauge 🔀 ; 34 : 🪩🍰🟫 (sol nu humide) ; 33 : 📜🔺⚖️🫁 (O₂ porté par les clics) ; 32 : profil méridien des deux hémisphères
     /** EMBARQUE.hote : le nom de la page hôte, ou null (page seule) ; EMBARQUE.miroir : organigramme à droite de la Terre */
     window.EMBARQUE = {
         hote: p.get('hote'),
