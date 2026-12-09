@@ -450,6 +450,14 @@
       "dest": "pages/bilan_radiatif/CO2/static/histoire/critere_modele.js"
     },
     {
+      "src": "static/histoire/cyan_figee.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/cyan_figee.js"
+    },
+    {
+      "src": "static/histoire/rendu_cyan.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu_cyan.js"
+    },
+    {
       "src": "static/histoire/rendu_critere.js",
       "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu_critere.js"
     },

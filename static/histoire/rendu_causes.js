@@ -15,13 +15,13 @@
     const recouvre = (a, b) => a.x0 < b.x1 + C.ecart && b.x0 < a.x1 + C.ecart && a.y0 < b.y1 + C.ecart && b.y0 < a.y1 + C.ecart;
 
     H.dessinerCauses = function (ctx, px, py, zones) {
-        const v = H.vue, L = H.litterature, poses = [];
+        const v = H.vue, poses = [];
         ctx.save();
         ctx.textAlign = 'left'; ctx.lineWidth = 1;
         H.causesCO2.forEach((c, k) => {   // k : rang dans la liste entière, stable quand la vue glisse
             const tm = (c.t0 + c.t1) / 2, xa = px(tm);
             if (xa < 0 || xa > v.width) return;
-            const ya = py(L.a(tm)[2]), coul = COUL[c.statut];
+            const ya = py(H.cyan.a(tm)[2]), coul = COUL[c.statut];
             const lignes = [c.titre].concat(c.lignes);
             ctx.font = 'bold 10px Tahoma';
             const lTitre = ctx.measureText(c.titre).width;

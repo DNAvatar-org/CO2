@@ -2,8 +2,8 @@
 // Desc: La cyan vue par le critère (API_BILAN/doc/CHI2.md) : chargement en node de page/js, BANDE à une date avec le décalage
 //       de niveau δ (séries ancrées décalées de −δ, enveloppe refaite ; chaque bord porte le σ propre de la série qui le fixe),
 //       et ÉTAT VOISIN d'un bord de fenêtre datée (CHI2 § 9).
-// Version 1.2.0
-// Date: [December 08, 2026]
+// Version 1.3.0 — la cyan est figée : son empreinte est vérifiée au chargement (figee.js).
+// Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -15,6 +15,7 @@ exports.charger = function () {
     for (const f of ['donnees.js', 'credences.js', 'construction.js']) vm.runInContext(fs.readFileSync(path.join(PAGE, f), 'utf8'), w, { filename: f });
     const C = w.CYAN;
     C.construire();
+    require('../figee.js').verifier(C);   // la cyan est figée : on ne juge que celle qui est gravée (figee.json)
     // Ancrée = anomalie mise en absolu par construire.js (texte « niveau » ≠ absolu, décalage dT ≠ 0 : les deux doivent
     // s'accorder), ou ERA5 lui-même, dont le niveau est justement l'ambiguïté que δ représente.
     const ancree = {};

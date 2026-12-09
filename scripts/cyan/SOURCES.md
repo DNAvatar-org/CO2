@@ -2,6 +2,15 @@
 
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 
+**FIGÉE le 9 décembre 2026, sur décision de l'utilisateur** (« on l'a bien cernée épistémologiquement »). Les séries
+(`series/`), les rôles et groupes (`page/js/credences.js`) et les règles (`page/js/construction.js`) ne changent plus. La
+courbe gravée est `CO2/static/histoire/cyan_figee.js` (tracée par l'onglet Histoire) ; son empreinte est dans `figee.json`,
+et le critère (`critere/cyan.js`) refuse de juger une cyan dont l'empreinte a changé. La regraver
+(`node figer.js --refiger`) est une décision de l'utilisateur. Les décisions restées « à confirmer » dans
+`API_BILAN/doc/COMPTE_RENDU_CYAN_CRITERE_2026-12-08.md` § 2 sont closes par cette gravure, dans l'état où elles y sont
+écrites. La graine et la fourchette de chaque époque du moteur sont encore lues dans l'ancienne courbe
+(`CO2/static/histoire/litterature.js`, `L.a`) : à reprendre avec le calage de la courbe « par époque ».
+
 53 séries au format commun (`FORMAT.md`), dans `series/`, écrites par les scripts de `extraire/` depuis
 `_donnees_brutes/<id>/` (SOURCE.md : URL, citation, licence), sauf huit : les deux séries de PhanDA sont lues dans
 `CO2/scripts/sources/PhanDA_GMSTandCO2_percentiles.csv` (fichier des auteurs, sans SOURCE.md), et six séries (snyder2016,

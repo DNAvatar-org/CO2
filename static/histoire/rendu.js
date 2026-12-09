@@ -1,15 +1,15 @@
 // File: CO2/static/histoire/rendu.js
-// Desc: Dessin : grille, glaciations datées (bandes), littérature (série continue −5000 Ma → 2025 avec sa
-//       bande d'incertitude, médiane en pointillés par-dessus),
+// Desc: Dessin : grille, glaciations datées (bandes), littérature (la cyan figée, rendu_cyan.js : bande d'incertitude,
+//       centre en pointillés par-dessus),
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), chemin 🦘 (rose), frise de chaque
 //       époque (violette, tirets) —, insolation d'été à 65° N sur son axe à droite, logos d'époque en bandeau au début de
 //       leur époque. H.survol() donne la source de ce qui est sous le curseur.
-// Version 1.16.0
+// Version 1.17.0
 // Date: [December 9, 2026]
 // logs :
+//   - v1.17.0: la courbe de la littérature est la cyan figée (rendu_cyan.js).
 //   - v1.16.0: clics de l'orange hors de la bande du critère (rendu_critere.js), entrée de légende.
 //   - v1.15.0: années ERA5 retirées.
-//   - v1.14.0: bulles de la courbe verte : ligne 🫧 ppm de CO₂ de l'air (sec) obtenus par le calcul.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
@@ -93,21 +93,6 @@
             ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.setLineDash([5, 5]);
             ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(v.width, y0); ctx.stroke(); ctx.setLineDash([]);
         }
-    }
-
-    /** Série [t, lo, mid, hi] : bande lo–hi. */
-    function bande(ctx, rows, couleur) {
-        ctx.beginPath();
-        rows.forEach((r, i) => { const x = px(r[0]), y = py(r[3]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-        for (let i = rows.length - 1; i >= 0; i--) ctx.lineTo(px(rows[i][0]), py(rows[i][1]));
-        ctx.closePath(); ctx.fillStyle = couleur; ctx.fill();
-    }
-
-    /** Série [t, lo, mid, hi] : médiane en pointillés (les modèles restent visibles dessous). */
-    function mediane(ctx, rows, couleur) {
-        ctx.beginPath(); ctx.strokeStyle = couleur; ctx.lineWidth = 2; ctx.setLineDash([2, 4]); ctx.lineCap = 'round';
-        rows.forEach((r, i) => { const x = px(r[0]), y = py(r[2]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-        ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
     }
 
     /**
@@ -286,33 +271,8 @@
             zones.push({ x0, x1: Math.max(x1, x0 + 2), y0: yBande, y1: yBande + hBande, texte: '❄ ' + g.label + ' — ' + g.src });
         }
 
-        // Littérature : la courbe cyan (litterature.js, L.segments → L.serie), celle-là même où le banc lit sa graine et sa
-        // fourchette.
-        const SEG = L.segments, lit = L.serie;
-        bande(ctx, lit, COUL.litBande);
-        const fmt = r => r[2].toFixed(1) + ' °C [' + r[1].toFixed(1) + ' ; ' + r[3].toFixed(1) + ']';
-        SEG.forEach((g, s) => {
-            const pas = Math.max(1, Math.floor(g.rows.length / 400));   // survol : pas besoin des 2000 points de Snyder
-            g.rows.forEach((r, k) => {
-                if (k % pas) return;
-                const x = px(r[0]);
-                if (x >= 0 && x <= v.width) zones.push({ x0: x - 4, x1: x + 4, y0: py(r[3]) - 4, y1: py(r[1]) + 4, texte: fmt(r) + ' — ' + g.src(r) });
-            });
-            // Raccord avec la source suivante, ou entre deux ancres hadéennes éloignées : trait droit, aucune donnée.
-            const trous = [];
-            for (let k = 1; k < g.rows.length; k++) if (g.rows[k - 1][4] !== g.rows[k][4]) trous.push([g.rows[k - 1], g.rows[k], g.src(g.rows[k - 1]), g.src(g.rows[k])]);
-            const suiv = SEG[s + 1];
-            if (suiv && g.rows.length && suiv.rows.length) {
-                const a = g.rows[g.rows.length - 1], b = suiv.rows[0];
-                trous.push([a, b, g.src(a), suiv.src(b)]);
-            }
-            for (const [a, b, sa, sb] of trous) {
-                const x0 = px(a[0]), x1 = px(b[0]);
-                if (x1 - x0 < 8 || x1 < 0 || x0 > v.width) continue;
-                zones.push({ x0: x0 + 4, x1: x1 - 4, y0: py(Math.max(a[3], b[3])), y1: py(Math.min(a[1], b[1])),
-                    texte: 'Raccord, aucune donnée entre ' + fmt(a) + ' (' + sa + ') et ' + fmt(b) + ' (' + sb + ') : trait droit' });
-            }
-        });
+        // Littérature : la cyan figée (cyan_figee.js, tracée par rendu_cyan.js) — bande et survol ici, centre par-dessus les modèles.
+        H.dessinerCyanBande(ctx, px, py, zones, COUL.litBande);
         // Insolation d'été à 65° N, derrière les modèles : sa hauteur utile va de sous la bande des glaciations (18 px pour
         // le titre de l'axe) au-dessus de la légende (12 px de texte, 8 px d'écart).
         const leg = rangerLegende(ctx);
@@ -325,7 +285,7 @@
         courbe(ctx, H.modeleSaut, COUL.saut, [10, 4, 2, 4], 'Clictimes, chemin 🦘 : saut au dernier maximum glaciaire puis déglaciation');
         courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques + graine (graine = courbe cyan à ▶)');
         courbe(ctx, H.scenario, COUL.scen, [], 'Mesure de la session (graine : courbe cyan à la frise, puis T du calcul précédent)');
-        mediane(ctx, lit, COUL.lit);
+        H.dessinerCyanCentre(ctx, px, py, COUL.lit);
         H.dessinerCauses(ctx, px, py, zones);   // causes des variations du CO₂ (rendu_causes.js), par-dessus les courbes
         // Le dernier calcul de l'interface (main.js, histoire:calcul) : gros point vert cerclé, par-dessus tout.
         if (H.dernier !== null) {

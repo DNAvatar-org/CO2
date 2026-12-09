@@ -1,7 +1,7 @@
 // File: CO2/static/histoire/panneau_critere.js
 // Desc: Panneau dépliable « accord à la cyan » de la page Histoire : les quatre portes, le score par période et les contrôles
 //       de 📱 contre CERES, lus dans static/histoire/critere_modele.js (rien n'est calculé ici). Replié : une ligne.
-// Version 1.0.0
+// Version 1.0.1
 // Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
@@ -57,5 +57,5 @@
     corps.appendChild(controles);
 
     corps.appendChild(el('p', 'note', 'Chaîne enregistrée le ' + K.genere + ', ' + K.n + ' points, jauges ' + Object.entries(K.bary).map(([g, p]) => g + ' ' + p + ' %').join(' · ')
-        + '. La bande du critère est celle de la cyan reconstruite sur toutes ses séries : elle diffère par endroits de la courbe cyan tracée.'));
+        + '. La bande du critère est celle de la cyan tracée, décalée du niveau commun.'));
 })();
