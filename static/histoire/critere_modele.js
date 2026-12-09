@@ -1,10 +1,10 @@
 // File: CO2/static/histoire/critere_modele.js
 // Desc: CRITÈRE D'ACCORD de la courbe orange à la cyan et contrôles CERES de 📱 — ENGENDRÉ par CO2/scripts/histoire/critere_page.js,
-//       ne pas éditer. Chaîne jugée : r151_PF_courbe.js ; sonde : r151_controles_PF.out.
+//       ne pas éditer. Chaîne jugée : r152_courbe.js ; sonde : r152_controles.out.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.HISTOIRE = window.HISTOIRE || {};
 window.HISTOIRE.critere = {
- "chaine": "r151_PF_courbe.js",
+ "chaine": "r152_courbe.js",
  "genere": "2026-12-09",
  "n": 143,
  "bary": {
@@ -12,20 +12,20 @@ window.HISTOIRE.critere = {
   "CHAUD": 45,
   "SUBTIL": 70
  },
- "score": 14.08,
- "scoreSansDecalage": 31.26,
- "delta": 0.55,
- "niveau": 2.47,
+ "score": 14.18,
+ "scoreSansDecalage": 31.01,
+ "delta": 0.56,
+ "niveau": 2.56,
  "juges": 138,
  "portes": [
   {
    "nom": "points au-delà de 2σ",
    "n": 3,
-   "tolere": 4,
-   "marge": 1,
+   "tolere": 5,
+   "marge": 2,
    "N": 138,
-   "Neff": 97.67991942523665,
-   "rho1": 0.17107983010641623,
+   "Neff": 100.40406576286547,
+   "rho1": 0.15769837698376443,
    "NeffRequis": 60,
    "ok": true
   },
@@ -65,7 +65,7 @@ window.HISTOIRE.critere = {
    "annees": 1.1831875333333333,
    "periodes": 1.1014746078431426,
    "sigma": 0.1,
-   "modele": 0.9505999999999997,
+   "modele": 0.9443999999999999,
    "ok": true
   },
   {
@@ -75,17 +75,17 @@ window.HISTOIRE.critere = {
     1.25
    ],
    "incertitude": 0.05,
-   "modele": 0.5594,
-   "marge": -0.0006000000000000449,
+   "modele": 0.5556,
+   "marge": -0.0044000000000000705,
    "ok": null,
    "oceanSeul": [
     0.49840000000000007,
     1.1125
    ],
    "okOceanSeul": true,
-   "toa": 0.50629,
+   "toa": 0.50249,
    "okToa": false,
-   "precedent": 0.2055,
+   "precedent": 0.2066,
    "precedentAns": 125
   }
  ],
@@ -94,25 +94,25 @@ window.HISTOIRE.critere = {
    "nom": "instrumental",
    "n": 3,
    "poids": 2,
-   "penalite": 0.329
+   "penalite": 0.29
   },
   {
    "nom": "Holocène",
    "n": 3,
    "poids": 1,
-   "penalite": 0.163
+   "penalite": 0.147
   },
   {
    "nom": "Quaternaire",
    "n": 76,
    "poids": 1,
-   "penalite": 0.092
+   "penalite": 0.164
   },
   {
    "nom": "Cénozoïque",
    "n": 10,
    "poids": 1,
-   "penalite": 6.838
+   "penalite": 6.875
   },
   {
    "nom": "Phanérozoïque",
@@ -209,14 +209,14 @@ window.HISTOIRE.critere = {
   {
    "t": 58300000,
    "ep": "🦤",
-   "T": 20.96,
+   "T": 20.95,
    "bas": 22.52,
    "haut": 27.63,
-   "exces": -1.56,
+   "exces": -1.57,
    "sigma": 0.84,
    "bord": "hansen2013_cenozoique",
    "emprunte": true,
-   "penalite": 3.47
+   "penalite": 3.51
   },
   {
    "t": 55850000,
@@ -233,26 +233,26 @@ window.HISTOIRE.critere = {
   {
    "t": 55450000,
    "ep": "🐊",
-   "T": 20.07,
+   "T": 20.06,
    "bas": 23.76,
    "haut": 30.53,
-   "exces": -3.69,
+   "exces": -3.7,
    "sigma": 1,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 13.68
+   "penalite": 13.75
   },
   {
    "t": 51500000,
    "ep": "🐊",
-   "T": 20.6,
+   "T": 20.66,
    "bas": 21.09,
    "haut": 35.6,
-   "exces": -0.49,
+   "exces": -0.43,
    "sigma": 3.8,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 0.02
+   "penalite": 0.01
   },
   {
    "t": 34400000,
@@ -269,86 +269,74 @@ window.HISTOIRE.critere = {
   {
    "t": 2398000,
    "ep": "🦣",
-   "T": 13.15,
+   "T": 13.03,
    "bas": 13.43,
-   "haut": 15.7,
-   "exces": -0.28,
+   "haut": 15.69,
+   "exces": -0.4,
    "sigma": 0.7,
    "bord": "hansen2013",
    "emprunte": true,
-   "penalite": 0.16
+   "penalite": 0.33
   },
   {
    "t": 2072000,
    "ep": "🦣",
-   "T": 13.39,
-   "bas": 8.91,
-   "haut": 13.08,
-   "exces": 0.31,
+   "T": 13.22,
+   "bas": 8.9,
+   "haut": 13.07,
+   "exces": 0.15,
    "sigma": 0.72,
    "bord": "clark2024",
    "emprunte": false,
-   "penalite": 0.18
+   "penalite": 0.04
   },
   {
    "t": 874000,
    "ep": "🦣",
-   "T": 12.32,
-   "bas": 6.44,
+   "T": 12.37,
+   "bas": 6.43,
    "haut": 11.79,
-   "exces": 0.53,
+   "exces": 0.58,
    "sigma": 1.33,
    "bord": "hansen2013",
    "emprunte": true,
-   "penalite": 0.16
+   "penalite": 0.19
   },
   {
    "t": 7825,
    "ep": "🛖",
    "T": 12.33,
-   "bas": 12.46,
+   "bas": 12.45,
    "haut": 14.8,
-   "exces": -0.13,
+   "exces": -0.12,
    "sigma": 0.43,
    "bord": "clark2024",
    "emprunte": false,
-   "penalite": 0.09
+   "penalite": 0.08
   },
   {
    "t": 3925,
    "ep": "🛖",
    "T": 12.35,
-   "bas": 12.55,
+   "bas": 12.54,
    "haut": 14.56,
-   "exces": -0.2,
+   "exces": -0.19,
    "sigma": 0.36,
    "bord": "clark2024",
    "emprunte": false,
-   "penalite": 0.33
-  },
-  {
-   "t": 25,
-   "ep": "📱",
-   "T": 13.54,
-   "bas": 13.55,
-   "haut": 13.64,
-   "exces": -0.01,
-   "sigma": 0.2,
-   "bord": "era5_c3s",
-   "emprunte": true,
-   "penalite": 0
+   "penalite": 0.29
   },
   {
    "t": 0,
    "ep": "📱",
    "T": 14.17,
-   "bas": 14.33,
-   "haut": 14.45,
-   "exces": -0.16,
+   "bas": 14.32,
+   "haut": 14.44,
+   "exces": -0.15,
    "sigma": 0.2,
    "bord": "hadcrut5",
    "emprunte": false,
-   "penalite": 0.66
+   "penalite": 0.58
   }
  ],
  "controles": {
