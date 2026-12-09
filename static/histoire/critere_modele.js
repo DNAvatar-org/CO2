@@ -1,31 +1,31 @@
 // File: CO2/static/histoire/critere_modele.js
 // Desc: CRITÈRE D'ACCORD de la courbe orange à la cyan et contrôles CERES de 📱 — ENGENDRÉ par CO2/scripts/histoire/critere_page.js,
-//       ne pas éditer. Chaîne jugée : r148_cyan109_courbe.js ; sonde : r148_controles_depart.out.
+//       ne pas éditer. Chaîne jugée : r150_lois_courbe.js ; sonde : r150_controles_lois.out.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.HISTOIRE = window.HISTOIRE || {};
 window.HISTOIRE.critere = {
- "chaine": "r148_cyan109_courbe.js",
- "genere": "2026-12-08",
+ "chaine": "r150_lois_courbe.js",
+ "genere": "2026-12-09",
  "n": 143,
  "bary": {
   "FROID": 17,
   "CHAUD": 45,
   "SUBTIL": 70
  },
- "score": 11.71,
- "scoreSansDecalage": 19.39,
- "delta": 0.41,
- "niveau": 1.37,
+ "score": 14.12,
+ "scoreSansDecalage": 33.37,
+ "delta": 0.55,
+ "niveau": 2.47,
  "juges": 138,
  "portes": [
   {
    "nom": "points au-delà de 2σ",
    "n": 3,
-   "tolere": 5,
-   "marge": 2,
+   "tolere": 4,
+   "marge": 1,
    "N": 138,
-   "Neff": 115.79787720774969,
-   "rho1": 0.0874795448902689,
+   "Neff": 85.7316946081971,
+   "rho1": 0.23362047779299253,
    "NeffRequis": 60,
    "ok": true
   },
@@ -65,7 +65,7 @@ window.HISTOIRE.critere = {
    "annees": 1.1831875333333333,
    "periodes": 1.1014746078431426,
    "sigma": 0.1,
-   "modele": 1.0986000000000011,
+   "modele": 1.0001999999999995,
    "ok": true
   },
   {
@@ -75,17 +75,17 @@ window.HISTOIRE.critere = {
     1.25
    ],
    "incertitude": 0.05,
-   "modele": 0.5645,
-   "marge": 0.0044999999999999485,
-   "ok": null,
+   "modele": 0.6144,
+   "marge": 0.05439999999999989,
+   "ok": true,
    "oceanSeul": [
     0.49840000000000007,
     1.1125
    ],
    "okOceanSeul": true,
-   "toa": 0.51139,
-   "okToa": false,
-   "precedent": 0.2852,
+   "toa": 0.56129,
+   "okToa": true,
+   "precedent": 0.215,
    "precedentAns": 125
   }
  ],
@@ -94,31 +94,31 @@ window.HISTOIRE.critere = {
    "nom": "instrumental",
    "n": 3,
    "poids": 2,
-   "penalite": 0.29
+   "penalite": 0.329
   },
   {
    "nom": "Holocène",
    "n": 3,
    "poids": 1,
-   "penalite": 0.002
+   "penalite": 0.06
   },
   {
    "nom": "Quaternaire",
    "n": 76,
    "poids": 1,
-   "penalite": 0.204
+   "penalite": 0.113
   },
   {
    "nom": "Cénozoïque",
    "n": 10,
    "poids": 1,
-   "penalite": 5.84
+   "penalite": 7.099
   },
   {
    "nom": "Phanérozoïque",
    "n": 23,
    "poids": 1,
-   "penalite": 0.057
+   "penalite": 0.06
   },
   {
    "nom": "Précambrien",
@@ -185,14 +185,14 @@ window.HISTOIRE.critere = {
   {
    "t": 308250000,
    "ep": "🍄",
-   "T": 8.1,
+   "T": 8.08,
    "bas": 8.94,
    "haut": 21.03,
-   "exces": -0.84,
+   "exces": -0.86,
    "sigma": 2.49,
    "bord": "zheng2026",
    "emprunte": false,
-   "penalite": 0.11
+   "penalite": 0.12
   },
   {
    "t": 63650000,
@@ -209,134 +209,146 @@ window.HISTOIRE.critere = {
   {
    "t": 58300000,
    "ep": "🦤",
-   "T": 20.97,
+   "T": 20.96,
    "bas": 22.52,
    "haut": 27.63,
-   "exces": -1.55,
+   "exces": -1.56,
    "sigma": 0.84,
    "bord": "hansen2013_cenozoique",
    "emprunte": true,
-   "penalite": 3.42
+   "penalite": 3.47
   },
   {
    "t": 55850000,
    "ep": "🐊",
-   "T": 21.15,
+   "T": 21.21,
    "bas": 23.09,
-   "haut": 36.34,
-   "exces": -1.94,
+   "haut": 36.2,
+   "exces": -1.88,
    "sigma": 1.99,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 0.95
+   "penalite": 0.9
   },
   {
    "t": 55450000,
    "ep": "🐊",
-   "T": 20.35,
+   "T": 20,
    "bas": 23.76,
    "haut": 30.53,
-   "exces": -3.41,
+   "exces": -3.76,
    "sigma": 1,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 11.68
+   "penalite": 14.2
   },
   {
    "t": 51500000,
    "ep": "🐊",
-   "T": 20.79,
+   "T": 20.59,
    "bas": 21.09,
    "haut": 35.6,
-   "exces": -0.3,
+   "exces": -0.5,
    "sigma": 3.8,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 0.01
+   "penalite": 0.02
   },
   {
    "t": 34400000,
    "ep": "hysteresis 2",
-   "T": 17.53,
+   "T": 17.58,
    "bas": 17.73,
    "haut": 26.58,
-   "exces": -0.2,
+   "exces": -0.15,
    "sigma": 0.97,
    "bord": "scotese2021",
    "emprunte": true,
-   "penalite": 0.04
+   "penalite": 0.03
+  },
+  {
+   "t": 2398000,
+   "ep": "🦣",
+   "T": 13.1,
+   "bas": 13.43,
+   "haut": 15.7,
+   "exces": -0.33,
+   "sigma": 0.7,
+   "bord": "hansen2013",
+   "emprunte": true,
+   "penalite": 0.22
   },
   {
    "t": 2072000,
    "ep": "🦣",
-   "T": 13.68,
-   "bas": 9.05,
-   "haut": 13.22,
-   "exces": 0.46,
+   "T": 13.18,
+   "bas": 8.91,
+   "haut": 13.08,
+   "exces": 0.1,
    "sigma": 0.72,
    "bord": "clark2024",
    "emprunte": false,
-   "penalite": 0.41
-  },
-  {
-   "t": 1663000,
-   "ep": "🦣",
-   "T": 12.94,
-   "bas": 9.22,
-   "haut": 12.84,
-   "exces": 0.1,
-   "sigma": 1.17,
-   "bord": "hansen2013",
-   "emprunte": true,
-   "penalite": 0.01
+   "penalite": 0.02
   },
   {
    "t": 874000,
    "ep": "🦣",
-   "T": 12.56,
-   "bas": 6.58,
+   "T": 12.42,
+   "bas": 6.44,
    "haut": 11.79,
-   "exces": 0.77,
+   "exces": 0.63,
    "sigma": 1.33,
    "bord": "hansen2013",
    "emprunte": true,
-   "penalite": 0.34
+   "penalite": 0.23
   },
   {
-   "t": 3925,
+   "t": 7825,
    "ep": "🛖",
-   "T": 12.67,
-   "bas": 12.69,
-   "haut": 14.56,
-   "exces": -0.02,
-   "sigma": 0.36,
+   "T": 12.43,
+   "bas": 12.46,
+   "haut": 14.8,
+   "exces": -0.03,
+   "sigma": 0.43,
    "bord": "clark2024",
    "emprunte": false,
    "penalite": 0
   },
   {
+   "t": 3925,
+   "ep": "🛖",
+   "T": 12.43,
+   "bas": 12.55,
+   "haut": 14.56,
+   "exces": -0.12,
+   "sigma": 0.36,
+   "bord": "clark2024",
+   "emprunte": false,
+   "penalite": 0.12
+  },
+  {
    "t": 25,
    "ep": "📱",
-   "T": 13.79,
-   "bas": 13.69,
-   "haut": 13.78,
-   "exces": 0.01,
+   "T": 13.46,
+   "bas": 13.55,
+   "haut": 13.64,
+   "exces": -0.09,
    "sigma": 0.2,
-   "bord": "noaaglobaltemp_v6",
+   "bord": "era5_c3s",
    "emprunte": true,
-   "penalite": 0
+   "penalite": 0.19
   },
   {
    "t": 0,
    "ep": "📱",
-   "T": 14.32,
-   "bas": 14.47,
-   "haut": 14.59,
-   "exces": -0.15,
+   "T": 14.17,
+   "bas": 14.33,
+   "haut": 14.45,
+   "exces": -0.16,
    "sigma": 0.2,
    "bord": "hadcrut5",
    "emprunte": false,
-   "penalite": 0.58
+   "penalite": 0.66
   }
  ],
  "controles": {
