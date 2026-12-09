@@ -454,6 +454,10 @@
       "dest": "pages/bilan_radiatif/CO2/static/histoire/cyan_figee.js"
     },
     {
+      "src": "static/histoire/courbe_modele_variantes.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/courbe_modele_variantes.js"
+    },
+    {
       "src": "static/histoire/rendu_cyan.js",
       "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu_cyan.js"
     },

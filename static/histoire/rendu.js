@@ -7,14 +7,14 @@
 // Version 1.17.0
 // Date: [December 9, 2026]
 // logs :
-//   - v1.17.0: la courbe de la littérature est la cyan figée (rendu_cyan.js).
+//   - v1.17.0: la courbe de la littérature est la cyan figée (rendu_cyan.js) ; variantes de la chaîne (courbe_modele_variantes.js).
 //   - v1.16.0: clics de l'orange hors de la bande du critère (rendu_critere.js), entrée de légende.
 //   - v1.15.0: années ERA5 retirées.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
     const H = window.HISTOIRE;
-    const COUL = { lit: '#66fcf1', litBande: 'rgba(102, 252, 241, 0.15)', litBandeTexte: 'rgba(102, 252, 241, 0.55)', mod: '#ff9f43', frise: '#d980fa', saut: '#ff6b81', scen: '#7bed9f', glace: 'rgba(160, 200, 255, 0.45)',
+    const COUL = { lit: '#66fcf1', litBande: 'rgba(102, 252, 241, 0.15)', litBandeTexte: 'rgba(102, 252, 241, 0.55)', mod: '#ff9f43', variante: 'rgba(255, 221, 89, 0.8)', frise: '#d980fa', saut: '#ff6b81', scen: '#7bed9f', glace: 'rgba(160, 200, 255, 0.45)',
                    grille: 'rgba(69, 162, 158, 0.15)', texte: 'rgba(69, 162, 158, 0.6)', insol: '#f1c40f' };
     const px = t => (H.vue.xOffset - t) * H.vue.xScale;
     const py = T => H.vue.height / 2 - (T - H.vue.yOffset) * H.vue.yScale;
@@ -23,9 +23,10 @@
     let cibles = [];  // logos cliquables : { x0, x1, y0, y1, id } — l'époque à lancer, comme la frise
     // [couleur, symbole, texte, fond] : fond = la bande d'incertitude sous le symbole, comme sous la médiane cyan
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
-        [COUL.mod, '—', 'en continu'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.saut, '·-', 'saut 🦘 au DMG'], [COUL.frise, '- -', 'par époque'],
+        [COUL.mod, '—', 'en continu'], [COUL.variante, '- -', 'variantes (survol)'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.saut, '·-', 'saut 🦘 au DMG'], [COUL.frise, '- -', 'par époque'],
         [COUL.scen, '—', 'mesures de la session'], ['#7bed9f', '▢', 'cause du CO₂ : mesurée / modèle / inconnue'], [COUL.scen, '●', 'dernier calcul'], [COUL.insol, '- -', 'insolation d\'été 65° N (W/m², à droite)']].map(
         ([couleur, symbole, texte, fond]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond }));
+    const TIRETS_VARIANTE = [[5, 3], [1, 3], [8, 3, 1, 3]];   // un motif par variante
     const LEG_ECART = 24;   // px entre deux entrées de la légende
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel
     // (≈ 40 µs la paire, ≈ 20 ms par image pour les ≈ 500 zones d'une vue large ; ≈ 1 µs ainsi).
@@ -99,17 +100,17 @@
      * Un modèle : un segment de biais d'un point calculé au suivant (deux points à la même date = saut vertical).
      * `tirets` : motif de ctx.setLineDash ([] = trait plein).
      */
-    function courbe(ctx, M, couleur, tirets, nom) {
-        const v = H.vue;
+    function courbe(ctx, M, couleur, tirets, nom, fin) {
+        const v = H.vue, rayon = fin ? 2 : 3;
         const pts = M.points.slice().sort((a, b) => b.t - a.t);
-        ctx.strokeStyle = couleur; ctx.lineWidth = 2; ctx.setLineDash(tirets); ctx.beginPath();
+        ctx.strokeStyle = couleur; ctx.lineWidth = fin ? 1 : 2; ctx.setLineDash(tirets); ctx.beginPath();
         pts.forEach((p, i) => { const x = px(p.t), y = py(p.T); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
         ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = couleur;
         for (const p of pts) {
             const x = px(p.t), y = py(p.T);
             if (x < -5 || x > v.width + 5) continue;
-            ctx.beginPath(); ctx.arc(x, y, 3, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(x, y, rayon, 0, 2 * Math.PI); ctx.fill();
             const pas = p.dt == null ? '' : ' (+' + (p.dt >= 1 ? p.dt.toFixed(p.dt % 1 ? 2 : 0) + ' Ma' : Math.round(p.dt * 1e6).toLocaleString('fr-FR') + ' ans') + ')';
             zones.push({ x0: x - 5, x1: x + 5, y0: y - 5, y1: y + 5,
                 texte: nom + ' — ' + p.etape + pas + ' : T calculée ' + p.T.toFixed(1) + ' °C'
@@ -281,6 +282,8 @@
         // violette en tirets : l'orange se voit entre les tirets). La médiane de la littérature, en pointillés, passe
         // par-dessus les deux.
         H.dessinerCritere(ctx, px, py, zones);   // clics hors de la bande du critère (rendu_critere.js), sous l'orange : son survol reste au centre
+        // Variantes de la chaîne (autres états du moteur, courbe_modele_variantes.js) : en fin, sous l'orange.
+        H.variantes.forEach((V, k) => courbe(ctx, V, COUL.variante, TIRETS_VARIANTE[k % TIRETS_VARIANTE.length], V.nom, true));
         courbe(ctx, H.modele, COUL.mod, [], 'Clictimes (graine = T du calcul précédent)');
         courbe(ctx, H.modeleSaut, COUL.saut, [10, 4, 2, 4], 'Clictimes, chemin 🦘 : saut au dernier maximum glaciaire puis déglaciation');
         courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques + graine (graine = courbe cyan à ▶)');
