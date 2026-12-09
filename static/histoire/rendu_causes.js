@@ -1,11 +1,11 @@
 // File: CO2/static/histoire/rendu_causes.js
 // Desc: Cadres des CAUSES des variations du CO₂ (static/histoire/causes_co2.js) sur la page Histoire : un petit cadre à bords
-//       ronds par intervalle visible, sa liste, relié par un trait au milieu de l'intervalle sur la courbe cyan. Hauteur du cadre
+//       ronds par intervalle visible, sa liste, relié par un trait au milieu de l'intervalle sur la courbe cyan (H.cyan.a, rendu_cyan.js). Hauteur du cadre
 //       en sinusoïde de son rang (trait plus ou moins long, au-dessus ou au-dessous de la courbe) ; un cadre qui en chevauche un
 //       autre essaie l'autre côté, sinon il n'est pas dessiné à ce zoom. Survol : le texte entier et sa source.
 //       H.dessinerCauses(ctx, px, py, zones) est appelé par rendu.js (px, py : échelles de la vue ; zones : survol).
-// Version 1.0.0
-// Date: [November 29, 2026]
+// Version 1.0.1
+// Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';

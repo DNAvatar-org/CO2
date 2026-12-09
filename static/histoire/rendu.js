@@ -4,12 +4,12 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), chemin 🦘 (rose), frise de chaque
 //       époque (violette, tirets) —, insolation d'été à 65° N sur son axe à droite, logos d'époque en bandeau au début de
 //       leur époque. H.survol() donne la source de ce qui est sous le curseur.
-// Version 1.17.0
-// Date: [December 9, 2026]
+// Version 1.17.1
+// Date: [December 09, 2026]
 // logs :
+//   - v1.17.1: survols de la violette et de la verte : la graine vient de litterature.js.
 //   - v1.17.0: la courbe de la littérature est la cyan figée (rendu_cyan.js) ; variantes de la chaîne (courbe_modele_variantes.js).
 //   - v1.16.0: clics de l'orange hors de la bande du critère (rendu_critere.js), entrée de légende.
-//   - v1.15.0: années ERA5 retirées.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
@@ -21,7 +21,7 @@
     let zones = [];   // zones survolables : { x0, x1, y0, y1, texte }
     const A = window.astronomie;   // insolation d'été à 65° N (table INSOL, courbe insolation65N)
     let cibles = [];  // logos cliquables : { x0, x1, y0, y1, id } — l'époque à lancer, comme la frise
-    // [couleur, symbole, texte, fond] : fond = la bande d'incertitude sous le symbole, comme sous la médiane cyan
+    // [couleur, symbole, texte, fond] : fond = la bande d'incertitude sous le symbole, comme sous le centre de la cyan
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
         [COUL.mod, '—', 'en continu'], [COUL.variante, '- -', 'variantes (survol)'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.saut, '·-', 'saut 🦘 au DMG'], [COUL.frise, '- -', 'par époque'],
         [COUL.scen, '—', 'mesures de la session'], ['#7bed9f', '▢', 'cause du CO₂ : mesurée / modèle / inconnue'], [COUL.scen, '●', 'dernier calcul'], [COUL.insol, '- -', 'insolation d\'été 65° N (W/m², à droite)']].map(
@@ -33,9 +33,9 @@
     const FMT_W = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const FMT_AN = new Intl.NumberFormat('fr-FR', { useGrouping: 'min2' });   // « an 1901 », « an −2 548 189 »
 
-    // Insolation d'été à 65° N (A.insolation65N, solution La2004) sur les 2 derniers Ma seulement : la courbe cyan ne résout
-    // les cycles glaciaires qu'avec Snyder 2016 (pas de 1 ka) ; avant, l'insolation n'a rien à quoi se comparer. Une passe aux
-    // nœuds de 1 ka (≈ 2 000 évaluations) en fait la table : sa moyenne est posée sur la courbe violette, son étendue règle
+    // Insolation d'été à 65° N (A.insolation65N, solution La2004) sur les 2 derniers Ma seulement : la borne vient de
+    // litterature.js, c'est le début de la série de Snyder 2016 (L.snyder, cycles glaciaires au pas de 1 ka). Une passe aux
+    // nœuds de 1 ka (≈ 2 000 évaluations) en fait la table : sa moyenne est posée sur la courbe orange, son étendue règle
     // l'échelle de l'axe de droite, et la courbe la lit par interpolation de Lagrange cubique. La passe se fait au PREMIER
     // tracé lisible (insolation65N), pas au chargement de l'iframe Histoire, qui se charge avec l'index. Elle s'arrête à la
     // base de l'Holocène (▶ de 🛖, configTimeline.js) : passé les cycles glaciaires, elle n'éclaire plus rien.
@@ -178,7 +178,7 @@
      *  et la précession ne changent pas l'énergie annuelle du globe, elles la répartissent, et c'est l'été des hautes
      *  latitudes qui fait fondre les calottes. Tirets or, un point tous les 2 px et au moins un par nœud de la table, sur SA
      *  PROPRE ÉCHELLE, que le zoom en °C ne touche pas : l'étendue de la table occupe la hauteur [haut ; bas] (px), sa moyenne
-     *  est posée sur la courbe violette (sa moyenne sur la partie visible du domaine) ; axe à droite, et dessous le bouton qui
+     *  est posée sur la courbe orange (sa moyenne sur la partie visible du domaine) ; axe à droite, et dessous le bouton qui
      *  affiche ou masque la courbe (H.insolVisible). */
     function insolation65N(ctx, haut, bas) {
         const v = H.vue, AN = H.litterature.AN;
@@ -259,35 +259,36 @@
         ctx.clearRect(0, 0, v.width, v.height);
         drawGrid(ctx);
 
-        // Glaciations globales datées : une fine bande sous les noms d'époque du bandeau (y 110 / 124), dates seulement. Leur
-        // température est portée par la courbe de la littérature (L.cryogenien) ; pleine hauteur, elle se lisait comme une
-        // incertitude infinie.
-        const hBande = 13, yBande = 130;
+        // Glaciations globales datées (L.glaciations) : une fine bande sous les noms d'époque du bandeau (y 110 / 124), dates
+        // seulement. Leur température est dans la cyan (sa voix des boules de neige du Cryogénien) ; une bande de pleine
+        // hauteur se lirait comme une incertitude infinie.
+        const hBande = 13, yBande = 130, zonesGlace = [];
         for (const g of L.glaciations) {
             const x0 = px(g.t0), x1 = px(g.t1);
             if (x1 < 0 || x0 > v.width) continue;
             ctx.fillStyle = COUL.glace; ctx.fillRect(x0, yBande, Math.max(x1 - x0, 2), hBande);
             ctx.fillStyle = 'rgba(220,235,255,0.95)'; ctx.font = '10px Tahoma'; ctx.textAlign = 'left';
             ctx.fillText('❄ ' + g.label, x0 + 3, yBande + 10);
-            zones.push({ x0, x1: Math.max(x1, x0 + 2), y0: yBande, y1: yBande + hBande, texte: '❄ ' + g.label + ' — ' + g.src });
+            zonesGlace.push({ x0, x1: Math.max(x1, x0 + 2), y0: yBande, y1: yBande + hBande, texte: '❄ ' + g.label + ' — ' + g.src });
         }
 
         // Littérature : la cyan figée (cyan_figee.js, tracée par rendu_cyan.js) — bande et survol ici, centre par-dessus les modèles.
         H.dessinerCyanBande(ctx, px, py, zones, COUL.litBande);
+        zones.push(...zonesGlace);   // la fine bande datée passe devant la bande large de la cyan au survol
         // Insolation d'été à 65° N, derrière les modèles : sa hauteur utile va de sous la bande des glaciations (18 px pour
         // le titre de l'axe) au-dessus de la légende (12 px de texte, 8 px d'écart).
         const leg = rangerLegende(ctx);
         insolation65N(ctx, yBande + hBande + 18, yLegende(0, leg.lignes.length) - 20);
         // Modèles : chaîne de clics (courbe_modele.py, orange plein) puis frise à chaque époque (courbe_modele.py frise,
-        // violette en tirets : l'orange se voit entre les tirets). La médiane de la littérature, en pointillés, passe
+        // violette en tirets : l'orange se voit entre les tirets). Le centre de la cyan, en pointillés, passe
         // par-dessus les deux.
         H.dessinerCritere(ctx, px, py, zones);   // clics hors de la bande du critère (rendu_critere.js), sous l'orange : son survol reste au centre
         // Variantes de la chaîne (autres états du moteur, courbe_modele_variantes.js) : en fin, sous l'orange.
         H.variantes.forEach((V, k) => courbe(ctx, V, COUL.variante, TIRETS_VARIANTE[k % TIRETS_VARIANTE.length], V.nom, true));
         courbe(ctx, H.modele, COUL.mod, [], 'Clictimes (graine = T du calcul précédent)');
         courbe(ctx, H.modeleSaut, COUL.saut, [10, 4, 2, 4], 'Clictimes, chemin 🦘 : saut au dernier maximum glaciaire puis déglaciation');
-        courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques + graine (graine = courbe cyan à ▶)');
-        courbe(ctx, H.scenario, COUL.scen, [], 'Mesure de la session (graine : courbe cyan à la frise, puis T du calcul précédent)');
+        courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques + graine (graine = courbe de la littérature du moteur à ▶, litterature.js)');
+        courbe(ctx, H.scenario, COUL.scen, [], 'Mesure de la session (graine : courbe de la littérature du moteur à la frise, litterature.js ; puis T du calcul précédent)');
         H.dessinerCyanCentre(ctx, px, py, COUL.lit);
         H.dessinerCauses(ctx, px, py, zones);   // causes des variations du CO₂ (rendu_causes.js), par-dessus les courbes
         // Le dernier calcul de l'interface (main.js, histoire:calcul) : gros point vert cerclé, par-dessus tout.

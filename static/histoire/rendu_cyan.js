@@ -1,14 +1,14 @@
 // File: CO2/static/histoire/rendu_cyan.js
 // Desc: Tracé de la cyan figée (cyan_figee.js, window.HISTOIRE.cyan) : bande (enveloppe des ± 1σ de toutes les voix), centre
-//       (moyenne des voix) en pointillés, plus espacés sur un raccord (aucune source à cette date) ; survol : valeur, bande
-//       et sources qui votent. H.cyan.a(t) donne la courbe à une date.
-// Version 1.0.0
+//       (moyenne des voix) en pointillés, plus espacés sur un raccord (aucune source à cette date) ; survol : valeur et bande
+//       de la courbe sous le curseur, sources qui votent à la ligne la plus proche. H.cyan.a(t) donne la courbe à une date.
+// Version 1.0.1
 // Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
     const H = window.HISTOIRE, K = H.cyan, R = K.lignes;   // [t, bas, centre, haut, indice de voix], du plus vieux au plus jeune
-    const ECART_SURVOL = 6;   // [px] entre deux zones de survol
+    const TRANCHE = 6;   // [px] largeur d'une tranche de survol
     const fmt = (r) => r[2].toFixed(1).replace('.', ',') + ' °C [' + r[1].toFixed(1).replace('.', ',') + ' ; ' + r[3].toFixed(1).replace('.', ',') + ']';
 
     /** Rang de la dernière ligne dont la date est ≥ t (lignes d'âge décroissant). */
@@ -36,20 +36,33 @@
         return [i0, i1];
     };
 
-    /** La bande, et les zones de survol de la courbe. */
+    /** La bande, et les zones de survol de la courbe : des tranches { x0, x1, y0, y1, texte } de TRANCHE px sur sa partie visible.
+     *  Chaque tranche dit la courbe en son milieu (interpolée comme le trait) et, en hauteur, couvre l'enveloppe de la bande
+     *  sur sa largeur ; ses sources sont celles de la ligne qu'elle contient, sinon de la ligne la plus proche, et « raccord »
+     *  sur un segment dont un bout n'a aucune voix. */
     H.dessinerCyanBande = function (ctx, px, py, zones, couleur) {
-        const [i0, i1] = visibles(px);
+        const [i0, i1] = visibles(px), v = H.vue;
         ctx.beginPath();
         for (let i = i0; i <= i1; i++) { const x = px(R[i][0]), y = py(R[i][3]); i === i0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
         for (let i = i1; i >= i0; i--) ctx.lineTo(px(R[i][0]), py(R[i][1]));
         ctx.closePath(); ctx.fillStyle = couleur; ctx.fill();
-        let dernier = -Infinity;
-        for (let i = i0; i <= i1; i++) {
-            const r = R[i], x = px(r[0]);
-            if (x - dernier < ECART_SURVOL) continue;
-            dernier = x;
-            zones.push({ x0: x - ECART_SURVOL / 2, x1: x + ECART_SURVOL / 2, y0: py(r[3]) - 4, y1: py(r[1]) + 4,
-                texte: fmt(r) + ' — ' + (r[4] === 0 ? 'raccord : aucune source ne résout cette date, trait droit entre les votes voisins' : K.voix[r[4]]) });
+        // px est linéaire en t : la date d'un pixel se lit entre les deux bouts visibles (bornée à eux, à l'arrondi près).
+        const tD = R[i0][0], tF = R[i1][0], xD = px(tD), xF = px(tF), xFin = Math.min(v.width, xF);
+        const date = (x) => Math.min(tD, Math.max(tF, tD + (x - xD) * (tF - tD) / (xF - xD)));
+        let j = i0;   // première ligne qui n'est pas à gauche de la tranche
+        for (let xa = Math.max(0, xD); xa < xFin; xa += TRANCHE) {
+            const xb = Math.min(xa + TRANCHE, xFin), ta = date(xa), tb = date(xb), tm = (ta + tb) / 2;
+            const a = K.a(ta), b = K.a(tb), k = rang(tm), kk = Math.min(k + 1, R.length - 1);
+            let bas = Math.min(a[1], b[1]), haut = Math.max(a[3], b[3]);
+            // Sources : la ligne la plus proche du milieu, « raccord » (0) si un bout du segment n'a aucune voix…
+            let voix = R[k][4] === 0 || R[kk][4] === 0 ? 0 : R[R[k][0] - tm <= tm - R[kk][0] ? k : kk][4];
+            while (j <= i1 && R[j][0] > ta) j++;
+            for (; j <= i1 && R[j][0] >= tb; j++) {
+                bas = Math.min(bas, R[j][1]); haut = Math.max(haut, R[j][3]);
+                if (R[j][4] !== 0) voix = R[j][4];   // … et celles d'une ligne que la tranche contient : le vote lui-même
+            }
+            zones.push({ x0: xa, x1: xb, y0: py(haut) - 4, y1: py(bas) + 4,
+                texte: fmt(K.a(tm)) + ' — ' + (voix === 0 ? 'raccord : aucune source ne résout cette date, trait droit entre les votes voisins' : K.voix[voix]) });
         }
     };
 
