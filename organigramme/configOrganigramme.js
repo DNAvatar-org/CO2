@@ -1,11 +1,12 @@
 // File: configOrganigramme.js - Configuration du diagramme de flux énergétique
 // Desc: Données de configuration (nœuds et arcs) pour le diagramme de flux énergétique
-// Version 1.1.72
+// Version 1.1.73
+// - v1.1.73: l'éventail des gaz descend d'abord — il se rapproche de la Terre (jusqu'au cercle d'atmosphère), puis mord un peu
+//   sur les boutons du bas, avant de se resserrer.
 // - v1.1.72: CERES ne tourne plus (posé à la main) ; seul DSCOVR tourne vers le haut.
 // - v1.1.71: sous CERES, EDS, CO₂, H₂O, CH₄, N₂O, O₃ répartis à intervalles égaux sur l'arc qui reste jusqu'au bandeau et au
 //   bas du cadre (recalculé au zoom) ; DSCOVR et CERES tournent vers le haut de la place qu'ils ont ; réglage à la main
 //   (glisser, page hôte) gardé ; gaz : concentration à gauche, W/m² dessous ; crédits 🌍 imagerie passés au pied de page.
-// - v1.1.69: O₃ et N₂O continuent l'éventail de l'autre côté de CH₄, sous la Terre (rangs −1, −2) ; icônes fonts/pics.
 // - v1.1.68: N₂O et O₃ sur une deuxième couronne de l'éventail des gaz (gaz mineurs, derrière CO₂), leurs parts d'EDS par
 //   retrait ; chacun évite les cases de ses voisins (bornesPar) : son angle glisse jusqu'à la première place libre.
 // - v1.1.67: la Géométrie peut se rapprocher du Soleil (N.geometrie.distPct, glissé : zoom_terre.js).
@@ -851,8 +852,12 @@ const baryEpochs = {
         // distance au centre du globe [px] : sur le cercle d'atmosphère ou au-delà, jamais dedans
         const rayon = (a) => TERRE_ECRAN.distanceAutour(a, n.rayonPct);
         // Centre du bouton hors de chaque obstacle grossi de son emprise = son emprise ne touche pas l'obstacle.
-        const libre = (x, y) => n.obstacles.every((o) =>
-            x <= o.g - n.emprise.d || x >= o.d + n.emprise.g || y <= o.h - n.emprise.b || y >= o.b + n.emprise.h);
+        // (un gaz de l'éventail peut mordre sur ses obstacles de la tolérance que l'éventail s'est donnée : arcBas)
+        const libre = (x, y) => {
+            const t = GAZ.includes(n.id) ? reglage().tolerance : 0;
+            return n.obstacles.every((o) =>
+                x <= o.g + t - n.emprise.d || x >= o.d - t + n.emprise.g || y <= o.h + t - n.emprise.b || y >= o.b - t + n.emprise.h);
+        };
         // Sur son cercle : son angle s'il est libre, sinon l'angle libre le plus proche, degré par degré, jusqu'à 90° de
         // chaque côté (un bouton contre un 🛰 se pousse de côté), position calée aux bords du cadre d'abord — un
         // bord ne doit pas le repousser dans l'obstacle. Aucun angle libre : il s'arrête sur son rayon, avant l'obstacle.
@@ -973,44 +978,55 @@ const baryEpochs = {
     Object.defineProperty(N['albedo-btn'], 'theta', { enumerable: true,
         get: () => N.espace1.theta + albedoCeres.ecart, set: (v) => { albedoCeres.ecart = v - N.espace1.theta; } });
     // Sous CERES, l'arc qui reste jusqu'au bas du cadre, de haut en bas : EDS, CO₂, H₂O, CH₄, N₂O, O₃, à intervalles égaux —
-    // CERES (son angle) en tête, O₃ au plus bas où tous les gaz tiennent dans le cadre, hors du bandeau du bas, sans quitter
-    // leur cercle (au plus, sous la Terre) ;
+    // CERES (son angle) en tête, O₃ au plus bas où tous les gaz tiennent dans le cadre, hors des boutons du bandeau du bas (au
+    // plus, sous la Terre) : l'éventail descend d'abord, quitte à se rapprocher de la Terre (jusqu'au cercle d'atmosphère),
+    // et ne se resserre que quand il n'y a plus de place dessous ;
     // un zoom change cet arc, tout s'y répartit de nouveau. Les gaz sont un éventail : CH₄ en est le pied, chaque rang
     // un écart (H₂O 1, CO₂ 2, l'EDS 3 ; N₂O −1, O₃ −2), une seule distance pour les cinq ; l'EDS garde la sienne.
     // Réglé à la main (glisser, ou disposition de la page hôte, static/ui/embarque.js : methane puis co2), l'éventail garde
     // ce réglage : glisser CH₄ le tourne, un autre gaz l'ouvre ou le referme ; l'EDS glissé ou placé garde son angle.
     const RANGS = { reemis: 3, co2: 2, h2o: 1, methane: 0, n2o: -1, o3: -2 };
-    const eventail = { regle: null, rayonPct: N.methane.rayonPct, angleEds: null };   // regle : { pied, ecart } posé à la main
-    // Angle le plus bas de l'arc (celui d'O₃) : le plus bas où chaque gaz, à sa place sur l'arc ainsi réparti, tient dans le
-    // cadre (son emprise du bas) sans toucher ses obstacles (bornesPar : le bandeau du bas), entre CERES et le dessous de la
-    // Terre (theta = π/2).
+    const eventail = { regle: null, rayonPct: N.methane.rayonPct, angleEds: null };   // regle : { pied, ecart, rayonPct, tolerance } posé à la main ; rayonPct : la distance voulue
+    // Angle le plus bas de l'arc (celui d'O₃) et distance de l'éventail : le plus bas où chaque gaz, à sa place sur l'arc ainsi
+    // réparti, tient dans le cadre (son emprise du bas) sans toucher ses obstacles (bornesPar : les boutons du bandeau du bas),
+    // entre CERES et le dessous de la Terre (theta = π/2) ; à cet angle, la plus grande distance qui tient, de celle qui est
+    // réglée (eventail.rayonPct) au cercle d'atmosphère (100 %), par pas de 2 % ; à défaut, au même angle, en mordant un peu
+    // sur les boutons du bas (MORSURE px) — descendre passe avant se resserrer.
     const GAZ = ['co2', 'h2o', 'methane', 'n2o', 'o3'];
     const placesSur = (debut, fin) => {
         const ecart = (debut - fin) / 6;
         return { pied: fin + 2 * ecart, ecart: ecart };
     };
-    const angleBas = (debut) => {
+    const MORSURE = 24;   // [px] ce qu'un gaz peut recouvrir d'un bouton du bandeau du bas, faute de place
+    const arcBas = (debut) => {
         const T = TERRE_ECRAN, bas = T.cadre().b;
-        const tient = (fin) => {
+        const tient = (fin, pct, t) => {
             const r = placesSur(debut, fin);
             return GAZ.every((id) => {
                 const n = N[id], a = r.pied + RANGS[id] * r.ecart, e = n.emprise;
-                const rho = T.distanceAutour(a, eventail.rayonPct), x = T.cx + rho * Math.cos(T.versEcran(a)), y = T.cy + rho * Math.sin(T.versEcran(a));
-                return y + e.b <= bas && n.obstacles.every((o) => x + e.d <= o.g || x - e.g >= o.d || y + e.b <= o.h || y - e.h >= o.b);
+                const rho = T.distanceAutour(a, pct), x = T.cx + rho * Math.cos(T.versEcran(a)), y = T.cy + rho * Math.sin(T.versEcran(a));
+                return y + e.b <= bas && n.obstacles.every((o) => x + e.d <= o.g + t || x - e.g >= o.d - t || y + e.b <= o.h + t || y - e.h >= o.b - t);
             });
         };
-        // du dessous de la Terre vers CERES, par demi-degré : le premier angle où tout tient (le bandeau du bas peut couper
-        // l'arc en deux : un arc qui passe à sa droite tient de nouveau plus bas)
+        const distances = [];
+        for (let pct = eventail.rayonPct; pct > 100; pct -= 2) distances.push(pct);
+        distances.push(100);
+        // du dessous de la Terre vers CERES, par demi-degré : le premier angle où tout tient à l'une des distances (les boutons
+        // du bas peuvent couper l'arc en deux : un arc qui passe à leur droite tient de nouveau plus bas)
         for (let fin = Math.PI / 2; fin < debut; fin += Math.PI / 360) {
-            if (tient(fin)) return fin;
+            for (const t of [0, MORSURE]) {
+                const pct = distances.find((p) => tient(fin, p, t));
+                if (pct !== undefined) return { fin: fin, rayonPct: pct, tolerance: t };
+            }
         }
-        return debut;
+        return { fin: debut, rayonPct: eventail.rayonPct, tolerance: 0 };
     };
     // Six places sur l'arc (EDS … O₃) : écart = arc / 6 ; O₃ au rang −2, sur l'angle le plus bas. Angle de CERES ramené
     // dans ]π/2, 5π/2] (la gauche de la Terre, où vont ces boutons, autour de π).
     const reparti = () => {
         const debut = Math.PI / 2 + ((N.espace1.theta - Math.PI / 2) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-        return placesSur(debut, angleBas(debut));
+        const arc = arcBas(debut);
+        return Object.assign(placesSur(debut, arc.fin), { rayonPct: arc.rayonPct, tolerance: arc.tolerance });
     };
     const reglage = () => (eventail.regle === null ? reparti() : eventail.regle);
     const regler = () => { eventail.regle = eventail.regle === null ? reparti() : eventail.regle; return eventail.regle; };
@@ -1022,7 +1038,7 @@ const baryEpochs = {
         Object.defineProperty(N[id], 'theta', { enumerable: true,
             get: () => { const r = reglage(); return r.pied + rang * r.ecart; }, set: rang === 0 ? tourner : ouvrir(rang) });
         Object.defineProperty(N[id], 'rayonPct', { enumerable: true,
-            get: () => eventail.rayonPct, set: (v) => { eventail.rayonPct = v; } });
+            get: () => reglage().rayonPct, set: (v) => { eventail.rayonPct = v; if (eventail.regle !== null) eventail.regle.rayonPct = v; } });
     });
     Object.defineProperty(N.reemis, 'theta', { enumerable: true,
         get: () => { const r = reglage(); return eventail.angleEds === null ? r.pied + RANGS.reemis * r.ecart : eventail.angleEds; },

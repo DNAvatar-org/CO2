@@ -9,9 +9,9 @@
 //       (organigramme.js, generateArrows). Soleil, albédo, EDS, satellites et l'éventail CO₂ / H₂O / CH₄ se glissent à la souris
 //       (leur angle et leur distance autour de la Terre) ; la Géométrie suit le Soleil, au bord de son rayonnement ; les ondes
 //       suivent leurs flèches.
-// Version 1.1.17
-// - v1.1.17: tout mesuré avant de poser (rotation du haut, arc des gaz) ; un bloc qui contient des cellules (bandeau du bas)
-//   est un obstacle tout entier.
+// Version 1.1.18
+// - v1.1.18: un bloc qui contient des cellules (bandeau du bas) est un obstacle par morceau visible, plus tout entier.
+// - v1.1.17: tout mesuré avant de poser (rotation du haut, arc des gaz).
 // - v1.1.16: N₂O et O₃ dans l'éventail des gaz (mesurés, posés, glissés comme CO₂ et H₂O).
 // - v1.1.15: mesuré et posé dès l'initialisation (ZOOM_TERRE.commencer, main.js), plus au premier dessin du calcul : avant, la
 //   page ISS posait sa Terre sur des emprises nulles jusqu'à la fin du premier calcul ; les marges lui sont renvoyées aussitôt.
@@ -116,7 +116,7 @@
      *  de son titre. Cadre simple (le titre « Bilan Radiatif ») : tout entier. Un morceau sans boîte (display: none) ne
      *  compte pas. */
     function boiteVisible(el) {
-        // une cellule elle-même, pas un bloc qui en contient (le bandeau du bas contient EVENEMENT) : tout entier, lui
+        // une cellule elle-même, pas un bloc qui en contient (mesurer le découpe en morceaux : le bandeau du bas)
         const cercle = el.classList.contains('flux-cell') ? el.querySelector('.flux-circle-bg') : null;
         const boutons = el.classList.contains('organigram-buttons');
         const textes = cercle
@@ -135,6 +135,14 @@
         return b;
     }
 
+    /** Les morceaux d'un obstacle : une cellule, un bloc de boutons ou un cadre sans cellule = lui-même ; une rangée qui
+     *  contient des cellules (le bandeau du bas : EVENEMENT, SKIP, précision) = chacun de ses morceaux, pas le rectangle qui
+     *  les englobe — il couvre du vide, où un bouton peut se poser. */
+    function morceaux(el) {
+        if (el.classList.contains('flux-cell') || el.classList.contains('organigram-buttons') || el.querySelector('.flux-cell') === null) return [el];
+        return [...el.children].flatMap(morceaux);
+    }
+
     /** Emprise d'un bouton autour de son centre (= centre du cercle, posé en x, y) et boîtes de ses obstacles (bornesPar),
      *  mesurées dans la page : un texte qui change de longueur change l'emprise. Satellite : son 🛰 OBSERVATIONS, centré sur
      *  lui (appliquer) — l'emprise est la demi-boîte visible du 🛰 (bouton et titre). */
@@ -150,7 +158,8 @@
             const b = boiteVisible(cell);
             n.emprise = { g: cx - b.g, d: b.d - cx, h: cy - b.h, b: b.b - cy };
         }
-        n.obstacles = n.bornesPar.map((idObstacle) => boiteVisible(document.getElementById(idObstacle)));
+        // un morceau sans rien de visible (display: none) n'a pas de boîte : il ne compte pas
+        n.obstacles = n.bornesPar.flatMap((idObstacle) => morceaux(document.getElementById(idObstacle)).map(boiteVisible)).filter((b) => b.g < b.d);
     }
 
     /** Les 🛰 OBSERVATIONS centrés sur leur satellite (au lieu des coins de l'organigramme, organigramme.css). */
