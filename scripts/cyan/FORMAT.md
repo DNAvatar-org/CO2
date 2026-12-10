@@ -51,7 +51,9 @@ t,bas,med,haut
   phanda_judd2024_petm), traceur par période (zheng2026), intervalles DeepMIP (inglis2020). La nature de la source est
   dite dans `titre`, `traceurs` et `notes`.
 - **Palier** = deux lignes VOISINES de dates différentes et de mêmes valeurs (bas, med, haut) : les deux bornes publiées
-  d'un intervalle. La série vote sur tout l'intervalle, et son bord jusqu'à un demi-pas de grille au-delà.
+  d'un intervalle. La série vote sur tout l'intervalle, et son bord jusqu'à un demi-pas de grille au-delà — sauf si sa ligne de
+  `credences.js` porte `bordsDates` (glaciations datées par U-Pb) : elle ne vote alors que de sa première à sa dernière
+  date, et ces dates sont ajoutées au tracé.
 - **Plusieurs lignes de même date** : la dernière du fichier vote à cette date. L'ordre de ces lignes fait partie de la
   donnée : la sortie d'une glaciation est écrite après la dernière ligne de la glaciation (cryogenien_fenetre), le PETM
   d'Inglis après la fin de son palier du Paléocène terminal (inglis2020, 56 Ma).

@@ -52,7 +52,7 @@ exports.bande = function (K, t, delta) {
 const memeVote = (a, b) => (a === null) === (b === null) && (a === null || (a[0] === b[0] && a[1] === b[1] && a[2] === b[2]));
 
 /** Date où lire l'ÉTAT VOISIN de t, ou null. Une contrainte qui vote change d'état (apparaît, disparaît, change de valeur)
- *  à ses lignes, à un demi-pas de grille de ses lignes (elle vote jusque-là hors de son palier : résolution de la grille)
+ *  à ses lignes, à un demi-pas de grille de ses lignes (elle vote jusque-là hors de son palier, sauf bords datés : résolution de la grille)
  *  et à mi-chemin de deux lignes ; chaque date possible est vérifiée sur C.vote. Le changement LE PLUS PROCHE de t, à un
  *  demi-pas au plus, donne la seule autre date : juste de l'autre côté. Strictement à l'intérieur d'un palier où elle vote,
  *  l'état est daté : la contrainte ne donne aucune tolérance. À égalité de distance : le changement le plus ancien.

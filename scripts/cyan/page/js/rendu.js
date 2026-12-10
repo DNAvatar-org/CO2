@@ -1,8 +1,8 @@
 // File: CO2/scripts/cyan/page/js/rendu.js
 // Desc: Dessin : grille ; sources (bande ±1σ, trait, points de donnée quand on zoome ; segment en pointillé fin quand ses deux
 //       points sont plus loin que le seuil de résolution = interpolation qui ne vote pas ; une contrainte n'a de bande et de
-//       trait que sur ses paliers) ; ancienne cyan (noir, tirets) ; nouvelle cyan (bande et trait cyan sur C.TRACE : la grille
-//       et les appuis hors grille des raccords) ; nombre de voix en bas.
+//       trait que sur ses paliers) ; ancienne cyan (noir, tirets) ; nouvelle cyan (bande et trait cyan sur C.TRACE : la grille,
+//       les appuis hors grille des raccords et les marches des contraintes aux bords datés) ; nombre de voix en bas.
 // Version 2.0.3
 // Date: [December 08, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan

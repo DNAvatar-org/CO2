@@ -59,7 +59,9 @@
             while (j <= i1 && R[j][0] > ta) j++;
             for (; j <= i1 && R[j][0] >= tb; j++) {
                 bas = Math.min(bas, R[j][1]); haut = Math.max(haut, R[j][3]);
-                if (R[j][4] !== 0) voix = R[j][4];   // … et celles d'une ligne que la tranche contient : le vote lui-même
+                // … et celles d'une ligne que la tranche contient : le vote lui-même — sauf à cheval sur une marche (deux bouts de
+                // même voix, valeurs différentes) : la source reste celle du côté du milieu de la tranche.
+                if (R[j][4] !== 0 && (voix === 0 || R[k][4] !== R[kk][4])) voix = R[j][4];
             }
             zones.push({ x0: xa, x1: xb, y0: py(haut) - 4, y1: py(bas) + 4,
                 texte: fmt(K.a(tm)) + ' — ' + (voix === 0 ? 'raccord : aucune source ne résout cette date, trait droit entre les votes voisins' : K.voix[voix]) });

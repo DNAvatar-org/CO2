@@ -2,7 +2,8 @@
 
 Copyright 2026 DNAvatar.org - Arnaud Maignan
 
-**FIGÉE le 9 décembre 2026, sur décision de l'utilisateur** (« on l'a bien cernée épistémologiquement »). Les séries
+**FIGÉE le 9 décembre 2026, sur décision de l'utilisateur** (« on l'a bien cernée épistémologiquement »). Regravée le 10 décembre 2026 à sa demande,
+pour une seule règle : les glaciations datées sont tracées à leurs dates publiées (« Paliers et grille », bords datés). Les séries
 (`series/`), les rôles et groupes (`page/js/credences.js`) et les règles (`page/js/construction.js`) ne changent plus. La
 courbe gravée est `CO2/static/histoire/cyan_figee.js` (tracée par l'onglet Histoire) ; son empreinte est dans `figee.json`,
 et le critère (`critere/cyan.js`) refuse de juger une cyan dont l'empreinte a changé. La regraver
@@ -102,7 +103,8 @@ Règles (les mêmes pour la page et pour node : `critere/cyan.js`, `histoire/cli
   dans l'ère, ou pas du tout. Le seuil reste un CHOIX : c'est lui qui dit quelles séries sont admises (colonne de droite) ;
 - une CONTRAINTE (valeur d'un intervalle ou d'une date) vote sur son palier si ses bornes sont publiées (deux lignes
   voisines de mêmes valeurs), sinon à sa date seulement (± un demi-pas de grille), sans interpolation entre deux lignes
-  différentes ; le bord d'un palier vote lui aussi jusqu'à un demi-pas de grille hors du palier ; de plusieurs lignes de
+  différentes ; le bord d'un palier vote lui aussi jusqu'à un demi-pas de grille hors du palier, sauf celui d'une glaciation
+  datée (bords datés : « Paliers et grille ») ; de plusieurs lignes de
   même date, la dernière du fichier vote (la sortie d'une glaciation est écrite après sa dernière ligne) — voir « Paliers
   et grille » ;
 - un ÉVÉNEMENT plus court que le pas de grille est tracé et ne vote pas ; s'il dure au moins un pas, il vote en palier sur sa
@@ -148,17 +150,19 @@ Ce que ces seuils ont d'arbitraire :
 
 **Paliers et grille** (décisions) :
 
-- *le bord d'un palier vote jusqu'à un demi-pas de grille hors du palier* : c'est la résolution de la grille. Sans
-  cela (mesuré), la boule de neige du Marinoen (639–635,2 Ma : 3,8 Ma pour un pas de 5 Ma) ne tombe sur aucune date de
-  grille et disparaît de la courbe. Conséquences, aux quatre seules dates que cette règle change : la cyan est boule de
-  neige à 640 Ma, 1 Ma avant l'entrée publiée (639 Ma), et à 2 425 Ma, 1 Ma après la fin publiée (2 426 Ma) ; les
-  paliers du DMG de Tierney 2020 et d'Annan 2022 (23,075–19,075 ka) votent aussi à 23,1 et 19,05 ka, 25 ans hors du
-  palier ;
-- *la sortie du Sturtien (659 Ma) ne tombe sur aucune date de grille* : 660 Ma est dans le palier (boule de neige),
-  655 Ma est à 4 Ma de la sortie (KT2018, 13,8 °C). `C.point` donne bien la sortie (40 / 50 / 60) de 659 à 656,5 Ma,
-  par exemple à 657 Ma, mais `CYAN.NOUVELLE` et la courbe tracée ne la montrent pas, alors que la sortie du Marinoen y
-  est (635 Ma, à 0,2 Ma de sa ligne). C'est une asymétrie de grille, pas de climat ;
-- *la grille n'est pas modifiée* : les dates des contraintes n'y sont pas ajoutées ;
+- *le bord d'un palier vote jusqu'à un demi-pas de grille hors du palier* : c'est la résolution de la grille. Il ne reste
+  que pour les paliers du DMG de Tierney 2020 et d'Annan 2022 (23,075–19,075 ka), qui votent aussi à 23,1 et 19,05 ka,
+  25 ans hors du palier ;
+- *les glaciations datées par U-Pb ont leurs dates propres* (`bordsDates` dans `credences.js` : `cryogenien_fenetre`,
+  `paleoproterozoique_fenetre`) : leur palier ne vote que de sa première à sa dernière date, et chaque date où leur vote
+  change est ajoutée au tracé avec ses deux côtés, à un an près. La cyan est donc boule de neige de 717 à 659 Ma, de 639
+  à 635,2 Ma et de 2 460 à 2 426 Ma, aux dates publiées ; la sortie (40 / 50 / 60) est tracée à 659 et à 635,2 Ma et
+  vote un demi-pas (2,5 Ma) après, comme tout point isolé. Avant, le pas de 5 Ma donnait une boule de neige à 640 Ma,
+  1 Ma avant l'entrée publiée du Marinoen, et à 2 425 Ma, 1 Ma après la fin publiée ; la sortie du Sturtien n'était pas
+  tracée. Ces deux dates sont les seules lignes de grille que la règle change ;
+- *l'entrée du Marinoen est la moins sûre de ces dates* : Hoffman et al. 2017 la placent entre 649,9 et 639,0 Ma ; la série
+  en prend la borne jeune (639,0 Ma), les trois autres bords du Cryogénien sont datés à moins de 1 Ma ;
+- *la grille elle-même n'est pas modifiée* : seules ces dates s'y ajoutent dans le tracé (`C.TRACE`), pas dans `C.GRILLE` ;
 - *à égale distance de deux lignes de dates différentes*, la plus ancienne vote (4 505 Ma : 217 / 217 / 247) ; la règle
   « la dernière du fichier » ne joue qu'entre lignes de même date (`hadeen_ancres` en a trois à 4 509,999 Ma : 2 550,
   2 171, 1 984 °C — celle du milieu n'est jamais lue) ;
@@ -239,16 +243,16 @@ Précambrien.
 | Quaternaire (11,7 ka – 2,58 Ma) | 7 | 1 | 0 | 4,63 |
 | Cénozoïque (2,58 – 66 Ma) | 16 | 9 | 2 | 8,71 (Pliocène 4,30 ; 5,33–66 Ma 8,81) |
 | Phanérozoïque (66 – 538,8 Ma) | 2 | 1 | 1 | 20,09 |
-| Précambrien (538,8 Ma – 4,0 Ga) | 8 | 8 | 8 | 15,94 |
+| Précambrien (538,8 Ma – 4,0 Ga) | 8 | 8 | 8 | 15,91 |
 
 Les sauts, un par un : Quaternaire, −0,5 °C à 24 ka (entrée d'Osman). Cénozoïque, plus de 1 °C : entrée (+4,2) et sortie
 (−2,7) du PETM ; de 0,5 à 1 °C : −0,5 à 65,5 Ma (début de hansen2013_cenozoique), +0,7 à 65 Ma (Scotese passe dans le
 groupe benthique), −0,8 à 55,95 Ma (Inglis et Tierney ne votent plus), −0,5 à 53,3 et +0,6 à 49,1 Ma (intervalle EECO
 d'Inglis), +0,8 à 5 Ma (frontière d'ère), +0,8 à 4,5 Ma (début de Clark). Phanérozoïque : +5,5 °C à 481,5 Ma (début de
 PhanDA). Précambrien : les entrées et sorties des trois glaciations datées (six paires), et deux paires qui enjambent
-un raccord : 4,4 → 4,0 Ga (Hadéen → KT2018, −31,4 °C) et 545 → 540 Ma (KT2018 → Scotese et Zheng, +8,6 °C). La sortie
-du Marinoen elle-même (640 → 635 Ma, +98 °C) se fait à composition constante (une seule série) : elle n'est pas dans la
-table. Aucun de ces sauts n'est un changement de climat, sauf le PETM et les glaciations ; la règle des clics les ignore
+un raccord : 4,4 → 4,0 Ga (Hadéen → KT2018, −31,4 °C) et 545 → 540 Ma (KT2018 → Scotese et Zheng, +8,6 °C). Sur la
+grille, le Marinoen n'apparaît plus que par sa sortie (640 → 635 Ma, +36,3 °C, comptée dans les six, puis 635 → 630 Ma) :
+son entrée (639 Ma) et le saut de +98 °C de sa sortie (635,2 Ma) sont dans le tracé (`C.TRACE`), pas dans `CYAN.NOUVELLE`. Aucun de ces sauts n'est un changement de climat, sauf le PETM et les glaciations ; la règle des clics les ignore
 (centre à composition figée).
 
 Dates clés (bas / centre / haut) : 2000 : 14,10 / 14,16 / 14,19 ; 1850–1900 : 13,50 ; 2011–2020 : 14,60 (+1,10) ;
@@ -308,8 +312,8 @@ la bande s'élargit (Cénozoïque 7,25 → 8,68 °C, Phanérozoïque 19,28 → 2
 votait pas (+3,45 °C à 33,3 Ma ; 51 Ma : 26,7 → 29,1, puis 28,5 dans cette version, où l'intervalle EECO d'Inglis vote
 en palier : troisième voix), et de +0,45 °C au DMG, où Hansen ne se tait plus. La version actuelle ajoute : l'ère du
 dernier millénaire, l'ancrage de CENOGRID, les événements courts, les bandes 16/84 % de PhanDA, les intervalles d'Inglis
-en palier, la date 1825 rendue à Kaufman et Osman, la sortie du Marinoen à sa date (celle du Sturtien n'est sur aucune
-date de grille : « Paliers et grille »), et `zheng2026` qui ne vote plus son palier du Paléogène à la seule date
+en palier, la date 1825 rendue à Kaufman et Osman, les entrées et sorties des glaciations datées à leurs dates publiées
+(« Paliers et grille »), et `zheng2026` qui ne vote plus son palier du Paléogène à la seule date
 66,0 Ma.
 
 ## 6. Décisions de l'utilisateur sur l'usage de la cyan (2026-12-06, suite)

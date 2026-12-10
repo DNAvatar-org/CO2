@@ -21,7 +21,10 @@
     C.yAuto = function () {
         let lo = Infinity, hi = -Infinity;
         const prendre = (rows) => { for (const r of rows) if (r[0] <= E.t0 && r[0] >= E.t1 && r[2] !== null) { lo = Math.min(lo, r[1]); hi = Math.max(hi, r[3]); } };
-        if (E.calques.nouvelle) prendre(C.NOUVELLE);
+        if (E.calques.nouvelle) {   // le tracé (grille, appuis, marches), et la cyan aux deux bords de la fenêtre
+            prendre(C.TRACE);
+            for (const t of [E.t0, E.t1]) { const p = C.point(t) || C.raccord(t); lo = Math.min(lo, p[1]); hi = Math.max(hi, p[3]); }
+        }
         if (E.calques.ancienne) prendre(C.ANCIENNE);
         if (E.calques.sources) for (const s of C.SERIES) if (E.visibles[s.id] && s.cr.role === 'vote') prendre(s.pleins);
         if (!(hi > lo)) { lo = 0; hi = 30; }

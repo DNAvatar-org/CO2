@@ -6,9 +6,10 @@
 //       borne seule tirée d'indices locaux) ; 'composante' (contenue dans une autre série qui vote) ; 'controle' (mer seule ou
 //       peau : contrôle de pente, le niveau n'a pas de sens) ; 'evenement' (plus court que le pas de grille : montré, ne vote
 //       pas). groupe = nom, ou [[t_max, nom], …] quand la dépendance change avec l'âge (t en années avant 2025) ; depuis = âge
-//       minimal du vote (série en tranches longues) ; cede = groupes devant lesquels la série se tait.
-// Version 1.2.2
-// Date: [December 08, 2026]
+//       minimal du vote (série en tranches longues) ; cede = groupes devant lesquels la série se tait ; bordsDates = contrainte
+//       dont les bords de palier sont des dates publiées (U-Pb) : le palier ne vote pas hors de ses dates, qui sont tracées.
+// Version 1.3.0 — bordsDates.
+// Date: [December 10, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CYAN = window.CYAN || {};
 window.CYAN.CREDENCES = {
@@ -62,8 +63,8 @@ window.CYAN.CREDENCES = {
     valdes2021_lisse: { role: 'modele', groupe: 'HadCM3L', credence: 30, pourquoi: 'même modèle, autre CO2 : repère' },
     // ── Précambrien et Hadéen ──
     kt2018: { role: 'vote', groupe: 'kt2018', cede: ['snowball-cryo', 'snowball-paleo'], credence: 35, pourquoi: 'modèle du cycle du carbone ; vote par décision (seule courbe globale du Précambrien) ; ignore les glaciations : cède aux fenêtres datées' },
-    paleoproterozoique_fenetre: { role: 'vote', groupe: 'snowball-paleo', credence: 30, pourquoi: 'glaciation datée ; T = modèles publiés (Pierrehumbert 2005) ; série de litterature.js' },
-    cryogenien_fenetre: { role: 'vote', groupe: 'snowball-cryo', credence: 35, pourquoi: 'snowballs datés (U-Pb) ; T = modèles publiés ; série de litterature.js' },
+    paleoproterozoique_fenetre: { role: 'vote', groupe: 'snowball-paleo', credence: 30, bordsDates: true, pourquoi: 'glaciation datée ; T = modèles publiés (Pierrehumbert 2005) ; série de litterature.js' },
+    cryogenien_fenetre: { role: 'vote', groupe: 'snowball-cryo', credence: 35, bordsDates: true, pourquoi: 'snowballs datés (U-Pb ; l\'entrée du Marinoen est publiée entre 649,9 et 639,0 Ma, la série en prend la borne jeune) ; T = modèles publiés ; série de litterature.js' },
     hadeen_ancres: { role: 'vote', groupe: 'hadeen', credence: 25, pourquoi: 'équations et ordres de grandeur (corps noir, Zahnle 2010) ; série de litterature.js' },
     catling_zahnle2020_glaciations: { role: 'locale', groupe: 'glaciations-archeennes', credence: 50, pourquoi: 'plafonds tirés de dépôts glaciaires locaux (trois dates) : ils bornent la moyenne globale, ne fixent pas de valeur ; aucune ligne complète, donc aucune voix' },
     knauth_lowe2003: { role: 'locale', groupe: 'cherts-chauds', credence: 25, pourquoi: 'chert local ; δ18O de l\'eau de mer supposé' },

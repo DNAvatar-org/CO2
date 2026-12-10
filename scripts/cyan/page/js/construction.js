@@ -7,8 +7,10 @@
 //          où elle se tait) ; le seuil reste un CHOIX : il dit quelles séries sont admises ;
 //       2. une contrainte vote sur son palier (deux lignes voisines de mêmes valeurs), ou à SA date seulement (± un demi-pas
 //          de grille) pour un point isolé — jamais étalée sur le seuil de résolution ; le bord d'un palier vote lui aussi
-//          jusqu'à un demi-pas hors du palier : c'est la résolution de la grille (sans cela le Marinoen, 3,8 Ma pour un pas
-//          de 5 Ma, tomberait entre deux dates) ; plusieurs lignes de même date : la dernière du fichier (la sortie d'une
+//          jusqu'à un demi-pas hors du palier : c'est la résolution de la grille — SAUF une contrainte aux bords datés
+//          (credences : bordsDates, les glaciations datées par U-Pb) : son palier ne vote que de sa première à sa dernière
+//          date, et chaque date où son vote change est ajoutée au tracé avec ses deux côtés (C.TRACE ; sans cela le Marinoen,
+//          3,8 Ma pour un pas de 5 Ma, tomberait entre deux dates de grille) ; plusieurs lignes de même date : la dernière du fichier (la sortie d'une
 //          glaciation après sa dernière ligne) ; une borne seule (plafond) ne vote pas ;
 //          un ÉVÉNEMENT plus court que le pas de grille (hiver d'impact K/Pg : des décennies) est tracé et ne vote pas (rôle
 //          'evenement') ; un événement qui dure au moins un pas (tranche PETM de PhanDA, 0,3 Ma) vote en palier sur sa fenêtre ;
@@ -25,8 +27,8 @@
 //       8. RACCORD : là où aucune source ne vote, la cyan et sa bande sont interpolées linéairement entre les deux VOTES voisins
 //          — dates de grille qui ont des voix, et lignes hors grille des contraintes qui votent (le corps noir d'avant l'impact
 //          lunaire, 4 510,001 Ma, n'est sur aucune date de grille) ; la page le trace en tirets et la bulle le dit.
-// Version 1.8.0
-// Date: [December 08, 2026]
+// Version 1.9.0 — bords datés des glaciations (cr.bordsDates) : pas de vote hors palier, marches dans C.TRACE.
+// Date: [December 10, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.CYAN = window.CYAN || {};
 (function () {
@@ -70,6 +72,9 @@ window.CYAN = window.CYAN || {};
         const proche = a[0] !== b[0] && Math.abs(a[0] - t) <= Math.abs(b[0] - t) ? a : b;
         if (s.statut === 'contrainte') {
             if (C.memePalier(a, b) && t <= a[0] && t >= b[0]) return [a[1], a[2], a[3]];
+            // Bords datés : hors de son palier, la ligne d'un palier ne vote pas (ses dates sont dans le tracé).
+            const i = proche === a ? lo : hi;
+            if (s.cr.bordsDates === true && (C.memePalier(P[i - 1], P[i]) || C.memePalier(P[i], P[i + 1]))) return null;
             return Math.abs(proche[0] - t) <= C.pasGrille(t) / 2 ? [proche[1], proche[2], proche[3]] : null;
         }
         if (t <= a[0] && t >= b[0] && a[0] - b[0] <= C.seuil(t)) {
@@ -168,9 +173,21 @@ window.CYAN = window.CYAN || {};
         C.APPUIS.sort((x, y) => y[0] - x[0]);
         C.NOUVELLE = C.NOUVELLE.map((r) => (r[4] > 0 ? r : C.raccord(r[0])));
         // Le tracé : la grille, plus les appuis hors grille qui bordent un raccord (sans eux le trait en tirets irait droit
-        // d'une date de grille à l'autre, à travers une marche que le raccord ne franchit pas).
+        // d'une date de grille à l'autre, à travers une marche que le raccord ne franchit pas), plus les MARCHES des contraintes
+        // aux bords datés (cr.bordsDates) : chaque date où leur vote change — une de leurs lignes, ou la fin du vote d'un point
+        // isolé à un demi-pas — avec ses deux côtés, à un an près (la marche est tracée droite, à sa date publiée).
         const G = new Set(C.GRILLE), bords = new Set();
         C.NOUVELLE.forEach((r) => { if (r[4] === 0) for (const a of C.voisins(r[0])) bords.add(a); });
-        C.TRACE = C.NOUVELLE.concat([...bords].filter((a) => !G.has(a[0]) && a[0] < C.GRILLE[0])).sort((x, y) => y[0] - x[0]);
+        const hors = [...bords].filter((a) => !G.has(a[0]) && a[0] < C.GRILLE[0]), vuesTrace = new Set(C.GRILLE.concat(hors.map((a) => a[0])));
+        const meme = (x, y) => (x === null) === (y === null) && (x === null || (x[0] === y[0] && x[1] === y[1] && x[2] === y[2]));
+        const marches = [];
+        for (const s of C.SERIES) {
+            if (s.cr.role !== 'vote' || s.cr.bordsDates !== true) continue;
+            for (const l of s.pleins) for (const x of [l[0], l[0] - C.pasGrille(l[0]) / 2, l[0] + C.pasGrille(l[0]) / 2]) {
+                if (meme(C.vote(s, x + 1), C.vote(s, x - 1))) continue;   // le vote ne change pas à cette date
+                for (const t of [x + 1, x, x - 1]) if (!vuesTrace.has(t)) { vuesTrace.add(t); marches.push(C.point(t) || C.raccord(t)); }
+            }
+        }
+        C.TRACE = C.NOUVELLE.concat(hors, marches).sort((x, y) => y[0] - x[0]);
     };
 })();

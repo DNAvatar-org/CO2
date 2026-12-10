@@ -57,5 +57,5 @@
     corps.appendChild(controles);
 
     corps.appendChild(el('p', 'note', 'Chaîne enregistrée le ' + K.genere + ', ' + K.n + ' points, jauges ' + Object.entries(K.bary).map(([g, p]) => g + ' ' + p + ' %').join(' · ')
-        + '. La bande du critère est celle des sources de la cyan à la date du clic, séries ancrées décalées du niveau commun ; le trait cyan relie ses dates de grille et s\'en écarte entre deux dates (entrées et sorties de boule de neige).'));
+        + '. La bande du critère est celle des sources de la cyan à la date du clic, séries ancrées décalées du niveau commun ; le trait cyan relie ses dates de grille et peut s\'en écarter entre deux dates (raccords, limites de période) ; les boules de neige datées sont tracées à leurs dates publiées.'));
 })();
