@@ -141,17 +141,17 @@ python3 -I etats_chaine.py --hote m4      # joue la chaîne (~35 min), écrit le
 python3 -I courbe_modele.py frise         # puis la courbe par époque d'Histoire (21 clics frise, ~4 min)
 ```
 
-Le clic frise de 📱 est donc **l'an 2000 de la chaîne** (14,31 °C, océan profond 0,3 K sous la surface) : ce n'est pas un équilibre.
+Le clic frise de 📱 est donc **l'an 2000 de la chaîne** (14,18 °C, océan profond en retard sur la surface) : ce n'est pas un équilibre.
 Une sonde qui veut l'équilibre de la composition de 📱 retire l'océan profond après le clic :
-`window.CLICS.frise('📱'); window.DATA['🧮']['🌡️🌊'] = null;` (14,55 °C aux jauges posées, avec les calottes que porte la chaîne) —
+`window.CLICS.frise('📱'); window.DATA['🧮']['🌡️🌊'] = null;` (avec les calottes que porte la chaîne) —
 ce que font `scenarios.js`, `sondes/fragilite.js` et `sondes/nuages_prp.js`. Sans ce retrait, une composition modifiée sur 📱
 donne la réponse rapide, ancrée sur l'océan profond de 2000 (CO₂ × 1,2 : +0,6 °C au lieu de +1,0). Sur les autres époques,
 un calcul sans animation reste un équilibre. Les sondes « à T mesurée » prennent le milieu de la bande cyan (`tC` du banc),
 et non la graine.
 
 À refaire après tout changement du moteur, des configs ou des jauges, **avant** la courbe par époque : un état ne vaut que
-pour eux. Mesuré le 10 décembre 2026 : le clic frise retombe sur la chaîne à moins de 0,1 °C sur 18 époques (📱 : 14,31
-pour 14,31 °C) ; 🦠 et les deux sorties de boule de neige (1b, 1c) restent à 0,25–0,4 °C. La graine seule ne déplace rien
+pour eux. Mesuré le 10 décembre 2026 : le clic frise retombe sur la chaîne à 0,1 °C au plus sur 18 époques (📱 : 14,18
+pour 14,18 °C) ; 🦠 et les deux sorties de boule de neige (1b, 1c) restent à 0,25–0,4 °C. La graine seule ne déplace rien
 hors des états à deux branches ; ce sont les calottes portées qui faisaient l'écart (0,3 à 2,5 °C ; ⛄ : 19 °C avec la graine).
 
 ## Ce que le banc NE teste pas

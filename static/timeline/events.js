@@ -1,6 +1,7 @@
 /* File: events.js - Gestion des événements de la timeline
  * Desc: Logique pour créer et gérer les boutons d'événements selon l'époque géologique
- * Version 1.4.1
+ * Version 1.4.2
+ *   - v1.4.2: le bouton d'une tranche annonce aussi le CH₄ et le N₂O qu'il change.
  *   - v1.4.1: « FIN DE SIMULATION » sur deux lignes : sur une, le bord de #flux-diagram en coupait le F.
  *   - v1.4.0: époque à chemins (🦣) : un bouton par chemin au premier clic (🐾, 🦘), bulle = nom du chemin + durée.
  *   - v1.3.2: masse d'un ☄️ lue sur son entrée de séquence (CLICS.eauDuClic), elle change d'un clic à l'autre.
@@ -155,6 +156,12 @@ function boutonTranche(key, cfg) {
     el.className = 'icon-button btn-events organigram-logo btn-year-indexed organigram-action-logo';
     el.textContent = key;
     el.alt = '+' + Math.round(cfg['🔺⏳'] * 1e6) + ' ans +' + Math.round(cfg['🔺⚖️🏭'] / 1e12) + ' Gt CO₂';
+    // Tout ce que le clic change : le CH₄ et le N₂O mesurés que porte la tranche (2000 → 2025).
+    if (cfg['🔺⚖️🐄'] !== 0) {
+        const ppm = cfg['🔺⚖️🐄'] / window.DATA['⚖️']['⚖️🫧'] * window.DATA['🫧']['🧪'] / window.CONST.M_CH4 * 1e6;
+        el.alt += ' · CH₄ +' + ppm.toFixed(2).replace('.', ',') + ' ppm';
+    }
+    if (cfg['🔺🍰🧪🍳'] !== 0) el.alt += ' · N₂O +' + Math.round(cfg['🔺🍰🧪🍳'] * 1e9) + ' ppb';
     addEventTooltip(el, key, key + ' ' + el.alt);
     el.addEventListener('click', function () { jouerClic(key); });
     return el;

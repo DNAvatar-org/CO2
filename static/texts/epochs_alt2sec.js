@@ -464,7 +464,7 @@ const EVENT_STORY = {
               'Le CO₂ ajouté ne reste pas entièrement dans l\'air : l\'océan en dissout une partie (loi de Henry, freinée par la chimie des carbonates qui sature) et les forêts en stockent une autre (elles poussent plus vite avec plus de CO₂, effet qui sature aussi). Ce que vous lirez après le clic sort des équations.',
         '🛢':
             'La même chose qu\'à la tranche précédente\n\n' +
-              'En 2000, le bidon rejoue les émissions mesurées jusqu\'en 2025 (Global Carbon Budget). Ensuite il répète la tranche d\'avant, à partir du rythme actuel, environ 40 GtCO₂ par an.\n\n' +
+              'En 2000, le bidon rejoue les émissions de CO₂ mesurées jusqu\'en 2025 (Global Carbon Budget) et pose le méthane et le protoxyde d\'azote mesurés en 2025 (NOAA) : CH₄ 1,74 → 1,94 ppm, N₂O 316 → 339 ppb. Ensuite il ne change plus que le CO₂ : il répète la tranche d\'avant, à partir du rythme actuel, environ 40 GtCO₂ par an.\n\n' +
               'Les puits océan et forêts ne suivent pas : ils saturent, donc la part qui reste dans l\'air augmente d\'une tranche à l\'autre, même à émissions constantes.',
         '🪾':
             'Moitié plus à chaque tranche\n\n' +
