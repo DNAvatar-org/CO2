@@ -1,21 +1,22 @@
 // File: CO2/static/histoire/rendu.js
 // Desc: Dessin : grille, glaciations datées (bandes), littérature (la cyan figée, rendu_cyan.js : bande d'incertitude,
 //       centre en pointillés par-dessus),
-//       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), chemin 🦘 (rose), frise de chaque
-//       époque (violette, tirets) —, insolation d'été à 65° N sur son axe à droite, logos d'époque en bandeau au début de
-//       leur époque. H.survol() donne la source de ce qui est sous le curseur.
-// Version 1.17.2
+//       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
+//       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
+//       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.18.0
 // Date: [December 10, 2026]
 // logs :
+//   - v1.18.0: variantes de la chaîne et chemin 🦘 retirés ; insolation en retrait (trait fin, peu opaque).
 //   - v1.17.2: survols de la violette et de la verte : le clic frise part de l'état d'arrivée de la chaîne.
-//   - v1.17.1: survols de la violette et de la verte : la graine vient de litterature.js.
-//   - v1.17.0: la courbe de la littérature est la cyan figée (rendu_cyan.js) ; variantes de la chaîne (courbe_modele_variantes.js).
+//   - v1.17.0: la courbe de la littérature est la cyan figée (rendu_cyan.js).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
     const H = window.HISTOIRE;
-    const COUL = { lit: '#66fcf1', litBande: 'rgba(102, 252, 241, 0.15)', litBandeTexte: 'rgba(102, 252, 241, 0.55)', mod: '#ff9f43', variante: 'rgba(255, 221, 89, 0.8)', frise: '#d980fa', saut: '#ff6b81', scen: '#7bed9f', glace: 'rgba(160, 200, 255, 0.45)',
-                   grille: 'rgba(69, 162, 158, 0.15)', texte: 'rgba(69, 162, 158, 0.6)', insol: '#f1c40f' };
+    const COUL = { lit: '#66fcf1', litBande: 'rgba(102, 252, 241, 0.15)', litBandeTexte: 'rgba(102, 252, 241, 0.55)', mod: '#ff9f43', frise: '#d980fa', scen: '#7bed9f', glace: 'rgba(160, 200, 255, 0.45)',
+                   grille: 'rgba(69, 162, 158, 0.15)', texte: 'rgba(69, 162, 158, 0.6)',
+                   insol: 'rgba(241, 196, 15, 0.3)', insolAxe: 'rgba(241, 196, 15, 0.5)' };   // insolation : en retrait derrière les courbes
     const px = t => (H.vue.xOffset - t) * H.vue.xScale;
     const py = T => H.vue.height / 2 - (T - H.vue.yOffset) * H.vue.yScale;
     let zones = [];   // zones survolables : { x0, x1, y0, y1, texte }
@@ -23,10 +24,9 @@
     let cibles = [];  // logos cliquables : { x0, x1, y0, y1, id } — l'époque à lancer, comme la frise
     // [couleur, symbole, texte, fond] : fond = la bande d'incertitude sous le symbole, comme sous le centre de la cyan
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
-        [COUL.mod, '—', 'en continu'], [COUL.variante, '- -', 'variantes (survol)'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.saut, '·-', 'saut 🦘 au DMG'], [COUL.frise, '- -', 'par époque'],
-        [COUL.scen, '—', 'mesures de la session'], ['#7bed9f', '▢', 'cause du CO₂ : mesurée / modèle / inconnue'], [COUL.scen, '●', 'dernier calcul'], [COUL.insol, '- -', 'insolation d\'été 65° N (W/m², à droite)']].map(
+        [COUL.mod, '—', 'en continu'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.frise, '- -', 'par époque'],
+        [COUL.scen, '—', 'mesures de la session'], ['#7bed9f', '▢', 'cause du CO₂ : mesurée / modèle / inconnue'], [COUL.scen, '●', 'dernier calcul'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)']].map(
         ([couleur, symbole, texte, fond]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond }));
-    const TIRETS_VARIANTE = [[5, 3], [1, 3], [8, 3, 1, 3]];   // un motif par variante
     const LEG_ECART = 24;   // px entre deux entrées de la légende
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel
     // (≈ 40 µs la paire, ≈ 20 ms par image pour les ≈ 500 zones d'une vue large ; ≈ 1 µs ainsi).
@@ -100,10 +100,10 @@
      * Un modèle : un segment de biais d'un point calculé au suivant (deux points à la même date = saut vertical).
      * `tirets` : motif de ctx.setLineDash ([] = trait plein).
      */
-    function courbe(ctx, M, couleur, tirets, nom, fin) {
-        const v = H.vue, rayon = fin ? 2 : 3;
+    function courbe(ctx, M, couleur, tirets, nom) {
+        const v = H.vue, rayon = 3;
         const pts = M.points.slice().sort((a, b) => b.t - a.t);
-        ctx.strokeStyle = couleur; ctx.lineWidth = fin ? 1 : 2; ctx.setLineDash(tirets); ctx.beginPath();
+        ctx.strokeStyle = couleur; ctx.lineWidth = 2; ctx.setLineDash(tirets); ctx.beginPath();
         pts.forEach((p, i) => { const x = px(p.t), y = py(p.T); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
         ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = couleur;
@@ -176,7 +176,7 @@
 
     /** Insolation d'été à 65° N (W/m² ; insolation journalière moyenne au solstice d'été boréal, Berger 1978) : l'obliquité
      *  et la précession ne changent pas l'énergie annuelle du globe, elles la répartissent, et c'est l'été des hautes
-     *  latitudes qui fait fondre les calottes. Tirets or, un point tous les 2 px et au moins un par nœud de la table, sur SA
+     *  latitudes qui fait fondre les calottes. Tirets or fins et peu opaques (repère, derrière les courbes), un point tous les 2 px et au moins un par nœud de la table, sur SA
      *  PROPRE ÉCHELLE, que le zoom en °C ne touche pas : l'étendue de la table occupe la hauteur [haut ; bas] (px), sa moyenne
      *  est posée sur la courbe orange (sa moyenne sur la partie visible du domaine) ; axe à droite, et dessous le bouton qui
      *  affiche ou masque la courbe (H.insolVisible). */
@@ -196,7 +196,7 @@
         // Bouton afficher / masquer, sous la graduation la plus basse (gardé au-dessus de la légende).
         const yb = Math.min(y(INSOL.min) + 10, bas);
         boutonInsol = { x0: xAxe - 52, x1: xAxe, y0: yb, y1: yb + 16 };
-        ctx.strokeStyle = COUL.insol; ctx.fillStyle = COUL.insol; ctx.font = '11px monospace'; ctx.lineWidth = 1;
+        ctx.strokeStyle = COUL.insolAxe; ctx.fillStyle = COUL.insolAxe; ctx.font = '11px monospace'; ctx.lineWidth = 1;
         ctx.strokeRect(boutonInsol.x0, boutonInsol.y0, boutonInsol.x1 - boutonInsol.x0, boutonInsol.y1 - boutonInsol.y0);
         ctx.textAlign = 'center';
         ctx.fillText('65° N ' + (H.insolVisible ? '◉' : '○'), (boutonInsol.x0 + boutonInsol.x1) / 2, yb + 12);
@@ -208,7 +208,7 @@
         // (19–23 ka). Vue large, un point tous les 2 px en prendrait moins de deux par cycle et dessinerait un cycle qui
         // n'existe pas ; la table entière, elle, remplit l'enveloppe de la série.
         const n = Math.max(2, Math.ceil((px(AN - fin) - px(AN - debut)) / 2), Math.ceil((fin - debut) / INSOL.pas));
-        ctx.strokeStyle = COUL.insol; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]); ctx.beginPath();
+        ctx.strokeStyle = COUL.insol; ctx.lineWidth = 1; ctx.setLineDash([5, 3]); ctx.beginPath();
         let xZone = -Infinity;   // une zone de survol tous les 4 px au plus
         for (let i = 0; i <= n; i++) {
             const an = debut + (fin - debut) * i / n, w = insolationTable(an), x = px(AN - an), yw = y(w);
@@ -222,7 +222,7 @@
         ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
         // Axe de droite : graduations rondes, tous les 10 W/m² si elles restent à 24 px l'une de l'autre, sinon tous les 20.
         const pas = k * 10 >= 24 ? 10 : 20;
-        ctx.strokeStyle = COUL.insol; ctx.fillStyle = COUL.insol; ctx.font = '11px monospace'; ctx.textAlign = 'right';
+        ctx.strokeStyle = COUL.insolAxe; ctx.fillStyle = COUL.insolAxe; ctx.font = '11px monospace'; ctx.textAlign = 'right';
         ctx.beginPath(); ctx.moveTo(xAxe, y(INSOL.max)); ctx.lineTo(xAxe, y(INSOL.min));
         for (let w = Math.ceil(INSOL.min / pas) * pas; w <= INSOL.max; w += pas) {
             ctx.moveTo(xAxe - 5, y(w)); ctx.lineTo(xAxe, y(w));
@@ -283,10 +283,7 @@
         // violette en tirets : l'orange se voit entre les tirets). Le centre de la cyan, en pointillés, passe
         // par-dessus les deux.
         H.dessinerCritere(ctx, px, py, zones);   // clics hors de la bande du critère (rendu_critere.js), sous l'orange : son survol reste au centre
-        // Variantes de la chaîne (autres états du moteur, courbe_modele_variantes.js) : en fin, sous l'orange.
-        H.variantes.forEach((V, k) => courbe(ctx, V, COUL.variante, TIRETS_VARIANTE[k % TIRETS_VARIANTE.length], V.nom, true));
         courbe(ctx, H.modele, COUL.mod, [], 'Clictimes (graine = T du calcul précédent)');
-        courbe(ctx, H.modeleSaut, COUL.saut, [10, 4, 2, 4], 'Clictimes, chemin 🦘 : saut au dernier maximum glaciaire puis déglaciation');
         courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques : clic frise de chaque époque, depuis l’état où la chaîne de clics y arrive (calottes portées, océan profond de l’an 2000)');
         courbe(ctx, H.scenario, COUL.scen, [], 'Mesure de la session (clic frise : l’état où la chaîne de clics arrive à l’époque ; puis l’état du calcul précédent)');
         H.dessinerCyanCentre(ctx, px, py, COUL.lit);

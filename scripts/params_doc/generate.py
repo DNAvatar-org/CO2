@@ -4,13 +4,12 @@
 #       chaque constante nommée : son unité (déduite de l'alphabet, pas écrite à la main), sa
 #       description, sa formule, et TOUTES les lignes du modèle où elle est écrite ou lue.
 #       Refuse d'écrire si une clé 🍰 ne dit pas de quoi elle est une proportion.
-# Version 1.1.4
-# Date: 2026-10-31
+# Version 1.2.0
+# Date: 2026-12-10
 # logs :
+#   - v1.2.0: 🛡 (colonne d'ozone, cm STP) dans UNITE_1 ; tables 🌊〰️ et 📐☀️🫧🛩 déclarées dans CONTENEUR ; les sondes de
+#     travail hors dépôt (scripts/bench_headless/_sondes/) ne sont plus parcourues : elles lisaient des constantes retirées.
 #   - v1.1.4: UNITE_1 apprend 🧫 (part de la boucle CLAW moderne, sans dimension), 1ᵉʳ caractère de 📜🧫.
-#   - v1.1.3: NATURE_2 apprend 📅 (part du TEMPS, de l'année) et ☀️ (part de l'énergie solaire reçue), seconds
-#     caractères de 🍰 de l'alphabet (🍰📅🧊, 🍰☀️🧊, 🍰☀️🪩🧊) ; relevé des constantes sans INTERIEUR.CONST.X ni famille
-#     CONST.M_* ; tables nommées (EARTH.ZONES) déclarées dans STRUCTURES.
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 # Licensed under Apache License 2.0 with Commons Clause.
 import io, os, re, sys, glob, html, json
@@ -35,6 +34,7 @@ UNITE_1 = {
     '☯':'signe −1 / 0 / +1 (sans dimension)',
     '⚾':'° (angle : obliquité ε)',
     '🧫':'sans dimension [0,1] (part de la boucle CLAW moderne, 1 = 📱)',
+    '🛡':'cm STP (colonne d\'ozone ; × 1000 = unités Dobson)',
     # Clés d'INTERFACE : pas des grandeurs physiques, mais leur type est déclaré, jamais « inconnu ».
     '📝':'texte (pas une grandeur)',
     '🖼':'texte — chemin d\'image de texture (pas une grandeur)',
@@ -46,7 +46,9 @@ PREFIXE_ETAT = {'🔁': 'état de cycle 🕰.🔁', '🧮': 'valeur courante du 
 # Préfixe de VARIATION : 🔺 = Δ de la grandeur qui suit, dans SON unité (🔺⚖️🏭 → Δ kg).
 PREFIXE_DELTA = '🔺'
 # 🔁⚖️ n'est pas UNE masse mais un objet { ⚖️… : kg } — la suite de la clé le dit.
-CONTENEUR = {'🔁⚖️': 'objet { ⚖️… : kg } — masses imposées par l\'état de cycle'}
+CONTENEUR = {'🔁⚖️': 'objet { ⚖️… : kg } — masses imposées par l\'état de cycle',
+             '🌊〰️': 'table de 121 valeurs [W/m² par unité de x = sin φ] — transport océanique vers le nord aux bords de MERIDIEN.GRILLE',
+             '📐☀️🫧🛩': 'table par μ₀ de Gauss { M(μ₀), poids } (sans dimension) — géométrie du trajet solaire dans l\'ozone'}
 NATURE_2 = {   # pour les clés 🍰… : de quoi est-ce une proportion ?
     '🫧':'massique, de l\'atmosphère (kg/kg)',
     '💧':'massique, de l\'eau totale (kg/kg)',
@@ -122,7 +124,8 @@ FICHIERS = sorted(set(
      if 'hitran_lines' not in f]
     + [f for f in glob.glob(os.path.join(CO2D, 'static', '**', '*.js'), recursive=True)
        + glob.glob(os.path.join(CO2D, 'organigramme', '*.js'))
-       + glob.glob(os.path.join(CO2D, 'scripts', '**', '*.js'), recursive=True)
+       + [g for g in glob.glob(os.path.join(CO2D, 'scripts', '**', '*.js'), recursive=True)
+          if os.sep + '_sondes' + os.sep not in g]   # sondes de travail hors dépôt : pas le code du modèle
        + glob.glob(os.path.join(CO2D, 'tools', '*.js'))
        # Scripts INLINE des pages : sans eux, une constante appelée seulement depuis un <script>
        # d'index.html ou d'une modale passerait pour morte. C'est le genre de faux positif qui
