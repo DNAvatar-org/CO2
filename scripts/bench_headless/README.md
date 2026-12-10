@@ -37,21 +37,23 @@ repli blob. Sans ça les workers se chargent en 404 silencieux et la convergence
 
 ## Le tictime (depuis le 2026-09-23)
 
-Chaque époque est mesurée deux fois : à sa graine (`T`), puis après **un** tictime (`T_tic`),
+Chaque époque est mesurée deux fois : à son clic frise (`T`, depuis l'état où la chaîne y arrive), puis après **un** tictime (`T_tic`),
 joué exactement comme le clic de l'interface (`📿💫 += 1` → `getEpochDateConfig` → `getNoyau` →
 calcul animé qui repart de l'état convergé). Pour 📱, c'est le bouton ⛽ de la tranche 2000
 (émissions + puits `advanceCarbonSinks`), donc `T_tic` est l'an 2025. Les trois `hysteresis …`
 n'en ont pas : leur unique action est l'événement de bascule lui-même.
 
 Pourquoi : c'est le tictime qui applique l'état de cycle `🔁` (🦣 glaciaire/interglaciaire). Sans
-lui, la bascule de 🦣 n'était jamais testée — seule la graine l'était.
+lui, la bascule de 🦣 n'était jamais testée — seul le clic frise l'était.
 
-Balayage du barycentre : poser `window.__BENCH_BARYS__ = [55, 56, …]` en tête du script injecté.
+Balayage du barycentre : poser `window.__BENCH_BARYS__ = [55, 56, …]` en tête du script injecté. Le clic frise y part de
+l'état initial enregistré aux jauges posées (`config/etats_chaine.js`), océan profond retiré : un équilibre depuis la graine et
+les calottes de la chaîne à 23 / 45 / 60, pas l'arrivée d'une chaîne aux jauges essayées (`scripts/reglage/chaine_jauges.js`).
 
 ## Les passages d'hystérésis (depuis le 2026-09-23, v1.2.0)
 
 Une époque `hysteresis …` est une **config frontière** : les conditions où le climat bascule
-facilement. Elle ne se juge **pas** sur sa graine (la T° de 1b depuis sa graine ne veut rien dire),
+facilement. Elle ne se juge **pas** sur son clic frise (la T° du clic frise de 1b ne veut rien dire),
 mais sur le **passage** qu'elle provoque en venant de l'époque précédente, T° et glace conservées :
 
 | passage | étapes | attendu |
@@ -96,9 +98,10 @@ Les passages rejouent **tous** les tictimes, comme l'interface : frise sur l'ép
 raccourci (graine → époque suivante) donne un autre seuil : c'est ce qui a fait croire, le 2026-09-23,
 que ⛄ tombait à −62 °C alors qu'au vrai clic il restait à 0 °C.
 
-Critère final **frise = clic** : pour 1a, ⛄, 1b et hysteresis 2, la T° depuis la graine doit égaler la
-T° d'arrivée par clic (écart < 0,5 °C). La graine d'une hystérésis est la T° d'ARRIVÉE du clic (1a :
-10,4 °C, l'état de 🪸 après ses 💫), pas la T° convergée : à la frontière, c'est elle qui choisit la branche.
+Critère final **frise = clic** : pour 1a, ⛄, 1b, 🏂, 1c et hysteresis 2, la T° du clic frise doit égaler la
+T° d'arrivée par clic (écart < 0,5 °C). L'état initial de chaque époque — graine comprise — est l'ARRIVÉE de la chaîne de
+clics (section « L'état initial des époques ») : un écart dit que cet état enregistré n'est plus celui du moteur, ou que la
+config n'est pas à la frontière que le clic traverse.
 
 ## Les calottes le long d'une chaîne : `quaternaire_chaine.js`
 
@@ -126,7 +129,32 @@ puis la base de l'Holocène). Un clic de 5 ka coûte 18 à 27 s au harnais node 
 moitié au banc navigateur. Le rapport vient de la même chaîne de 41 clics : 4,6 s par clic au navigateur, 8,4 s sous node.
 Au navigateur, la traversée de 🦣 demande donc de 25 à 40 min, d'où les délais : 7 200 s ici, 10 800 s pour `courbe_modele.py`.
 
+## L'état initial des époques : `etats_chaine.py`
+
+Un clic sur la frise d'une époque part de l'état où la chaîne de clics ⚫ → 2025 y **arrive** : sa température (graine),
+les calottes qu'elle porte (parts, socle, sommets, masse, climat de leur date) et, pour 📱, l'océan profond de l'an 2000.
+Cet état est écrit dans `API_BILAN/config/etats_chaine.js`, engendré par :
+
+```
+./tunnel_m4.sh &                          # le tunnel vers le M4, à tuer à la fin (sans --hote : sur le M1, ~45 min)
+python3 -I etats_chaine.py --hote m4      # joue la chaîne (~35 min), écrit le fichier ; relevé brut : bilan_radiatif/_sondes/etats_chaine.json
+python3 -I courbe_modele.py frise         # puis la courbe par époque d'Histoire (21 clics frise, ~4 min)
+```
+
+Le clic frise de 📱 est donc **l'an 2000 de la chaîne** (14,31 °C, océan profond 0,3 K sous la surface) : ce n'est pas un équilibre.
+Une sonde qui veut l'équilibre de la composition de 📱 retire l'océan profond après le clic :
+`window.CLICS.frise('📱'); window.DATA['🧮']['🌡️🌊'] = null;` (14,55 °C aux jauges posées, avec les calottes que porte la chaîne) —
+ce que font `scenarios.js`, `sondes/fragilite.js` et `sondes/nuages_prp.js`. Sans ce retrait, une composition modifiée sur 📱
+donne la réponse rapide, ancrée sur l'océan profond de 2000 (CO₂ × 1,2 : +0,6 °C au lieu de +1,0). Sur les autres époques,
+un calcul sans animation reste un équilibre. Les sondes « à T mesurée » prennent le milieu de la bande cyan (`tC` du banc),
+et non la graine.
+
+À refaire après tout changement du moteur, des configs ou des jauges, **avant** la courbe par époque : un état ne vaut que
+pour eux. Mesuré le 10 décembre 2026 : le clic frise retombe sur la chaîne à moins de 0,1 °C sur 18 époques (📱 : 14,31
+pour 14,31 °C) ; 🦠 et les deux sorties de boule de neige (1b, 1c) restent à 0,25–0,4 °C. La graine seule ne déplace rien
+hors des états à deux branches ; ce sont les calottes portées qui faisaient l'écart (0,3 à 2,5 °C ; ⛄ : 19 °C avec la graine).
+
 ## Ce que le banc NE teste pas
 
-La section « époques » relance chaque époque depuis sa graine (`animEnabled:false`) : elle ne dit rien
+La section « époques » relance chaque époque par son clic frise (`animEnabled:false`) : elle ne dit rien
 des hystérésis — c'est le rôle de la section « passages » ci-dessus.

@@ -4,12 +4,12 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), chemin 🦘 (rose), frise de chaque
 //       époque (violette, tirets) —, insolation d'été à 65° N sur son axe à droite, logos d'époque en bandeau au début de
 //       leur époque. H.survol() donne la source de ce qui est sous le curseur.
-// Version 1.17.1
-// Date: [December 09, 2026]
+// Version 1.17.2
+// Date: [December 10, 2026]
 // logs :
+//   - v1.17.2: survols de la violette et de la verte : le clic frise part de l'état d'arrivée de la chaîne.
 //   - v1.17.1: survols de la violette et de la verte : la graine vient de litterature.js.
 //   - v1.17.0: la courbe de la littérature est la cyan figée (rendu_cyan.js) ; variantes de la chaîne (courbe_modele_variantes.js).
-//   - v1.16.0: clics de l'orange hors de la bande du critère (rendu_critere.js), entrée de légende.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
@@ -287,8 +287,8 @@
         H.variantes.forEach((V, k) => courbe(ctx, V, COUL.variante, TIRETS_VARIANTE[k % TIRETS_VARIANTE.length], V.nom, true));
         courbe(ctx, H.modele, COUL.mod, [], 'Clictimes (graine = T du calcul précédent)');
         courbe(ctx, H.modeleSaut, COUL.saut, [10, 4, 2, 4], 'Clictimes, chemin 🦘 : saut au dernier maximum glaciaire puis déglaciation');
-        courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques + graine (graine = courbe de la littérature du moteur à ▶, litterature.js)');
-        courbe(ctx, H.scenario, COUL.scen, [], 'Mesure de la session (graine : courbe de la littérature du moteur à la frise, litterature.js ; puis T du calcul précédent)');
+        courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques : clic frise de chaque époque, depuis l’état où la chaîne de clics y arrive (calottes portées, océan profond de l’an 2000)');
+        courbe(ctx, H.scenario, COUL.scen, [], 'Mesure de la session (clic frise : l’état où la chaîne de clics arrive à l’époque ; puis l’état du calcul précédent)');
         H.dessinerCyanCentre(ctx, px, py, COUL.lit);
         H.dessinerCauses(ctx, px, py, zones);   // causes des variations du CO₂ (rendu_causes.js), par-dessus les courbes
         // Le dernier calcul de l'interface (main.js, histoire:calcul) : gros point vert cerclé, par-dessus tout.

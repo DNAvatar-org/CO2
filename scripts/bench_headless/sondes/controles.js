@@ -1,8 +1,9 @@
 // File: CO2/scripts/bench_headless/sondes/controles.js
 // Desc: SONDE « contrôles 📱 » : le modèle en face des mesures de API_BILAN/data/controles_mesures.js (CERES EBAF, eau
 //       précipitable) et de data/isccp_h_2010.js (nuages vus d'en haut), à deux états de 📱 :
-//         · « équilibre » : la température que le modèle trouve ;
-//         · « T mesurée » : surface imposée à la graine de l'époque (📜🌡️🧮, milieu de la fourchette mesurée), stratosphère
+//         · « modèle » : la température que le modèle trouve au clic frise de 📱 — l'an 2000 de la chaîne de clics (calottes
+//           portées, océan profond en retard : EPOCH.🚩) ;
+//         · « T mesurée » : surface imposée au milieu de la fourchette mesurée (bande cyan à ▶, tC du banc), stratosphère
 //           laissée à son équilibre (4 transferts) — l'écart de flux y dit ce qui manque ou déborde, sans rétroaction.
 //       Ciel clair « modèle » : la MÊME atmosphère et la même surface sans leurs nuages, à comparer à CERES + correction de
 //       Kato et al. 2013 (CONTROLES_MESURES.cielClairModele) :
@@ -11,16 +12,17 @@
 //         · solaire : albédo au sommet du bilan méridien, Σ_z w_z A_z(Rg_z), aux albédos de surface Rg_z de l'état, colonne
 //           de chaque zone sans nuages (fractions à 0, MERIDIEN.colonnesZones puis tableColonne) — ni glace, ni vapeur, ni profil refaits.
 //       Usage : python3 scripts/bench_headless/run.py scripts/bench_headless/sondes/controles.js --timeout 1800
-// Version 1.2.0
-// - v1.2.0 (2026-12-08): colonnes par zone (MERIDIEN.colonnesZones), comme le moteur depuis les fractions GOCCP par zone.
-// Date: [December 08, 2026]
+// Version 1.3.0
+// - v1.3.0 (2026-12-10): T mesurée = milieu de la bande cyan (la graine de l'époque est l'arrivée de la chaîne) ; état « modèle ».
+// Date: [December 10, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
 (async () => { try {
     const api = window.getBilanRadiatifAPI(function () {}), D = window.DATA, C = window.CONST;
     const M = window.CONTROLES_MESURES, CE = M.ceres, KC = M.cielClairModele, IS = window.ISCCP_H_2010;
     window.CLICS.frise('📱'); await api.run({ epochId: '📱', animEnabled: false, precisionK: 0 });
-    const T_eq = D['🧮']['🧮🌡️'], T_mes = D['📜']['🌡️🧮'];
+    const tC = window.BENCH_LIT_BY_EPOCH_ID['📱'].tC;
+    const T_eq = D['🧮']['🧮🌡️'], T_mes = (tC[0] + tC[1]) / 2 + C.T0_WATER;
     const pin = (T) => { D['🧮']['🧮🌡️'] = T; D['🧮']['🧮🌡️⏮'] = T; D['🧮']['🧮🌡️🚩'] = T; };
     const evaluer = async (T, figer) => {
         pin(T); window.ATM.calculateAtmosphereComposition(); window.ATM.updateAtmosphereHeightFromCurrentT();
@@ -80,7 +82,7 @@ window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
             controles: lignes.map(([q, mod, mes]) => ({ q, modele: r(mod), mesure: r(mes), ecart: r(mod - mes) })) });
     };
     await etat('T mesurée', T_mes);
-    await etat('équilibre', T_eq);
+    await etat('modèle', T_eq);
     window.__PROG__ = 'done';
 } catch (e) { window.__ERR__ = String(e && e.stack || e); window.__PROG__ = 'error'; } })();
 'launched'

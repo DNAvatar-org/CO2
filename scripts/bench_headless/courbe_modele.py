@@ -10,7 +10,8 @@
 #             la même chaîne de clics, chemin 🦘 (le saut au dernier maximum glaciaire) au premier clic de 🦣 ; points gardés
 #             depuis l'entrée dans 🦣 → CO2/static/histoire/courbe_modele_saut.js (window.HISTOIRE.modeleSaut)
 #         python3 CO2/scripts/bench_headless/courbe_modele.py frise
-#             le clic sur la frise de chaque époque, rien d'autre (graine t° imposée)
+#             le clic sur la frise de chaque époque, rien d'autre (état initial de l'époque : l'arrivée de la chaîne,
+#             API_BILAN/config/etats_chaine.js — relancer etats_chaine.py AVANT, après tout changement du moteur)
 #             → CO2/static/histoire/courbe_modele_frise.js  (window.HISTOIRE.modeleFrise)
 #             → _logs/courbe_frise.tsv (au fil de l'eau)
 #       Le journal _logs/courbe_<mode>.tsv est supprimé au début de chaque lancement (nouvelle session), puis

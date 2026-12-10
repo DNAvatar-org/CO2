@@ -7,7 +7,7 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
 (async()=>{ try { const api=window.getBilanRadiatifAPI(function(){}), D=window.DATA, K=window.CONST.T0_WATER, M=window.MERIDIEN, S=window.SOLAIRE;
  const fs0=window.ORBITE.facteurSoleil; let sF=1; window.ORBITE.facteurSoleil=(a)=>fs0(a)*sF;
  const cl=(o)=>JSON.parse(JSON.stringify(o));
- const etat=async(s)=>{ sF=s; window.CLICS.frise('📱'); await api.run({ epochId:'📱', animEnabled:false, precisionK:0 });
+ const etat=async(s)=>{ sF=s; window.CLICS.frise('📱'); window.DATA['🧮']['🌡️🌊']=null; await api.run({ epochId:'📱', animEnabled:false, precisionK:0 });
    const n=window.RADIATIVE.colonneNuageuse(); return { T:D['🧮']['🧮🌡️']-K, col:n, Rg:cl(window._hystDiag.meridien.Rg) }; };
  const C0=await etat(1), C1=await etat(window.__S__||0.99);
  const eps=D['📜']['⚾'], Q=M.quadratureMu(eps), w=M.poidsInsolation(eps), s=S.facteurRayleigh(), u=S.colonneOzone();

@@ -526,7 +526,7 @@ function appliedBlock(epochId) {
 }
 
 /** Survol court d'une époque de la frise : « graine init [repère] », sans les écarts (ils sont dans l'alt2sec).
- *  Graine = 🌡️🧮 de la config (courbe cyan à ▶) ; repère = centre de tCRepere, avec son statut (✅ mesure, 🧮 équation,
+ *  Graine = 🌡️🧮 de la config (la température où la chaîne de clics arrive à ▶ ; ⚫ : la courbe cyan) ; repère = centre de tCRepere, avec son statut (✅ mesure, 🧮 équation,
  *  ⚠️ non sourcé, 🔀 repère d'hystérésis) : un repère non sourcé ne se donne pas pour de la littérature. */
 window.epochSeedLabel = function (epochId) {
     const B = window.BENCH_LIT_BY_EPOCH_ID[epochId], r = B.tCRepere;

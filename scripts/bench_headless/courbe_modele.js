@@ -5,7 +5,7 @@
 //       T °C, glace, époque, clic joué, durée 🔺⏳ du clic). La page relie les points par des segments.
 //       Deux modes (window.__MODE__, posé par courbe_modele.py) :
 //         · 'clics' : UNE frise (⚫), puis que des clics — l'état arrive d'une époque à l'autre (graine t° continue) ;
-//         · 'frise' : le clic sur la frise de CHAQUE époque du TIMELINE, et rien d'autre (graine t° imposée).
+//         · 'frise' : le clic sur la frise de CHAQUE époque du TIMELINE, et rien d'autre (état initial de l'époque : l'arrivée de la chaîne, API_BILAN/config/etats_chaine.js).
 //       Écrit window.__COURBE__ (points dans l'ordre chronologique). Lancé par courbe_modele.py.
 // Version 2.3.0
 // - v2.3.0 (2026-11-02): mode saut : chemin 🦘 au premier clic de 🦣, points depuis l'entrée dans 🦣.
@@ -22,7 +22,7 @@ window.__PROG__='start'; window.__COURBE__=null; window.__ERR__=null;
   window.__PASSAGES__ = [];
   // Un point : CO2/static/histoire/point_modele.js (la même fabrique que le banc de l'index).
   const note = (etape, cle, dt, mode) => window.__PASSAGES__.push(window.HISTOIRE.pointModele(etape, cle, dt, mode || 'clic'));
-  // Clic sur la frise : graine de l'époque, compteurs à zéro (CLICS.frise, comme setEpoch).
+  // Clic sur la frise : état initial de l'époque, compteurs à zéro (CLICS.frise, comme setEpoch).
   const frise = async (id) => {
     window.CLICS.frise(id);
     window.__PROG__='frise '+id; await api.run({ epochId:id, animEnabled:false, precisionK: 0 });

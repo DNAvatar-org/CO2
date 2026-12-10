@@ -2395,7 +2395,7 @@ window.HISTOIRE.litterature.avecMethodes = (rows) => {
 })();
 
 // LA COURBE CYAN, une seule fois : les sources dans l'ordre, puis une série (âge décroissant), puis L.a(t). Histoire la trace
-// (rendu.js), le moteur en tire la graine 🌡️🧮 et la fourchette tC du banc (API_BILAN/config/configTimeline.js) : le banc
+// (rendu.js), le moteur en tire la fourchette tC du banc et la graine 🌡️🧮 de ⚫ (API_BILAN/config/configTimeline.js) : le banc
 // juge le modèle sur la bande que la page dessine, rien d'autre.
 (function () {
     const L = window.HISTOIRE.litterature;

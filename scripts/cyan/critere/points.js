@@ -37,7 +37,7 @@ exports.charger = function (f) {
     return { meta: { mode: M.mode, bary: M.bary, genere: M.genere, n: M.points.length }, points: M.points.slice().sort((a, b) => b.t - a.t) };
 };
 
-/** Motif d'exclusion du point p, ou null : frise (graine imposée), date sans voix, ou à un pas de grille au plus d'un raccord. */
+/** Motif d'exclusion du point p, ou null : frise (état initial imposé), date sans voix, ou à un pas de grille au plus d'un raccord. */
 exports.exclusion = function (K, p) {
     if (p.mode !== 'clic') return 'frise';
     if (K.C.voix(p.t).length === 0) return 'sans voix';

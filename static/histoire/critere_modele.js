@@ -1,6 +1,6 @@
 // File: CO2/static/histoire/critere_modele.js
 // Desc: CRITÈRE D'ACCORD de la courbe orange à la cyan et contrôles CERES de 📱 — ENGENDRÉ par CO2/scripts/histoire/critere_page.js,
-//       ne pas éditer. Chaîne jugée : r153_courbe.js ; sonde : r153_controles.out.
+//       ne pas éditer. Chaîne jugée : r153_courbe.js ; sonde : r154_controles.out.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.HISTOIRE = window.HISTOIRE || {};
 window.HISTOIRE.critere = {
@@ -332,15 +332,15 @@ window.HISTOIRE.critere = {
   "lignes": [
    {
     "q": "effet nuages SW",
-    "modele": -52.96,
+    "modele": -52.77,
     "mesure": -45.56,
-    "ecart": -7.4
+    "ecart": -7.21
    },
    {
     "q": "SW réfléchi",
-    "modele": 106.74,
+    "modele": 107.02,
     "mesure": 99.1,
-    "ecart": 7.64
+    "ecart": 7.92
    },
    {
     "q": "OLR tous ciels",
@@ -350,9 +350,9 @@ window.HISTOIRE.critere = {
    },
    {
     "q": "OLR ciel clair (modèle)",
-    "modele": 261.17,
+    "modele": 261.18,
     "mesure": 266.85,
-    "ecart": -5.68
+    "ecart": -5.67
    },
    {
     "q": "effet nuages LW",

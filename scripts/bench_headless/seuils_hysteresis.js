@@ -2,7 +2,9 @@
 // Desc: MESURE des frontières du Cryogénien par dichotomie, CO₂ ET CH₄ descendus ENSEMBLE dans leurs fourchettes de la
 //       littérature (window.BENCH_LIT_BY_EPOCH_ID : x = min + s (max − min), s ∈ [0, 1], ppm d'air sec), critère
 //       « frise = clic » : l'état attendu doit tenir au CLIC FRISE sur l'époque ET à l'arrivée par la CHAÎNE DE CLICS
-//       (frise ⚫ puis tous les clics, T° et glace conservées — la chaîne du bench tictime). Dans l'ordre de la chaîne (chacune dépend des précédentes) :
+//       (frise ⚫ puis tous les clics, T° et glace conservées — la chaîne du bench tictime). Le clic frise part de l'état initial
+//       enregistré de l'époque (config/etats_chaine.js : graine et calottes de la chaîne AUX CONFIGS POSÉES) : sous le CO₂ essayé,
+//       c'est un second chemin vers le même état (un seul calcul depuis cette graine), pas l'arrivée de la chaîne essayée. Dans l'ordre de la chaîne (chacune dépend des précédentes) :
 //         F1 ☃ = ⛄ : s le plus BAS où ☃ est chaud ; vérification 🗻 → ⛄ gelé, puis ⛄ encore gelé après 💫 (voile retiré)
 //         F2 1b     : s le plus BAS où 1b est sorti (T > 0, glace < 0,1), depuis ⛄ gelé
 //         F3 🏂     : s le plus HAUT où 🏂 est gelé (T < −30, glace > 0,8)
@@ -42,7 +44,7 @@ window.__PROG__='start'; window.__SEUILS__=null; window.__ESSAIS__=[]; window.__
   };
   const clic = async () => { const key=window.CLICS.prochaineAction(), r=window.CLICS.jouer(key); if (r.passage!==null) window.CLICS.passer(r.passage);
     await api.run({ epochId: D['📜']['🗿'], animEnabled:true, precisionK: 0 }); return key; };
-  // Clic frise sur `id` : la graine de l'époque, un calcul.
+  // Clic frise sur `id` : l'état initial de l'époque, un calcul.
   const frise = async (id) => { window.CLICS.frise(id); await api.run({ epochId:id, animEnabled:false, precisionK: 0 }); return etat('frise '+id); };
   // Chaîne depuis la frise ⚫ — la même que le bench tictime et l'interface — jusqu'à l'ARRIVÉE dans `jusqua` (incluse) ;
   // arrivee(ep) = premier état vu dans ep. (v2.0 partait de 🪸 : l'état transporté différait assez pour qu'une frontière à

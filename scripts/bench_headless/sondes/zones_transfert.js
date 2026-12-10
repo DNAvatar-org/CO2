@@ -2,7 +2,7 @@
 // Desc: SONDE « un transfert par zone » : OLR = Σ_z f_z OLR_z, chaque zone du bilan méridien (EARTH.ZONES) à sa température de
 //       surface T̄ − dT_z (MERIDIEN.ecarts), avec l'humidité que la physique du modèle donne à cette température
 //       (calculateH2OParameters), contre la colonne unique de la surface moyenne et contre CERES (data/controles_mesures.js).
-//       📱 à la T mesurée (graine 📜🌡️🧮) ; ciel clair (fractions de nuages à 0) et tous ciels ; stratosphère figée (sonde).
+//       📱 à la T mesurée (milieu de la bande cyan à ▶, tC du banc) ; ciel clair (fractions de nuages à 0) et tous ciels ; stratosphère figée (sonde).
 //       Usage : python3 scripts/bench_headless/run.py scripts/bench_headless/sondes/zones_transfert.js --timeout 1800
 // Version 1.0.0
 // Date: [November 6, 2026]
@@ -11,7 +11,7 @@ window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
 (async () => { try {
     const api = window.getBilanRadiatifAPI(function () {}), D = window.DATA, C = window.CONST, M = window.CONTROLES_MESURES;
     window.CLICS.frise('📱'); await api.run({ epochId: '📱', animEnabled: false, precisionK: 0 });
-    const T0 = D['📜']['🌡️🧮'], N = window.EARTH.NUAGES, CS = D['🎚️'].CLOUD_SW, f0 = { b: CS.F_BAS, m: N.F_MOYEN, h: CS.F_HAUT };
+    const tC = window.BENCH_LIT_BY_EPOCH_ID['📱'].tC, T0 = (tC[0] + tC[1]) / 2 + window.CONST.T0_WATER, N = window.EARTH.NUAGES, CS = D['🎚️'].CLOUD_SW, f0 = { b: CS.F_BAS, m: N.F_MOYEN, h: CS.F_HAUT };
     const pin = (T) => { D['🧮']['🧮🌡️'] = T; D['🧮']['🧮🌡️⏮'] = T; D['🧮']['🧮🌡️🚩'] = T; };
     const preparer = (T) => { pin(T); window.ATM.calculateAtmosphereComposition(); window.ATM.updateAtmosphereHeightFromCurrentT();
         window.H2O._lastH2OParamsCache = null; window.H2O.calculateH2OParameters(); };

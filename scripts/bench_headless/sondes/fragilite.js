@@ -54,13 +54,13 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
  };
  const fz=G.frz||{};
  if (G.mode==='rampe') {   // une frise, puis chaque pas de Soleil repart de l'état précédent (graine et glace portées)
-   const ep=G.ep; window.CLICS.frise(ep); H['🔺⚖️🏭']=0; window.__PROG__='controle'; await api.run({ epochId:ep, animEnabled:false, precisionK:0 }); rec('controle');
+   const ep=G.ep; window.CLICS.frise(ep); window.DATA['🧮']['🌡️🌊']=null; H['🔺⚖️🏭']=0; window.__PROG__='controle'; await api.run({ epochId:ep, animEnabled:false, precisionK:0 }); rec('controle');
    for (const p of G.pert) { sF=p.s; window.__PROG__='s'+p.s; await api.run({ epochId:ep, animEnabled:false, precisionK:0 }); const r=rec('rampe s'+p.s); if (G.stop && r.T<-20) break; }
  } else if (G.mode==='frise') {
    const ep=G.ep;
-   window.CLICS.frise(ep); H['🔺⚖️🏭']=0; window.__PROG__='controle'; await api.run({ epochId:ep, animEnabled:false, precisionK:0 }); capture(); rec('controle');
+   window.CLICS.frise(ep); window.DATA['🧮']['🌡️🌊']=null; H['🔺⚖️🏭']=0; window.__PROG__='controle'; await api.run({ epochId:ep, animEnabled:false, precisionK:0 }); capture(); rec('controle');
    await installer(fz);
-   for (const p of G.pert) { sF=p.s; window.CLICS.frise(ep); H['🔺⚖️🏭']=(p.f-1)*D["📅"]['⚖️🏭']; window.__PROG__='f'+p.f+' s'+p.s;
+   for (const p of G.pert) { sF=p.s; window.CLICS.frise(ep); window.DATA['🧮']['🌡️🌊']=null; H['🔺⚖️🏭']=(p.f-1)*D["📅"]['⚖️🏭']; window.__PROG__='f'+p.f+' s'+p.s;
      await api.run({ epochId:ep, animEnabled:false, precisionK:0 }); const r=rec('f'+p.f+' s'+p.s); if (G.stop && r.T<-20) break; }
  } else {   // 🪼 : frise + 2 clics (481,965 Ma, 3261 ppm), puis le clic de 440,83 Ma au CO₂ G.ppm et au Soleil G.s
    const arrivee = 538.8 - window.TIMELINE.find((E) => E['📅'] === '🪼')['🕰'].order.slice(0, 3).reduce((a, c) => a + c['🔺⏳'], 0);

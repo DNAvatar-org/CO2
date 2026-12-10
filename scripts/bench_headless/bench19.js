@@ -1,12 +1,12 @@
 // File: CO2/scripts/bench_headless/bench19.js
-// Desc: Les 19 époques depuis leur graine (animEnabled:false), comparées à BENCH_LIT_BY_EPOCH_ID,
+// Desc: Les 19 époques depuis leur état initial (clic frise, animEnabled:false), comparées à BENCH_LIT_BY_EPOCH_ID,
 //       PUIS un tictime unique sur chaque époque qui en a un — sauf les trois hystérésis, qui n'en ont
 //       qu'un et le jouent comme événement. Le tictime reproduit le chemin du clic de l'interface
 //       (events.js → sync_panels.js) : 📿💫 += 1, getEpochDateConfig, getNoyau, puis calcul animé
 //       qui repart de l'état convergé. C'est lui qui fait basculer 🦣 (état de cycle 🔁) : sans lui,
-//       le banc ne teste que la graine.
+//       le banc ne teste que le clic frise.
 //       PUIS les PASSAGES d'hystérésis (v1.2.0) : une époque d'hystérésis est une CONFIG FRONTIÈRE,
-//       jugée sur la bascule qu'elle provoque en venant de l'époque précédente — jamais sur sa graine.
+//       jugée sur la bascule qu'elle provoque en venant de l'époque précédente — jamais sur son clic frise.
 //       Voir l'encadré « ÉPOQUES D'HYSTÉRÉSIS » dans API_BILAN/config/configTimeline.js.
 //       Écrit window.__R6__ (époques) et window.__PASSAGES__ ; window.__PROG__ suit l'avancement.
 //       Balayage : poser window.__BENCH_BARYS__ = [{ FROID: 35, CHAUD: 50 }, …] AVANT d'injecter ce script
@@ -64,9 +64,9 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
     window.CLICS.frise('🐊');
     window.__PROG__='chaîne 🐊'; await api.run({ epochId:'🐊', animEnabled:false, precisionK: 0 }); note('EOT', '🐊 frise');
     await cliquerJusqua('EOT', '🦣');
-    // CRITÈRE : FRISE = CLIC. Pour chaque hystérésis (et ⛄), la T° convergée depuis la graine (frise) doit
-    // égaler celle de l'ARRIVÉE par clic. Sinon la graine est sur la mauvaise branche, ou la config n'est
-    // pas à la frontière que le clic traverse.
+    // CRITÈRE : FRISE = CLIC. Pour chaque hystérésis (et ⛄), la T° du clic frise (état initial de l'époque : l'arrivée de la
+    // chaîne, config/etats_chaine.js) doit égaler celle de l'ARRIVÉE par clic. Sinon l'état initial enregistré n'est plus celui
+    // du moteur (relancer etats_chaine.py), ou la config n'est pas à la frontière que le clic traverse.
     for (const h of ['hysteresis 1a', '⛄', 'hysteresis 1b', '🏂', 'hysteresis 1c', 'hysteresis 2']) {
       const arr = window.__PASSAGES__.find(p => p.pct === etiquette() && p.ep === h);
       const fr  = window.__R6__.find(r => r.pct === etiquette() && r.ep === h);
@@ -75,10 +75,13 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
     }
   };
   for (const pct of barys) {
+    // Balayage : le clic frise part de l'état initial enregistré aux jauges posées (config/etats_chaine.js) ; sous d'autres
+    // jauges il n'est pas l'arrivée de leur chaîne (seule une chaîne rejouée fait foi : scripts/reglage/chaine_jauges.js).
     if (pct !== null) window.TUNING.applyTuningPayload({ baryByGroup: pct });
     for (const EP of window.TIMELINE) {
       const id=EP['📅'], lit=LIT[id];
       window.CLICS.frise(id);
+      if (pct !== null) window.DATA['🧮']['🌡️🌊'] = null;   // balayage : un équilibre, sans l'océan profond de l'an 2000 (📱)
       window.__PROG__='bench '+(pct!==null?etiquette()+' ':'')+id;
       await api.run({ epochId:id, animEnabled:false, precisionK: 0 });
       let s=api.snapshot();
