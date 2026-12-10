@@ -7,7 +7,7 @@
 // Version 1.19.0
 // Date: [December 10, 2026]
 // logs :
-//   - v1.19.0: bulle d'un point calculé en trois lignes : date et température, CO₂, glace.
+//   - v1.19.0: bulle d'un point calculé = les grandeurs de l'organigramme, une par ligne.
 //   - v1.18.0: variantes de la chaîne et chemin 🦘 retirés ; insolation en retrait (trait fin, peu opaque).
 //   - v1.17.2: survols de la violette et de la verte : le clic frise part de l'état d'arrivée de la chaîne.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -99,11 +99,19 @@
     /** Date d'un point calculé (t : années avant AN_PRESENT) : âge en Ma ou en ka, année du calendrier après l'an 0. */
     const dateTexte = (t) => (t >= 1e6 ? '−' + (t / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 3 }) + ' Ma'
         : t >= H.AN_PRESENT ? '−' + (t / 1e3).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' ka' : 'an ' + Math.round(H.AN_PRESENT - t));
-    /** Bulle d'un point calculé, une grandeur par ligne : date et température, CO₂ de l'air sec, glace (calottes et glace de
-     *  mer, en part de la MASSE d'eau : la glace de mer seule n'y pèse presque rien). */
-    const bullePoint = (p) => dateTexte(p.t) + ' · ' + p.T.toFixed(1).replace('.', ',') + ' °C' + (p.st === 'converged' ? '' : ' (⚠️ non convergé : ' + p.st + ')')
-        + '\nCO₂ ' + Math.round(p.ppm).toLocaleString('fr-FR') + ' ppm'
-        + '\nglace ' + (p.glace * 100).toFixed(1).replace('.', ',') + ' % de l\'eau';
+    /** Bulle d'un point calculé, les grandeurs de l'organigramme, une par ligne (point_modele.js) : date et température,
+     *  albédo planétaire, effet de serre (part du rayonnement de la surface retenue) ; puis nuages et glace (part couverte ×
+     *  albédo) et les gaz. */
+    const virgule = (x, n) => x.toFixed(n).replace('.', ',').replace('-', '−');
+    const concentration = (ppm) => (ppm >= 10000 ? virgule(ppm / 1e4, 1) + ' %' : ppm >= 10 ? Math.round(ppm).toLocaleString('fr-FR') + ' ppm' : virgule(ppm, 2) + ' ppm');
+    const bullePoint = (p) => dateTexte(p.t) + ' · ' + virgule(p.T, 1) + ' °C' + (p.st === 'converged' ? '' : ' (⚠️ non convergé : ' + p.st + ')')
+        + '\nalbédo ' + virgule(p.albedo * 100, 1) + ' %'
+        + '\neffet de serre ' + virgule(p.eds * 100, 1) + ' %'
+        + '\n—'
+        + '\nnuages ' + virgule(p.nuages[0] * 100, 0) + ' % × ' + virgule(p.nuages[1], 2)
+        + '\nglace ' + virgule(p.glace[0] * 100, 1) + ' % × ' + virgule(p.glace[1], 2)
+        + '\nCO₂ ' + concentration(p.ppm) + '\nH₂O ' + concentration(p.h2o) + '\nCH₄ ' + concentration(p.ch4)
+        + '\nN₂O ' + Math.round(p.n2o) + ' ppb' + '\nO₃ ' + p.o3 + ' DU';
 
     /**
      * Un modèle : un segment de biais d'un point calculé au suivant (deux points à la même date = saut vertical).

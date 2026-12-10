@@ -2,7 +2,7 @@
 # File: CO2/scripts/bench_headless/courbe_modele.py
 # Desc: Joue la chaîne de clics du modèle dans le banc headless et en garde l'historique, pour que
 #       CO2/histoire.html n'ait RIEN à recalculer au chargement. Trois modes :
-#         python3 CO2/scripts/bench_headless/courbe_modele.py          (= clics)
+#         python3 CO2/scripts/bench_headless/courbe_modele.py          (= clics ; puis les arguments de run.py : clics --hote m4)
 #             frise ⚫ puis que des tictimes, l'état arrive d'une époque à l'autre
 #             → CO2/static/histoire/courbe_modele.js        (window.HISTOIRE.modele)
 #             → _logs/courbe_clics.tsv (au fil de l'eau)
@@ -29,6 +29,7 @@
 import json, os, subprocess, sys, datetime, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'clics'
+SUITE = sys.argv[2:]   # arguments passés à run.py (--hote m4 : le calcul sur le M4, tunnel_m4.sh ouvert)
 if MODE not in ('clics', 'frise', 'saut'):
     sys.exit('mode inconnu : ' + MODE + ' (clics | frise | saut)')
 HIST = os.path.abspath(os.path.join(HERE, '..', '..', 'static', 'histoire'))
@@ -38,7 +39,8 @@ OUT_TSV = os.path.abspath(os.path.join(HERE, '..', '..', '..', '_logs', 'courbe_
 
 COLS = [('t_Ma', lambda p: '%.6g' % (p['t'] / 1e6)), ('epoque', lambda p: p['ep']), ('mode', lambda p: p['mode']),
         ('clic', lambda p: p.get('cle') or ''), ('dt_Ma', lambda p: '' if p.get('dt') is None else '%.6g' % p['dt']),
-        ('T_C', lambda p: '%.2f' % p['T']), ('glace', lambda p: '%.3f' % p['glace']), ('CO2_ppm', lambda p: '%.1f' % p['ppm']),
+        ('T_C', lambda p: '%.2f' % p['T']), ('albedo', lambda p: '%.4f' % p['albedo']), ('effet_serre', lambda p: '%.4f' % p['eds']),
+        ('glace_surface', lambda p: '%.3f' % p['glace'][0]), ('CO2_ppm', lambda p: '%.1f' % p['ppm']),
         ('T_interieur_C', lambda p: '' if p['Tint'] is None else '%.1f' % p['Tint']), ('flux_W_m2', lambda p: '%.4g' % p['geo']),
         ('P_TW', lambda p: '%.2f' % p['TW']), ('statut', lambda p: p['st']), ('etape', lambda p: p['etape'])]
 ENTETE = '# ' + MODE + ' — ' + datetime.datetime.now().isoformat(timespec='seconds') + '\n' + '\t'.join(c for c, _ in COLS) + '\n'
@@ -63,7 +65,7 @@ with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-
 lignes = []
 try:
     p = subprocess.Popen([sys.executable, '-u', os.path.join(HERE, 'run.py'), tmp, '--var', '__COURBE__',
-                          '--timeout', '10800', '--stream', '__PASSAGES__'],   # le chemin 🐾 de 🦣 est le plus long (config/clics_cyan.js)
+                          '--timeout', '10800', '--stream', '__PASSAGES__'] + SUITE,   # le chemin 🐾 de 🦣 est le plus long (config/clics_cyan.js)
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=os.path.join(HERE, '..', '..'))
     for l in p.stdout:
         if l.startswith('…'):

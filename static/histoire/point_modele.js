@@ -3,9 +3,9 @@
 //       window.DATA à la fin d'un calcul. Seule fabrique : le banc headless (scripts/bench_headless/courbe_modele.js, qui
 //       écrit courbe_modele*.js) et le banc de l'index (static/ui/bench_pilote.js, qui trace en direct dans l'onglet
 //       Histoire). Chargé avec le moteur (API_BILAN/loader/engine_manifest.js).
-// Version 1.2.0
-// - 1.2.0 : ocean, le flux de l'océan profond (chaleur stockée sur le clic).
-// Date: 2026-12-06
+// Version 1.3.0
+// - 1.3.0 : grandeurs de l'organigramme (albédo, effet de serre, nuages, glace, gaz) à la place de la part de masse de glace.
+// Date: 2026-12-10
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.HISTOIRE = window.HISTOIRE || {};
 
@@ -22,7 +22,18 @@ window.HISTOIRE.pointModele = function (etape, cle, dt, mode) {
     return {
         etape, cle, dt, mode, ep,
         T: +(D['🧮']['🧮🌡️'] - 273.15).toFixed(2),
-        glace: +(+D['💧']['🍰💧🧊']).toFixed(3),
+        // Grandeurs de l'organigramme (bulle d'Histoire) : albédo planétaire ; effet de serre = part du rayonnement de la
+        // surface (σT⁴) que l'atmosphère retient ; nuages et glace = [part couverte, albédo] (ciel couvert vu d'en haut ×
+        // albédo du ciel de nuages bas ; calottes et glace saisonnière × albédo de la glace) ; gaz : H₂O = vapeur à la surface
+        // [ppm molaires], CH₄ [ppm], N₂O [ppb], O₃ [DU].
+        albedo: +(+D['🪩']['🍰🪩📿']).toFixed(4),
+        eds: +(D['📛']['🧲📛'] / D['🧲']['🧲🌑🔼']).toFixed(4),
+        nuages: [+(+D['🪩']['🍰🪩⛅']).toFixed(3), +(+D['🪩']['🪩🍰⛅']).toFixed(2)],
+        glace: [+(+D['🪩']['🍰🪩🧊']).toFixed(3), +(+D['🪩🍰']['🪩🍰🧊']).toFixed(2)],
+        h2o: +(D['💧']['🍰🫧💧'] * D['🫧']['🧪'] / C.M_H2O * 1e6).toPrecision(4),
+        ch4: +(window.ATM.ch4KgToFraction(D['⚖️']['⚖️🐄'], D['⚖️']['⚖️🫧'], D['🫧']['🧪']) * 1e6).toPrecision(4),
+        n2o: +(D['🫧']['🍰🧪🍳'] * 1e9).toFixed(1),
+        o3: Math.round(D['🫧']['🛡'] * 1000),
         // ppm d'air SEC (comme le banc, epoch_bench_format.js)
         ppm: +(D['🫧']['🍰🫧🏭'] / C.M_CO2 / (1 / D['🫧']['🧪'] - D['💧']['🍰🫧💧'] / C.M_H2O) * 1e6).toFixed(1),
         // CO₂ injecté par les événements de l'époque, cumulé (📜🔺⚖️🏭, kg ; ⛽ 🛢 de 📱) : d'un point au suivant, ce qu'a émis le clic
