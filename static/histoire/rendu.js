@@ -4,12 +4,12 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
-// Version 1.18.0
+// Version 1.19.0
 // Date: [December 10, 2026]
 // logs :
+//   - v1.19.0: bulle d'un point calculé en trois lignes : date et température, CO₂, glace.
 //   - v1.18.0: variantes de la chaîne et chemin 🦘 retirés ; insolation en retrait (trait fin, peu opaque).
 //   - v1.17.2: survols de la violette et de la verte : le clic frise part de l'état d'arrivée de la chaîne.
-//   - v1.17.0: la courbe de la littérature est la cyan figée (rendu_cyan.js).
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
@@ -96,11 +96,20 @@
         }
     }
 
+    /** Date d'un point calculé (t : années avant AN_PRESENT) : âge en Ma ou en ka, année du calendrier après l'an 0. */
+    const dateTexte = (t) => (t >= 1e6 ? '−' + (t / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 3 }) + ' Ma'
+        : t >= H.AN_PRESENT ? '−' + (t / 1e3).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' ka' : 'an ' + Math.round(H.AN_PRESENT - t));
+    /** Bulle d'un point calculé, une grandeur par ligne : date et température, CO₂ de l'air sec, glace (calottes et glace de
+     *  mer, en part de la MASSE d'eau : la glace de mer seule n'y pèse presque rien). */
+    const bullePoint = (p) => dateTexte(p.t) + ' · ' + p.T.toFixed(1).replace('.', ',') + ' °C' + (p.st === 'converged' ? '' : ' (⚠️ non convergé : ' + p.st + ')')
+        + '\nCO₂ ' + Math.round(p.ppm).toLocaleString('fr-FR') + ' ppm'
+        + '\nglace ' + (p.glace * 100).toFixed(1).replace('.', ',') + ' % de l\'eau';
+
     /**
      * Un modèle : un segment de biais d'un point calculé au suivant (deux points à la même date = saut vertical).
      * `tirets` : motif de ctx.setLineDash ([] = trait plein).
      */
-    function courbe(ctx, M, couleur, tirets, nom) {
+    function courbe(ctx, M, couleur, tirets) {
         const v = H.vue, rayon = 3;
         const pts = M.points.slice().sort((a, b) => b.t - a.t);
         ctx.strokeStyle = couleur; ctx.lineWidth = 2; ctx.setLineDash(tirets); ctx.beginPath();
@@ -111,11 +120,7 @@
             const x = px(p.t), y = py(p.T);
             if (x < -5 || x > v.width + 5) continue;
             ctx.beginPath(); ctx.arc(x, y, rayon, 0, 2 * Math.PI); ctx.fill();
-            const pas = p.dt == null ? '' : ' (+' + (p.dt >= 1 ? p.dt.toFixed(p.dt % 1 ? 2 : 0) + ' Ma' : Math.round(p.dt * 1e6).toLocaleString('fr-FR') + ' ans') + ')';
-            zones.push({ x0: x - 5, x1: x + 5, y0: y - 5, y1: y + 5,
-                texte: nom + ' — ' + p.etape + pas + ' : T calculée ' + p.T.toFixed(1) + ' °C'
-                    + (p.st === 'converged' ? '' : ' (⚠️ non convergé : ' + p.st + ', dernière valeur)') + ', glace ' + Math.round(p.glace * 100) + ' %, CO₂ ' + Math.round(p.ppm) + ' ppm'
-                    + (p.Tint > 0 ? ' — intérieur ' + Math.round(p.Tint) + ' °C, ' + (p.geo >= 10 ? Math.round(p.geo).toLocaleString('fr-FR') : p.geo.toFixed(3)) + ' W/m² (' + p.TW.toLocaleString('fr-FR') + ' TW)' : '') });
+            zones.push({ x0: x - 5, x1: x + 5, y0: y - 5, y1: y + 5, texte: bullePoint(p) });
         }
     }
 
@@ -283,9 +288,9 @@
         // violette en tirets : l'orange se voit entre les tirets). Le centre de la cyan, en pointillés, passe
         // par-dessus les deux.
         H.dessinerCritere(ctx, px, py, zones);   // clics hors de la bande du critère (rendu_critere.js), sous l'orange : son survol reste au centre
-        courbe(ctx, H.modele, COUL.mod, [], 'Clictimes (graine = T du calcul précédent)');
-        courbe(ctx, H.modeleFrise, COUL.frise, [8, 6], 'Époques : clic frise de chaque époque, depuis l’état où la chaîne de clics y arrive (calottes portées, océan profond de l’an 2000)');
-        courbe(ctx, H.scenario, COUL.scen, [], 'Mesure de la session (clic frise : l’état où la chaîne de clics arrive à l’époque ; puis l’état du calcul précédent)');
+        courbe(ctx, H.modele, COUL.mod, []);   // chaîne de clics : chaque calcul part de l'état du précédent
+        courbe(ctx, H.modeleFrise, COUL.frise, [8, 6]);   // clic frise de chaque époque, depuis l'état où la chaîne y arrive
+        courbe(ctx, H.scenario, COUL.scen, []);   // mesures de la session
         H.dessinerCyanCentre(ctx, px, py, COUL.lit);
         H.dessinerCauses(ctx, px, py, zones);   // causes des variations du CO₂ (rendu_causes.js), par-dessus les courbes
         // Le dernier calcul de l'interface (main.js, histoire:calcul) : gros point vert cerclé, par-dessus tout.
@@ -294,8 +299,7 @@
             ctx.fillStyle = COUL.scen; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
             zones.push({ x0: x - 8, x1: x + 8, y0: y - 8, y1: y + 8,
-                texte: 'Dernier calcul — ' + p.etape + ' : T calculée ' + p.T.toFixed(1) + ' °C'
-                    + (p.st === 'converged' ? '' : ' (⚠️ non convergé : ' + p.st + ')') + ', glace ' + Math.round(p.glace * 100) + ' %, CO₂ ' + Math.round(p.ppm) + ' ppm' });
+                texte: 'Dernier calcul\n' + bullePoint(p) });
         }
         etiquettes(ctx, H.scenario, COUL.scen);   // dès 2000 : événement, CO₂ émis, T° — par-dessus le gros point
 
