@@ -5,8 +5,8 @@
 //           portées, océan profond en retard : EPOCH.🚩) ;
 //         · « T mesurée » : surface imposée au milieu de la fourchette mesurée (bande cyan à ▶, tC du banc), stratosphère
 //           laissée à son équilibre (4 transferts) — l'écart de flux y dit ce qui manque ou déborde, sans rétroaction.
-//       Ciel clair « modèle » : la MÊME atmosphère et la même surface sans leurs nuages, à comparer à CERES + correction de
-//       Kato et al. 2013 (CONTROLES_MESURES.cielClairModele) :
+//       Ciel clair « modèle » : la MÊME atmosphère et la même surface sans leurs nuages, à comparer au ciel clair de la région
+//       totale de CERES Ed4.1 (CONTROLES_MESURES.cielClairModele) :
 //         · infrarouge : transfert sous le retrait '⛅' (calculateFluxForT0, RETRAIT_COUCHE : τ des nuages à 0, profil, vapeur
 //           et stratosphère de l'état) ;
 //         · solaire : albédo au sommet du bilan méridien, Σ_z w_z A_z(Rg_z), aux albédos de surface Rg_z de l'état, colonne
