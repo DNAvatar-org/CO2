@@ -81,6 +81,7 @@
             'static/shell.js',
             'static/FPS/FPS.js',
             'static/courbes/plot_debug.js',
+            'static/courbes/rangs_melange.js',   // rangs de la k-distribution regroupés pour le tracé (avant plot.js)
             'static/courbes/plot.js',
             'static/ui/layout.js',
             'static/timeline/integrateEds.js',

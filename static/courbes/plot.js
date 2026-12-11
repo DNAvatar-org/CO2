@@ -1,7 +1,8 @@
 // ============================================================================
 // File: plot.js - Gestion du graphique avec Plotly.js
 // Desc: En français, dans l'architecture, je suis le module de visualisation graphique
-// Version 1.0.103
+// Version 1.0.104
+// - v1.0.104 (2026-12-11): rangs de la k-distribution (6,9–8,7 µm) regroupés pour le tracé (rangs_melange.js).
 // - v1.0.103 (2026-11-17): resize différé ignoré tant que le spectre n'est pas tracé (erreur Plotly _guiEditing au premier chargement).
 // - v1.0.102 (2026-11-16): canevas spectral à sa taille affichée aussi pendant le calcul, marges ramenées à sa résolution.
 // - v1.0.101 (2026-11-16): spectre dessiné à chaque cycle du calcul, frise comme tictime.
@@ -1736,6 +1737,8 @@ PLOT.updatePlot = function updatePlot(data) {
     let maxYPlanckSurfaceSol = 0;
 
     if (!data.lambda_range) return;
+    // Affichage : les rangs de la k-distribution (même longueur d'onde) regroupés en un point (rangs_melange.js).
+    data = Object.assign({}, window.RANGS_MELANGE.spectre(data), { current: data.current ? window.RANGS_MELANGE.spectre(data.current) : data.current });
 
     const lambda_range = data.lambda_range;
     const epochName = window.RUNTIME_STATE.currentEpochName;
@@ -2764,6 +2767,7 @@ window.addEventListener('calculationConverged', (event) => {
 
 // Fonction pour créer la visualisation spectrale
 PLOT.updateSpectralVisualization = function (data) {
+    if (data && data.lambda_range) data = window.RANGS_MELANGE.spectre(data);   // rangs de la k-distribution regroupés (affichage)
     // 🔒 CORRECTION : Le canvas doit TOUJOURS être visible
     // showSpectralBackground contrôle seulement si on redessine ou non (pas la visibilité)
     const canvas = document.getElementById('spectral-visualization');

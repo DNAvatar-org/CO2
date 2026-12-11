@@ -342,6 +342,10 @@
       "dest": "pages/bilan_radiatif/CO2/static/courbes/plot.js"
     },
     {
+      "src": "static/courbes/rangs_melange.js",
+      "dest": "pages/bilan_radiatif/CO2/static/courbes/rangs_melange.js"
+    },
+    {
       "src": "static/courbes/plot_debug.js",
       "dest": "pages/bilan_radiatif/CO2/static/courbes/plot_debug.js"
     },
