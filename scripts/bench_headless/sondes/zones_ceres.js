@@ -2,7 +2,9 @@
 // Desc: SONDE « le bilan au sommet zone par zone » : pour chaque zone du moteur (tropiques, 30–60°, 60–90°), le solaire réfléchi
 //       et l'infrarouge sortant, tous ciels et ciel clair, et les effets des nuages, en face de CERES EBAF Ed4.2.1 par zone
 //       (API_BILAN/data/ceres_zonal.js : climatologie zonale 2005–2015, ciel clair de la RÉGION TOTALE, la définition d'un modèle).
-//       📱 à la température mesurée (milieu de la bande cyan à ▶), stratosphère à son équilibre ; rien n'est modifié dans le moteur.
+//       📱 à la température GLOBALE mesurée (milieu de la bande cyan à ▶), stratosphère à son équilibre ; rien n'est modifié dans le
+//       moteur. Seule la moyenne globale est imposée : chaque zone reste à l'état du moteur (ses écarts méridiens, sa banquise) ;
+//       l'écart zonal juge donc aussi l'état zonal du moteur, peu aux tropiques, beaucoup aux pôles.
 //       · Solaire : l'albédo de chaque zone tel que le bilan méridien le calcule (MERIDIEN.tableColonne aux albédos de surface de
 //         la zone, colonne aux fractions de nuages de la zone), ciel clair = mêmes colonnes sans nuages ; insolation de la zone.
 //       · Infrarouge : un transfert sur la colonne de la zone seule — sa troposphère (Te.zones), sa surface (émission et vapeur à

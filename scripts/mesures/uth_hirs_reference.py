@@ -4,8 +4,11 @@
 #       vapeur d'eau à 6,7 µm, ≈ 1 480 cm⁻¹), ciel clair, ramenée au nadir et au satellite de référence NOAA-12 (CDR NOAA « IR
 #       Sounder Upper Tropospheric Humidity BT » v04r00, Shi & Bates 2011), moyenne de 2005 à 2015, par zone du moteur (0–30°,
 #       30–60°, 60–90°, hémisphères repliés, moyenne cos φ). Plus la haute troposphère est humide, plus la brillance est froide.
-#       Réponse spectrale du canal (NOAA-12) : relevée à la main sur la figure 1 du guide d'utilisation (Shi & Bates 2011),
-#       à ± 0,05 près — une incertitude de la méthode, mesurée par la sonde en la remplaçant par une fenêtre rectangulaire.
+#       Réponse spectrale du canal (NOAA-12) : relevée à la main sur la figure 1 du guide d'utilisation (Shi & Bates 2011) ;
+#       ± 0,05 annoncé, mais sur le flanc 1 445–1 465 cm⁻¹ l'écart de lecture peut atteindre 0,1 à 0,15 (courbes N06 et N12
+#       confondues sur la figure, non tranché). Le lobe vers 1 528 cm⁻¹ est réel (présent sur plusieurs courbes HIRS/2). À
+#       remplacer par la table numérique de HIRS/2 NOAA-12 (fichiers SRF NOAA/STAR ou NWP-SAF). La fenêtre rectangulaire de la
+#       sonde est un autre opérateur, pas une borne de l'erreur de lecture (elle supprime ce lobe).
 #       Écrit API_BILAN/data/uth_hirs.js (window.UTH_HIRS). Lecture par ncdump.
 #       Usage (depuis bilan_radiatif/) : python3 -I CO2/scripts/mesures/uth_hirs_reference.py
 # Version 1.0.0
@@ -56,18 +59,20 @@ print('canal 12 de HIRS, ciel clair, 2005–2015 [K] :', r, '; part des cases me
 
 donnees = {
     'source': 'NOAA CDR IR Sounder Upper Tropospheric Humidity BT v04r00 (Shi & Bates 2011, J. Geophys. Res. 116:D04108, doi 10.1029/2010JD014847), ciel clair, nadir, ramené à NOAA-12',
-    'statut': '📡',
+    'statut': 'produit dérivé (pas 📡) : radiances HIRS inter-étalonnées sur un satellite de référence (NOAA-12) ; exactitude absolue non déterminable, exactitude relative ≈ 0,1 K (C-ATBD § 4.2.2) ; le plus adapté aux tropiques (guide), surface active aux hautes latitudes',
     'periode': '2005-01 – 2015-12',
     'zones': {'trop': '0–30°', 'mid': '30–60°', 'pol': '60–90°', 'globe': 'tout le globe'},
     'couverture': couverture,
     'brillanceK': r,
-    'reponseSpectrale': {'source': 'HIRS/2 NOAA-12, canal 12, relevée sur la figure 1 du guide (Shi & Bates 2011), ± 0,05', 'cm1_rel': SRF_N12},
+    'reponseSpectrale': {'source': 'HIRS/2 NOAA-12, canal 12, relevée sur la figure 1 du guide (Shi & Bates 2011), ± 0,05 annoncé ; ± 0,1 à 0,15 sur le flanc 1 445–1 465 cm⁻¹ (courbes N06/N12 confondues)', 'cm1_rel': SRF_N12},
 }
 with open(os.path.join(RACINE, 'API_BILAN', 'data', 'uth_hirs.js'), 'w', encoding='utf-8') as f:
     f.write('// File: API_BILAN/data/uth_hirs.js\n'
             '// Desc: CONTRÔLE 🎯 PAR SATELLITE de l\'humidité de la haute troposphère : température de brillance du canal 12 de HIRS\n'
             '//       (6,7 µm), ciel clair, nadir, par zone du moteur, 2005–2015, et la réponse spectrale du canal. Jamais une entrée du\n'
             '//       calcul. ENGENDRÉ par CO2/scripts/mesures/uth_hirs_reference.py — ne pas éditer.\n'
+            '//       couverture : part des cases ayant au moins un mois valide, pas la part des mois valides (≈ 0,93 en 60–90°) ; chaque mois\n'
+            '//       calendaire est moyenné sur ses seules valeurs valides : au pôle, les mois manquants biaisent la saison.\n'
             '// Copyright 2026 DNAvatar.org - Arnaud Maignan\n'
             'window.UTH_HIRS = ' + json.dumps(donnees, ensure_ascii=False, indent=1) + ';\n')
 print('écrit : API_BILAN/data/uth_hirs.js')

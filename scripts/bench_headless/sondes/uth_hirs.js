@@ -2,16 +2,23 @@
 // Desc: SONDE « humidité de la haute troposphère vue par satellite » : la température de brillance du canal 12 de HIRS (bande de
 //       la vapeur d'eau à 6,7 µm), ciel clair, au nadir, que donne la colonne de chaque zone du moteur, en face de la mesure (CDR
 //       NOAA, API_BILAN/data/uth_hirs.js, engendré par scripts/mesures/uth_hirs_reference.py). Plus froide que la mesure : la haute
-//       troposphère du moteur est trop humide (ou trop froide : la température y est jugée par la sonde msu_amsu.js).
+//       troposphère du moteur est plus humide, plus froide (la température y est jugée par la sonde msu_amsu.js), OU échantillonnée
+//       autrement (ciel clair contre pixels clairs, colonne zonale moyenne contre pixels hétérogènes : la brillance varie à peu
+//       près comme ln UTH, la moyenne d'un champ hétérogène est plus chaude que la brillance de sa colonne moyenne).
 //       · colonne de chaque zone seule (comme sondes/zones_ceres.js : parts de zone 1 / 0 / 0 le temps du transfert, écarts de
 //         surface décalés pour que chaque zone garde la sienne), nuages retirés (retrait '⛅') ;
 //       · NADIR : la diffusivité du transfert (EARTH.DIFFUSIVITE, 1,66 : le flux d'un demi-espace) mise à 1 le temps du transfert —
 //         le même schéma rend alors π × la luminance au nadir ; la brillance au flux (1,66) est donnée aussi, pour mémoire ;
 //       · brillance : la température T telle que Σ R(ν_j) πB(λ_j, T) Δλ_j = Σ R(ν_j) F_j sur les points de la grille, R la réponse
 //         spectrale du canal, Δλ_j la largeur de chaque point lue sur l'émission de la surface (earth_flux = πB(T_s) Δλ_j) ;
-//         incertitude de la réponse relevée sur une figure : la même brillance avec une fenêtre rectangulaire 1 440–1 520 cm⁻¹.
+//         pour comparaison, la même brillance avec une fenêtre rectangulaire 1 440–1 520 cm⁻¹ : un AUTRE opérateur, pas une
+//         borne de l'erreur de lecture de la réponse (la fenêtre supprime le lobe réel vers 1 530 cm⁻¹ ; la lecture de la figure
+//         peut s'écarter de 0,1 à 0,15 sur le flanc 1 445–1 465 cm⁻¹).
 //       ⚠️ Le satellite ne voit que les pixels clairs, plus secs que la moyenne : sa brillance est plus CHAUDE que celle d'un ciel
-//       clair de modèle (nuages retirés de toutes les colonnes) — de l'ordre du kelvin (de mémoire, à vérifier).
+//       clair de modèle (nuages retirés de toutes les colonnes) — John et al. 2011 (JGR 116:D14108, doi 10.1029/2010JD015355) :
+//       environ −9 %HR, série tropicale QUOTIDIENNE (extrait, article non ouvert ; le CDR est mensuel et son tri des nuages
+//       n'est pas forcément celui simulé) ; en K du canal 12 : non converti, plausiblement plusieurs K ;
+//       le biais de colonne moyenne s'y ajoute (de l'ordre de 2 K, estimé, non sourcé).
 //       Points de la grille spectrale : window.__POINTS__ (obligatoire ; 10 000 conseillé).
 //       Usage : (echo "window.__POINTS__=10000;"; cat scripts/bench_headless/sondes/uth_hirs.js) > u.js
 //               python3 scripts/bench_headless/run.py u.js --var __R__ --timeout 1800

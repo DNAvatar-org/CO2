@@ -1,12 +1,16 @@
 // File: CO2/scripts/bench_headless/sondes/msu_amsu.js
 // Desc: SONDE « troposphère vue par satellite » : les températures de brillance micro-ondes MSU/AMSU que donnerait le profil du
-//       moteur, par zone (tropiques, latitudes moyennes, pôles) et pour le globe, en face des mesures absolues UAH v6.1 et RSS
-//       v4.0 (API_BILAN/data/msu_amsu.js, engendré par scripts/mesures/msu_amsu_reference.py). T_b = poids de la surface × T_s +
-//       Σ poids de couche × T(p), poids RSS rapportés à la pression ; LT = combinaison UAH de MT, TP, LS.
-//       Profil de chaque zone : sa troposphère (RADIATIVE.temperatureEnvironnement, Te.zones) jusqu'à la tropopause de la colonne,
-//       la stratosphère du modèle au-dessus (une seule pour la planète), pression hydrostatique de la zone.
+//       moteur, par zone (tropiques, latitudes moyennes, pôles) et pour le globe, en face des valeurs absolues UAH v6.1 et RSS
+//       v4.0 (API_BILAN/data/msu_amsu.js, engendré par scripts/mesures/msu_amsu_reference.py) : produits dérivés de radiances
+//       inter-étalonnées, absolu sans exactitude publiée. T_b = poids de la surface × T_s + Σ poids de couche × T(p), poids RSS
+//       rapportés à la pression ; LT = combinaison UAH de MT, TP, LS, donc redondante avec eux
+//       (pas un quatrième écart indépendant).
+//       Profil de chaque zone : sa troposphère (RADIATIVE.temperatureEnvironnement, Te.zones) jusqu'à SA tropopause, puis la pile
+//       de stratosphère de la zone (RADIATIVE.stratoZone), pression hydrostatique de la zone.
 //       📱 à la température mesurée (milieu de la bande cyan à ▶), stratosphère à son équilibre.
-//       Précision de la méthode (mêmes poids appliqués à CIRA-86) : ≈ 1,5 K sur LT, MT, LS ; 2,3 à 3,5 K sur TP.
+//       Biais de la méthode (mêmes poids appliqués à CIRA-86, CIRA − UAH, tropiques et 30–60° seulement, aucun contrôle au pôle) :
+//       de signe constant sur MT (+0,9 à +1,5 K) et TP (+2,3 à +3,5 K) ; LT −0,5 / +1,1, LS +1,1 / −0,6. CIRA-86 précède le
+//       refroidissement de LS par l'ozone : le contrôle LS en est biaisé.
 //       Usage : python3 scripts/bench_headless/run.py scripts/bench_headless/sondes/msu_amsu.js --var __R__ --timeout 900
 // Version 1.1.0 — stratosphère : la pile de chaque zone (RADIATIVE.stratoZone).
 // Date: [December 11, 2026]
@@ -63,6 +67,8 @@ window.__PROG__ = 'start'; window.__R__ = null; window.__ERR__ = null;
     };
     const canaux = (col, Ts) => {
         const t = {};
+        // part de mer 0,71 (poids de mer à 8 m/s) appliquée à TOUTES les zones, pôle compris (banquise, neige, plateau à 2,5–3 km) :
+        // au pôle, MT et LT ne sont pas jugés par cet opérateur (aucun contrôle CIRA-86 non plus).
         for (const c of ['MT', 'TP', 'LS']) t[c] = M.fractionMer * brillance(c, 'mer', col, Ts) + (1 - M.fractionMer) * brillance(c, 'terre', col, Ts);
         t.LT = M.combinaisonLT.MT * t.MT + M.combinaisonLT.TP * t.TP + M.combinaisonLT.LS * t.LS;
         return t;

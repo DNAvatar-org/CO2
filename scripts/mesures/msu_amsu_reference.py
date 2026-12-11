@@ -8,7 +8,9 @@
 #         · RSS v4.0, canal TMT, cartes mensuelles absolues moyennées sur 1991–2020 : l'écart à UAH MT est l'incertitude de la
 #           référence (deux équipes, mêmes instruments) ;
 #         · fonctions de poids RSS (atmosphère standard US, humidité de surface 70 %) : poids par couche rapportés à la PRESSION,
-#           poids de la surface sur mer et sur terre.
+#           poids de la surface sur mer (vent 8 m/s) et sur terre. Ce sont les poids des PRODUITS RSS (combinaison de visées
+#           que la notice ne documente pas ; rayonnement réfléchi traité par une approximation propre à RSS), pour une seule
+#           atmosphère ; leur usage pour l'ère AMSU n'est pas documenté.
 #       Contrôle de la méthode : les mêmes poids appliqués aux profils mesurés de CIRA-86 (zonal_annuel.json) doivent redonner
 #       les températures de brillance des satellites.
 #       Écrit API_BILAN/data/msu_amsu.js (window.MSU_AMSU). Lecture du netCDF par ncdump, sans bibliothèque.
@@ -149,7 +151,7 @@ for c in POIDS:
 
 donnees = {
     'source': 'UAH v6.1 (Spencer, Christy & Braswell 2017, Asia-Pac. J. Atmos. Sci. 53:121), cycle annuel 19%s–20%s ; RSS v4.0 TMT (Mears & Wentz 2016, J. Climate 29:3629), 1991–2020 ; fonctions de poids RSS (atmosphère standard US)' % (base[0][:2], base[1][1:3]),
-    'statut': '📡',
+    'statut': "produit dérivé (pas 📡) : radiances MSU/AMSU inter-étalonnées d'un satellite à l'autre ; absolu (fichiers tXmonacg) sans exactitude publiée, qui dépend d'une constante choisie (Tw0 = 280 K, Spencer et al. 2017 éq. 2) ; étalonnage absolu à quelques dixièmes de K près entre satellites",
     'zones': {'trop': '0–30°', 'mid': '30–60°', 'pol': '60–82,5° (au-delà : hors de la couverture)', 'globe': '82,5° S – 82,5° N'},
     'combinaisonLT': {'MT': round(float(coef[0]), 4), 'TP': round(float(coef[1]), 4), 'LS': round(float(coef[2]), 4), 'ecartK': round(ecart_lt, 3)},
     'fractionMer': FRACTION_MER,
@@ -163,7 +165,10 @@ donnees = {
 with open(SORTIE, 'w', encoding='utf-8') as f:
     f.write('// File: API_BILAN/data/msu_amsu.js\n'
             '// Desc: CONTRÔLE 🎯 PAR SATELLITE de la troposphère et de la basse stratosphère : températures de brillance micro-ondes\n'
-            '//       MSU/AMSU absolues par zone (UAH v6.1 ; RSS v4.0 pour TMT) et fonctions de poids RSS rapportées à la pression.\n'
+            '//       MSU/AMSU absolues par zone (UAH v6.1 ; RSS v4.0 pour TMT) et fonctions de poids RSS rapportées à la pression :\n'
+            '//       poids des PRODUITS RSS (combinaison de visées non documentée dans la notice), une seule atmosphère (US standard,\n'
+            '//       HR 70 %), mer à vent de 8 m/s. La sonde applique la part de mer 0,71 à toutes les zones : au pôle (banquise, neige,\n'
+            '//       plateau), MT et LT ne sont pas jugés par cet opérateur.\n'
             '//       T_b = poids de la surface × T_s + Σ poids de couche × T(p) ; LT = combinaison de MT, TP, LS (coefficients retrouvés\n'
             '//       sur les cartes UAH). Jamais une entrée du calcul. ENGENDRÉ par CO2/scripts/mesures/msu_amsu_reference.py — ne pas éditer.\n'
             '// Copyright 2026 DNAvatar.org - Arnaud Maignan\n'

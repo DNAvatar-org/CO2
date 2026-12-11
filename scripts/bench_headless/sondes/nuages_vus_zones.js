@@ -7,7 +7,8 @@
 //       Pour séparer les causes : τ PROPRE de chaque étage (la zone avec ce seul étage, les autres à zéro : ce qu'il hérite des
 //       couches du dessous en sort), les trois classes de τ d'ISCCP par étage, a·R̄ (quantité × réflectance moyenne, ce que
 //       pèse le solaire), et les hauts revus avec la classe DARDAR 0,01–0,03 retirée et les autres renormalisées (GOCCP ne
-//       détecte pas sous τ ≈ 0,03 : Chepfer et al. 2010 § 3c ; la fraction des hauts est celle de GOCCP). Ne juger ni τ des
+//       détecte pas sous τ ≈ 0,03 : Chepfer et al. 2010 § 3c, seuil calculé pour une couche d'eau homogène de 250–500 m,
+//       généralisé par l'article aux nuages semi-transparents ; la fraction des hauts est celle de GOCCP). Ne juger ni τ des
 //       bas tropicaux d'ISCCP (biaisé bas, ECHECS) ni les τ polaires (biaisés haut sur la glace).
 //       Usage : python3 -I scripts/bench_headless/run.py scripts/bench_headless/sondes/nuages_vus_zones.js --var __R__
 // Version 1.1.0

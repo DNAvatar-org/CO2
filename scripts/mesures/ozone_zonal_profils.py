@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # File: CO2/scripts/mesures/ozone_zonal_profils.py
 # Desc: PROFILS D'OZONE MESURÉS PAR ZONE DU MOTEUR, pour data/ozone_zonal.js :
-#         · rapport de mélange annuel de McPeters & Labow 2012 (JGR 117:D10303 ; sondes sous ~100–50 hPa, Aura MLS au-dessus),
+#         · rapport de mélange annuel de McPeters & Labow 2012 (JGR 117:D10303 ; ozone 1988–2010 ; ozonosondes seules sous
+#           320 hPa au-delà de 40° de latitude et sous 156 hPa en deçà, Aura MLS v3.3 seul au-dessus de 101 hPa, resp. 49 hPa,
+#           raccord linéaire entre les deux, notice GES DISC O3CLIM_ML_SEASONAL),
 #           bandes de 10° moyennées par aire dans 0–30°, 30–60°, 60–90° (hémisphères repliés), aux 66 niveaux z* = 16 log10(1013/p) ;
 #           un zéro du fichier (niveau sous le sol, Antarctique) est une absence, pas une mesure ;
 #         · colonne de chaque zone (fichier DU/km) ;

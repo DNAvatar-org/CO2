@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 # File: CO2/scripts/mesures/circulation_residuelle.py
-# Desc: CIRCULATION RÉSIDUELLE MESURÉE (Brewer-Dobson et branche peu profonde) : vitesse verticale résiduelle des équations
-#       eulériennes transformées (TEM, Andrews, Holton & Leovy 1987, éq. 3.5.1–3.5.2), en coordonnées de pression, depuis les
+# Desc: CIRCULATION RÉSIDUELLE CALCULÉE (Brewer-Dobson et branche peu profonde ; diagnostic TEM de second ordre sur une
+#       réanalyse, 💻, pas une mesure) : vitesse verticale résiduelle des équations
+#       eulériennes transformées (TEM, Andrews, Holton & Leovy 1987, numéros d'équation non vérifiés ; même forme en pression
+#       que Seviour et al. 2012 éq. 1b et Abalos et al. 2015 éq. 1), en coordonnées de pression, depuis les
 #       vents méridiens et températures QUOTIDIENS de la réanalyse NCEP/NCAR (Kalnay et al. 1996), 2008–2010 :
-#         [ω] de la continuité de [v] (ω = 0 au sommet, 10 hPa), le flux de chaleur des tourbillons [v'θ'] (écarts à la moyenne
-#         zonale, chaque jour), la stabilité ∂[θ]/∂p (moyenne des trois ans) :
+#         [ω] de la continuité de [v] (ω = 0 au sommet, 10 hPa : condition de bord, non mesurée ; les niveaux de 10 à 30 hPa en
+#         portent l'artefact, et omettre la montée réelle à 10 hPa diminue m tropical), le flux de chaleur des tourbillons [v'θ']
+#         (écarts à la moyenne zonale, chaque jour ; sur des MOYENNES quotidiennes de 4 analyses : la covariance infra-journalière
+#         est perdue), la stabilité ∂[θ]/∂p (moyenne des trois ans) :
 #           ω* = [ω] + (1/(a cos φ)) ∂/∂φ (cos φ [v'θ'] / ∂[θ]/∂p)
 #         flux de masse vers le HAUT par unité d'aire m = −ω*/g [kg m⁻² s⁻¹], moyenne annuelle, par zone du moteur (0–30°, 30–60°,
 #         60–90°, hémisphères repliés, cos φ) et par niveau de 300 à 10 hPa.
-#       CONTRÔLES : la moyenne d'aire de m à chaque niveau (≈ 0 : ce qui monte redescend) ; le débit montant des tropiques
+#       CONTRÔLES : la moyenne d'aire de m à chaque niveau (≈ 0 : ce qui monte redescend — vrai par construction, continuité
+#       plus divergence du terme des tourbillons : un contrôle du code, pas un test de la physique) ; le débit montant des tropiques
 #       (entre les latitudes où m change de signe) à 100 et 70 hPa contre les publications (Seol & Yamazaki 1999 : 1,018e10 kg/s à
 #       100 hPa ; Seviour et al. 2012 : 5,9e9 kg/s à 70 hPa).
 #       Lecture des fichiers par h5dump en binaire (pas de bibliothèque netCDF). Écrit API_BILAN/data/circulation_residuelle.js.
@@ -81,6 +86,7 @@ def d_dp(f):
     return np.gradient(f, p, axis=0)
 
 # [ω] de la continuité : ∂[ω]/∂p = −(1/(a cos φ)) ∂([v] cos φ)/∂φ, ω = 0 au niveau le plus haut (10 hPa), intégré vers le bas.
+# Condition de bord NON mesurée : biais de bord de 10 à 30 hPa (m tropical trop faible, masse fermée entre 30–60° et pôles).
 div = -d_dphi(V * cos) / (A * np.where(np.abs(cos) < 1e-6, np.nan, cos))
 ordre = np.argsort(p)                                            # du haut (petit p) vers le bas
 omega = np.zeros_like(V)

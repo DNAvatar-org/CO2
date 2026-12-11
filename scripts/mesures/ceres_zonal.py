@@ -4,6 +4,10 @@
 #       moyenne cos φ) et du globe, sur juillet 2005 – juin 2015 (la décennie de référence de CERES) : flux au sommet tous ciels
 #       et ciel clair, flux solaire, paramètres de nuages. Chaque variable présente dans le fichier est traitée ; le ciel clair
 #       de la RÉGION TOTALE (toa_*_clr_t_mon, la définition d'un modèle) l'est s'il s'y trouve.
+#       Limite : la même moyenne arithmétique (longitude, mois, cos φ) sert aux flux et aux propriétés des nuages ; pour
+#       cldtau (τ de jour) et cldpress, elle n'est PAS pondérée par la fraction nuageuse, et τ n'est pas moyenné en log comme
+#       dans EBAF (Loeb et al. 2018 p. 905) : ces deux variables ne sont ni le τ / la pression de zone d'EBAF, ni comparables
+#       à ISCCP ou au moteur (indicatives seulement).
 #       Lecture par ncdump au fil de l'eau (aucune bibliothèque netCDF, 20 millions de valeurs par variable).
 #       Second fichier, CERES EBAF Ed4.2.1 (sommet et surface), climatologie ZONALE des mêmes dix ans : il porte le ciel clair
 #       de la région totale (ztoa_*_clr_t_clim) et les effets des nuages calculés avec lui (ztoa_cre_*_clim) — moyenne annuelle
@@ -116,7 +120,7 @@ for nom, r in list(resultat.items()) + list(climat.items()):
 
 donnees = {
     'source': 'CERES EBAF-TOA Edition 4.2.1 (NASA LaRC ; Loeb et al. 2018, J. Climate 31:895), moyennes mensuelles 1° × 1°',
-    'statut': '📡',
+    'statut': '📡 flux *_all (tous ciels) ; *_clr_c : ciel clair des empreintes sans nuages (masque MODIS) ; 💻 *_clr_t et ztoa_cre_* : ciel clair de la région totale, ajustement ΔC calculé sur réanalyse (Loeb et al. 2020) ; inversé : cld* (algorithme nuageux CERES-MODIS)',
     'periode': '2005-07 – 2015-06',
     'zones': {'trop': '0–30°', 'mid': '30–60°', 'pol': '60–90°', 'globe': 'tout le globe'},
     'variables': resultat,
