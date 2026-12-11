@@ -41,10 +41,10 @@ window.__PROG__ = 'start'; window.__R__ = null; window.__ERR__ = null;
 
     // ── Solaire par zone ────────────────────────────────────────────────────────────────────────────────────────────────
     const S = D['☀️']['🧲☀️🎱'], A = D['🪩']['🍰🪩📿'], md = window._hystDiag.meridien, eps = D['📜']['⚾'];
-    const Q = MER.quadratureMu(eps), w = MER.poidsInsolation(eps), s = SO.facteurRayleigh(), u = SO.colonneOzone();
+    const Q = MER.quadratureMu(eps), w = MER.poidsInsolation(eps), s = SO.facteurRayleigh();
     const col = MER.colonnesZones(RAD.colonneNuageuse()), clair = {};
     for (const k in col) clair[k] = Object.assign({}, col[k], { fBas: 0, fMoyen: 0, fHaut: 0 });
-    const tTous = MER.tableColonne(col, Q, s, u), tClair = MER.tableColonne(clair, Q, s, u);
+    const tTous = MER.tableColonne(col, Q, s), tClair = MER.tableColonne(clair, Q, s);
     const solaire = {}, swTous = {}, swClair = {};
     let somme = 0;
     for (const z of Z) {

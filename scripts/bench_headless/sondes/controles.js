@@ -38,9 +38,9 @@ window.__PROG__ = 'start'; window.__R6__ = []; window.__ERR__ = null;
         const vu = window.NUAGES_ISCCP.vusDenHaut(window.RADIATIVE.colonneNuageuse());   // vue ISCCP de CET état (🪩👁 n'est posé qu'en fin de calcul)
         // Ciel clair solaire : l'albédo méridien de l'état (meridien.A, puis voile) recalculé à ses Rg de zone, avec et sans nuages.
         const md = window._hystDiag.meridien, eps = D['📜']['⚾'], MER = window.MERIDIEN, SO = window.SOLAIRE;
-        const Q = MER.quadratureMu(eps), w = MER.poidsInsolation(eps), s = SO.facteurRayleigh(), u = SO.colonneOzone();
+        const Q = MER.quadratureMu(eps), w = MER.poidsInsolation(eps), s = SO.facteurRayleigh();
         const albedoMeridien = (col) => {
-            const t = MER.tableColonne(col, Q, s, u);
+            const t = MER.tableColonne(col, Q, s);
             let a = 0;
             for (const z in t) a += w[z] * t[z].A(md.Rg[z]);
             return window.applyVeilToPlanetaryAlbedo01(a);

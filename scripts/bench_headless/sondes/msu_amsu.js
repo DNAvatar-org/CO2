@@ -8,7 +8,7 @@
 //       📱 à la température mesurée (milieu de la bande cyan à ▶), stratosphère à son équilibre.
 //       Précision de la méthode (mêmes poids appliqués à CIRA-86) : ≈ 1,5 K sur LT, MT, LS ; 2,3 à 3,5 K sur TP.
 //       Usage : python3 scripts/bench_headless/run.py scripts/bench_headless/sondes/msu_amsu.js --var __R__ --timeout 900
-// Version 1.0.0
+// Version 1.1.0 — stratosphère : la pile de chaque zone (RADIATIVE.stratoZone).
 // Date: [December 11, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R__ = null; window.__ERR__ = null;
@@ -30,11 +30,18 @@ window.__PROG__ = 'start'; window.__R__ = null; window.__ERR__ = null;
     // Colonne du transfert et profils de zone
     const z = D['📊'].z_range, pr = R.profilAtmosphere(z), LOI = R.loiAdiabatique();
     const Tcol = pr.couches.map((c) => c.T), Pcol = pr.couches.map((c) => c.n_air * C.BOLTZMANN_KB * c.T);
-    const T_strato = Math.min(D['🫧']['🌡️🫧🛩'][0], T_mes);
-    const Te = R.temperatureEnvironnement(T_mes, R.fractionVapeurSurface(LOI), Pcol[0], T_strato, z[z.length - 1]);
+    const TtZones = Object.fromEntries(window.EARTH.ZONES.map((zn) => [zn.cle, R.stratoZone(zn.cle, 0)]));
+    const Te = R.temperatureEnvironnement(T_mes, R.fractionVapeurSurface(LOI), Pcol[0], TtZones, z[z.length - 1]);
     const Mair = D['🫧']['🧪'];
     const colonne = (zn) => {                                       // { p, T } de la zone aux niveaux z
-        const T = z.map((zi, i) => (zi < Te.zStrato ? zn.T(zi) : Tcol[i])), p = [Pcol[0]];
+        // au-dessus de SA tropopause : la pile de stratosphère de LA ZONE, couche par couche (parts de la tranche, indices iz·K + k)
+        const K = R.N_STRATES, iz = window.EARTH.ZONES.findIndex((x) => x.cle === zn.cle);
+        const strat = (c) => {
+            let s = 0, w = 0;
+            c.strates.forEach((ks, m) => { if (Math.floor(ks / K) === iz) { s += c.parts[m] * R.stratoZone(zn.cle, ks % K); w += c.parts[m]; } });
+            return s / w;
+        };
+        const T = z.map((zi, i) => (zi < zn.zStrato ? zn.T(zi) : strat(pr.couches[i]))), p = [Pcol[0]];
         for (let i = 1; i < z.length; i++) p.push(p[i - 1] * Math.exp(-LOI.g * Mair * (z[i] - z[i - 1]) / (R_GAZ * 0.5 * (T[i] + T[i - 1]))));
         return { p: p, T: T };
     };
@@ -79,6 +86,7 @@ window.__PROG__ = 'start'; window.__R__ = null; window.__ERR__ = null;
         }
     }
     window.__R__ = { T_surface_C: r2(T_mes - C.T0_WATER), moyenneDesZones_C: r2(Tmoy0 - C.T0_WATER), tropopauseColonne_km: r2(Te.zStrato / 1000),
-        stratosphere_K: D['🫧']['🌡️🫧🛩'].map((x) => r2(x)), zones: zones, lignes: lignes, controleCira86: M.controleCira86 };
+        stratosphere_K: D['🫧']['🌡️🫧🛩'].map((x) => r2(x)),
+        stratoZones: window._hystDiag.stratoZones.map((sz) => ({ cle: sz.cle, T: sz.T.map(r2), m: sz.m.map((x) => +x.toExponential(2)), H_Kj: sz.H_Kj.map((x) => +x.toFixed(3)) })), zones: zones, lignes: lignes, controleCira86: M.controleCira86 };
     window.__PROG__ = 'done';
 } catch (e) { window.__ERR__ = String(e && e.stack || e); window.__PROG__ = 'error'; } })(); 'x'
