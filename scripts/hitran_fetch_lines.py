@@ -15,7 +15,7 @@ Usage: depuis la racine du projet CO2:
 
 Sortie: static/data/hitran_lines_CO2.json, hitran_lines_H2O.json, hitran_lines_CH4.json
 Chaque fichier contient un tableau de lignes: nu, sw, elower, gamma_air, gamma_self, n_air, delta_air.
-Réf. doc/HITRAN.txt, doc/PLAN_HITRAN_CROSS_SECTIONS.md.
+Réf. doc/HITRAN.txt, doc/archive/PLAN_HITRAN_CROSS_SECTIONS.md.
 """
 
 import json
@@ -29,7 +29,7 @@ except ImportError:
     print("[hitran_fetch_lines] hapi non trouvé. Installer: pip install hitran-api")
     sys.exit(1)
 
-# Bandes wavenumber (cm-1) pour LW / bandes clés (doc/PLAN_HITRAN_CROSS_SECTIONS.md)
+# Bandes wavenumber (cm-1) pour LW / bandes clés (doc/archive/PLAN_HITRAN_CROSS_SECTIONS.md)
 BANDS = {
     "CO2": [(100, 850), (850, 2500)],                       # 15 µm ; 10,4 / 9,4 µm (fenêtre) et 4,3 µm (2026-10-13)
     "H2O": [(100, 850), (850, 1200), (1200, 2000)],         # 17 µm ; FENÊTRE 8–12 µm (2026-10-13) ; 6,3 µm

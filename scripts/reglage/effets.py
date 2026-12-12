@@ -7,9 +7,9 @@
 #       clics et la moyenne des ΔT de 2000 et 2025 : un ordre de grandeur seulement — la réponse n'est pas linéaire et les
 #       jauges d'un groupe ne s'additionnent pas (REGLAGE § 3).
 #       --table : une ligne par chaîne du cache (toutes), les mêmes grandeurs en valeur et non en écart (seul, sans --json).
-#       Usage : python3 -I effets.py [--ref 17,17,17,45,45,45,45,70,70] [--json sortie.json]   |   python3 -I effets.py --table
-# Version 1.0.0
-# Date: [December 09, 2026]
+#       Usage : python3 -I effets.py [--ref 17,17,17,45,45,45,60,60] [--json sortie.json]   |   python3 -I effets.py --table
+# Version 1.0.1 — --ref par défaut : 8 jauges, 17/45/60.
+# Date: [December 12, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, glob, json, os, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,7 +42,7 @@ def resume(C):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--ref', default='17,17,17,45,45,45,45,70,70')
+    ap.add_argument('--ref', default='17,17,17,45,45,45,60,60')
     ap.add_argument('--json')
     ap.add_argument('--table', action='store_true')
     a = ap.parse_args()
