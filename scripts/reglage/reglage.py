@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # File: CO2/scripts/reglage/reglage.py
-# Desc: RÉGLAGE AUTONOME des jauges de flou scientifique (FINE_TUNING_BOUNDS : 3 FROID, 3 CHAUD, 2 SUBTIL), chacune sur sa
+# Desc: RÉGLAGE AUTONOME des 9 jauges de flou scientifique (FINE_TUNING_BOUNDS : 3 FROID, 4 CHAUD, 2 SUBTIL), chacune sur sa
 #       plage mesurée (0–100 %), pour que la chaîne orange ⚫ → 2025 suive la cyan au mieux, au voisinage du réglage actuel.
 #       Ce qu'on minimise : le SCORE du critère (CO2/scripts/cyan/critere/critere.js, API_BILAN/doc/CHI2.md), plus 100 par
 #       porte fermée, plus un rappel vers le départ (λ, échelle 25 %) : on cherche le point PROCHE, pas un autre modèle.
@@ -19,14 +19,14 @@
 #       colonne libre) ; la recherche s'arrête, sur le point courant, dès que le meilleur essai gagne moins de 0,3.
 #       Colinéarité : le cosinus des colonnes libres est affiché ; --figer laisse des jauges à leur départ (aucune chaîne jouée
 #       pour elles), pour ne pas déplacer plusieurs jauges que le critère ne départage pas.
-#       Chaque chaîne est gardée dans _cache/ (clé = les % des jauges) : relancer reprend là où on s'était arrêté.
+#       Chaque chaîne est gardée dans _cache/ (clé = les 9 %) : relancer reprend là où on s'était arrêté.
 #       Usage : python3 -I reglage.py [--iterations 4] [--m1 2] [--m4 2] [--figer CLÉ,CLÉ] [--groupes] [--jacobienne] [--points …]
-#       --points "17,17,…;25,25,…" : joue et juge ces points (un % par jauge, dans l'ordre des jauges), sans recherche.
+#       --points "17,17,…;25,25,…" : joue et juge ces points (les 9 %, dans l'ordre des jauges), sans recherche.
 #       --groupes : les jauges d'un même groupe (FROID, CHAUD, SUBTIL) bougent ensemble, comme dans le moteur (baryByGroup).
 #       --jacobienne : s'arrête après la jacobienne et ses cosinus (l'effet de chaque jauge), sans jouer de pas.
 #       Sorties : _journal/reglage.tsv (une ligne par chaîne), _journal/etat.json (meilleur point), stdout.
-# Version 2.6.1 — textes : 8 jauges (seuil du lidar retiré de CHAUD).
-# Date: [December 12, 2026]
+# Version 2.6.0
+# Date: [December 09, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, concurrent.futures as cf, hashlib, json, math, os, re, subprocess, sys, tempfile, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -219,7 +219,7 @@ def main():
     ap.add_argument('--m1', type=int, default=2); ap.add_argument('--m4', type=int, default=2)
     ap.add_argument('--figer', default='', help='jauges laissées à leur départ, séparées par des virgules (raison : REGLAGE § 2)')
     ap.add_argument('--groupes', action='store_true', help='les jauges d\'un groupe bougent ensemble (FROID, CHAUD, SUBTIL)')
-    ap.add_argument('--points', default='', help='points à jouer et juger, sans recherche : un %% par jauge, séparés par des virgules, les points par des points-virgules')
+    ap.add_argument('--points', default='', help='points à jouer et juger, sans recherche : les 9 %% séparés par des virgules, les points par des points-virgules')
     ap.add_argument('--jacobienne', action='store_true', help='jacobienne seule : aucun pas joué')
     a = ap.parse_args()
     import queue

@@ -1,15 +1,15 @@
 // File: CO2/scripts/reglage/chaine_jauges.js
-// Desc: Chaîne de clics ⚫ → 2025 (comme bench_headless/courbe_modele.js, mode clics) avec les jauges de flou réglées UNE PAR UNE
+// Desc: Chaîne de clics ⚫ → 2025 (comme bench_headless/courbe_modele.js, mode clics) avec les 9 jauges de flou réglées UNE PAR UNE
 //       (window.__JAUGES__ = { clé de FINE_TUNING_BOUNDS : % }, posé par reglage.py). Chaque point porte aussi les masses de gaz
 //       et, pour les époques qui déclarent des bornes 🔒, les gaz hors fourchette. Du Quaternaire à aujourd'hui, l'état des glaces par bande. Arrêt au premier clic gelé là où la porte 2
 //       du critère l'interdit (window.__GEL__ = { seuil, interdit : dates }, posé par reglage.py). Écrit window.__COURBE__.
-// Version 1.3.1 — textes : jauges lues dans FINE_TUNING_BOUNDS.
-// Date: [December 12, 2026]
+// Version 1.3.0
+// Date: [December 09, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
 (async () => { try {
   const api = window.getBilanRadiatifAPI(function () {}), D = window.DATA, J = window.__JAUGES__, GEL = window.__GEL__;
-  // Les jauges (FINE_TUNING_BOUNDS), chacune sur sa plage mesurée (0 % → min, 100 % → max), comme tuning.js mais clé par clé. MÊME écriture
+  // Les 9 jauges, chacune sur sa plage mesurée (0 % → min, 100 % → max), comme tuning.js mais clé par clé. MÊME écriture
   // que tuning.js (interpolate : × (p / 100)) : un bit d'écart sur une jauge déplace la chaîne (REGLAGE § 2.1). Les chaînes du
   // réglage du 8 décembre (_cache_formule_1.1/) ont été jouées avec « × p / 100 ».
   for (const t of window.FINE_TUNING_BOUNDS.targets) {
