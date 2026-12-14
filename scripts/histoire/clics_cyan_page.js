@@ -29,10 +29,14 @@
 //       sauf le CO₂ de PhanDA, une PRESSION PARTIELLE (pCO₂ en µatm écrite « ppm » à 1 atm : phytane, bore, alcénones par la loi
 //       de Henry, réservoir de COPSE en PAL ; Judd et al. 2024, Witkowski et al. 2018, Bergman et al. 2004) : sa masse est celle
 //       qui donne p_CO₂ = x_PhanDA × P_1atm à la pression de l'air sec de l'époque, P_1atm étant celle de l'air sec de 📱 (moteur).
-//       Aussi la racine de chaque époque à CO₂ PhanDA (window.CLICS_CYAN_RACINES, lue par configTimeline.js), et le CH₄ [kg] des
-//       racines à CH₄ de 🚂 (window.CLICS_CYAN_RACINES_CH4).
-// Version 1.2.0
-// Date: [December 08, 2026]
+//       N₂O [mol/mol d'air sec] : carottes (EPICA Dome C, Schilt et al. 2010, et Talos Dome, Schilt et al. 2010b ; ± 1 ka) sur 🦣 tant
+//       que le CO₂ vient des carottes, comme le CH₄ ; sinon celui de la racine. 🛖 et 🚂 : les gaz MESURÉS à la date, de la racine
+//       comprise — les splines annuelles de Law Dome (MacFarling Meure et al. 2006, échelle NOAA04 pour le CH₄) de l'an 1 à 2004,
+//       les carottes à ± 1 ka avant ; dates d'arrivée fixes (les clics de 3,9 ka de 🛖, 1875 pour 🚂), pas la règle de la cyan.
+//       Aussi la racine de chaque époque à CO₂ PhanDA ou mesuré (window.CLICS_CYAN_RACINES, lue par configTimeline.js), le CH₄ [kg]
+//       des racines à CH₄ de 🚂 ou mesuré (window.CLICS_CYAN_RACINES_CH4), le N₂O des racines mesurées (CLICS_CYAN_RACINES_N2O).
+// Version 1.3.0
+// Date: [December 14, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
 (function () { try {
@@ -44,7 +48,10 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     const FENETRE_AN = 1e3;       // [an] moyenne des carottes à ± FENETRE_AN
     const DMG_AN = 21e3;          // [an] le dernier maximum glaciaire, arrivée du chemin 🦘
     const AN_CAROTTES = 1950;     // [an] « avant 1950 », l'origine des âges des carottes
-    const EPOQUES = ['🪼', '🍄', '🦕', '🦤', '🐊', '🏔', '🦣'];
+    const EPOQUES = ['🪼', '🍄', '🦕', '🦤', '🐊', '🏔', '🦣', '🛖', '🚂'];
+    const MESUREES = ['🛖', '🚂'];                         // racine et clics aux gaz mesurés à la date (carottes, Law Dome)
+    const CAROTTES = ['🦣'].concat(MESUREES);               // CH₄ et N₂O des carottes tant que le CO₂ en vient
+    const ARRIVEES_FIXES = { '🛖': [7825, 3925], '🚂': [150] };   // [an avant AN_PRESENT] : −5800, −1900 (pas de 3,9 ka), 1875
     const CH4_EOCENE = ['🍄', '🦕', '🦤', '🐊', '🏔'];   // la règle de Beerling et al. 2011 (géographie de l'Éocène)
     const BEERLING = [[560, 2580], [1120, 3614]];        // [ppm CO₂, ppb CH₄] Beerling et al. 2011, tableau 1, Éocène 2 × et 4 ×
     const CH4_TRAIN = ['🪼'];                             // CH₄ = la fraction de 🚂 (Law Dome 1750) : époques sans CH₄ mesuré ni simulé
@@ -134,17 +141,32 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         const f = (a - PH[i][0]) / (PH[i + 1][0] - PH[i][0]);
         return Math.exp(Math.log(PH[i][1]) + f * Math.log(PH[i + 1][1] / PH[i][1]));
     };
-    const co2 = (a) => (a <= plusVieille(DON.co2) ? { ppm: carotte(DON.co2, a).val, src: 'carottes' + (carotte(DON.co2, a).n ? '' : ' (interpolé)') } : { ppm: phanda(a), src: 'PhanDA' });
+    /** Splines annuelles de Law Dome [an CE, CO₂ ppm, CH₄ ppb, N₂O ppb] à l'âge a, interpolées entre deux années ; null hors de leur
+     *  domaine (an 1 à 2004). */
+    const LAW = DON.law.slice().sort((p, q) => p[0] - q[0]);
+    const law = (a) => {
+        const x = AN - a;
+        if (x < LAW[0][0] || x > LAW[LAW.length - 1][0]) return null;
+        let i = 0;
+        while (i < LAW.length - 2 && LAW[i + 1][0] < x) i++;
+        const f = (x - LAW[i][0]) / (LAW[i + 1][0] - LAW[i][0]);
+        return [1, 2, 3].map((k) => LAW[i][k] + f * (LAW[i + 1][k] - LAW[i][k]));
+    };
+    const co2 = (a) => (law(a) !== null ? { ppm: law(a)[0], src: 'Law Dome' }
+        : a <= plusVieille(DON.co2) ? { ppm: carotte(DON.co2, a).val, src: 'carottes' + (carotte(DON.co2, a).n ? '' : ' (interpolé)') } : { ppm: phanda(a), src: 'PhanDA' });
     const beerling = (ppm) => {
         const [[c0, m0], [c1, m1]] = BEERLING, f = Math.min(1, Math.max(0, Math.log(ppm / c0) / Math.log(c1 / c0)));
         return m0 + f * (m1 - m0);
     };
     /** CH₄ [ppb] à l'âge a pour l'époque id, ou null : celui de la racine, inchangé. */
     const ch4 = (id, a, ppmCO2) => {
-        if (id === '🦣') return a <= plusVieille(DON.co2) ? carotte(DON.ch4, Math.min(a, plusVieille(DON.ch4))).val : null;
+        if (CAROTTES.includes(id)) return law(a) !== null ? law(a)[1] : a <= plusVieille(DON.co2) ? carotte(DON.ch4, Math.min(a, plusVieille(DON.ch4))).val : null;
         if (CH4_TRAIN.includes(id)) return ch4Train;
         return CH4_EOCENE.includes(id) ? beerling(ppmCO2) : null;
     };
+    /** N₂O [ppb] à l'âge a pour l'époque id, ou null : celui de la racine, inchangé. */
+    const n2o = (id, a) => (!CAROTTES.includes(id) ? null : law(a) !== null ? law(a)[2]
+        : a <= plusVieille(DON.co2) ? carotte(DON.n2o, Math.min(a, plusVieille(DON.n2o))).val : null);
     /** O₂ [kg] porté par l'époque id à l'âge a : chaque montée [époque, début (Ma), fin (Ma), kg] est linéaire en temps entre
      *  ses deux dates lues (rien avant, tout après). */
     const o2Porte = (id, a) => DON.o2.filter((d) => d[0] === id)
@@ -194,11 +216,15 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     const tol = (x) => Math.max(1, Math.abs(x) * 1e-6);
     const sequence = (id, cle, arrivees) => {
         const E = epoque(id), W = E['🕰'], debut = age(E, E['▶']), fin = age(E, E['◀']);
-        const x2r = CH4_TRAIN.includes(id) ? ch4Train * 1e-9 : null;   // CH₄ de la racine : fraction de 🚂, ou sa masse
-        const racine = massesPression(E, co2(debut).ppm * 1e-6, x2r, 0), r0 = ppm(E, racine, 0);
+        const mesuree = MESUREES.includes(id), c0 = co2(debut);
+        // CH₄ de la racine : fraction de 🚂, mesurée à la date, ou sa masse (null)
+        const x2r = CH4_TRAIN.includes(id) ? ch4Train * 1e-9 : mesuree ? ch4(id, debut, c0.ppm) * 1e-9 : null;
+        const racine = c0.src === 'PhanDA' ? massesPression(E, c0.ppm * 1e-6, x2r, 0) : masses(E, c0.ppm * 1e-6, x2r, 0), r0 = ppm(E, racine, 0);
+        // N₂O de la racine [mol/mol] : mesuré à la date (écrit à 5 chiffres, comme le lit le moteur), ou celui de l'époque
+        const n2oRacine = mesuree ? Number((n2o(id, debut) * 1e-9).toPrecision(5)) : E['🍰🧪🍳'];
         const ds = arrivees.concat([fin]);
         // masses déjà portées : la racine comme le moteur la lit (5 chiffres, clics_cyan.py) puis les clics arrivés, arrondis reportés
-        let prec = { co2: Number(racine.co2.toPrecision(5)), ch4: x2r === null ? racine.ch4 : Number(racine.ch4.toPrecision(5)) }, depart = debut, precO2 = 0;
+        let prec = { co2: Number(racine.co2.toPrecision(5)), ch4: x2r === null ? racine.ch4 : Number(racine.ch4.toPrecision(5)) }, depart = debut, precO2 = 0, precN2O = n2oRacine;
         const out = ds.map((a, k) => {
             const mO2 = o2Porte(id, a), dO2 = mO2 - precO2, c = co2(a), m = ch4(id, a, c.ppm), x2 = m === null ? null : m * 1e-9;
             const mm = c.src === 'PhanDA' ? massesPression(E, c.ppm * 1e-6, x2, mO2) : masses(E, c.ppm * 1e-6, x2, mO2);
@@ -207,28 +233,33 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
                 '🔺⚖️🏭': Number((mm.co2 - prec.co2).toPrecision(5)), '🔺⚖️🐄': Number((mm.ch4 - prec.ch4).toPrecision(5)),
                 note: { age: a, co2: c.ppm, src: c.src, ch4: ppm(E, mm, mO2).ch4, air: air(E, mm, mO2), o2: mO2 } };
             if (dO2 !== 0) { e['🔺⚖️🫁'] = Number(dO2.toPrecision(5)); precO2 += e['🔺⚖️🫁']; }
+            const xN = n2o(id, a);
+            if (xN !== null && xN * 1e-9 !== precN2O) { e['🔺🍰🧪🍳'] = Number((xN * 1e-9 - precN2O).toPrecision(5)); precN2O += e['🔺🍰🧪🍳']; }
+            e.note.n2o = precN2O * 1e9;
             prec = { co2: prec.co2 + e['🔺⚖️🏭'], ch4: prec.ch4 + e['🔺⚖️🐄'] };
             depart = a;
             return e;
         });
         const somme = out.reduce((s, e) => s + e['🔺⏳'], 0), duree = Math.abs(E['▶'] - E['◀']) / 1e6;
         if (Math.abs(somme - duree) > 1e-9) throw new Error('[clics_cyan] ' + id + ' ' + cle + ' : Σ🔺⏳ = ' + somme + ' Ma ≠ durée ' + duree);
-        return { racine: { co2: r0.co2, ch4: r0.ch4, regle: co2(debut).ppm, kg: racine.co2, kgCH4: x2r === null ? null : racine.ch4, air: air(E, racine, 0) }, clics: out };
+        return { racine: { co2: r0.co2, ch4: r0.ch4, regle: c0.ppm, src: c0.src, kg: racine.co2, kgCH4: x2r === null ? null : racine.ch4, air: air(E, racine, 0),
+            n2o: mesuree ? n2oRacine : null }, clics: out };
     };
     const res = {};
     for (const id of EPOQUES) {
         const E = epoque(id), debut = age(E, E['▶']), fin = age(E, E['◀']);
-        const arrivees = datesRegle(E).filter((a) => a < debut - tol(debut) && a > fin + tol(fin)).sort((p, q) => q - p)
-            .filter((a, k, v) => k === 0 || v[k - 1] - a > tol(a));
+        const arrivees = id in ARRIVEES_FIXES ? ARRIVEES_FIXES[id]
+            : datesRegle(E).filter((a) => a < debut - tol(debut) && a > fin + tol(fin)).sort((p, q) => q - p)
+                .filter((a, k, v) => k === 0 || v[k - 1] - a > tol(a));
         if (id === '🦣') res[id] = { '🐾': sequence(id, '🐾', arrivees), '🦘': sequence(id, '🦘', [DMG_AN]) };
         else res[id] = sequence(id, '💫', arrivees);
     }
     // Racines à CO₂ PhanDA sans clics : 💀 (CO₂ de la règle à ▶).
     for (const id of ['💀']) {
         const E = epoque(id), a = age(E, E['▶']), r = massesPression(E, co2(a).ppm * 1e-6, null, 0);
-        res[id] = { racine: { co2: ppm(E, r, 0).co2, ch4: ppm(E, r, 0).ch4, regle: co2(a).ppm, kg: r.co2, kgCH4: null, air: air(E, r, 0) } };
+        res[id] = { racine: { co2: ppm(E, r, 0).co2, ch4: ppm(E, r, 0).ch4, regle: co2(a).ppm, src: 'PhanDA', kg: r.co2, kgCH4: null, air: air(E, r, 0), n2o: null } };
     }
     res.P_1ATM = P_1ATM;
-    res.REGLE = { seuil: SEUIL_K, nMin: N_MIN_K, lissage: LISSAGE_AN, co2Vieille: plusVieille(DON.co2), ch4Vieille: plusVieille(DON.ch4) };
+    res.REGLE = { seuil: SEUIL_K, nMin: N_MIN_K, lissage: LISSAGE_AN, co2Vieille: plusVieille(DON.co2), ch4Vieille: plusVieille(DON.ch4), n2oVieille: plusVieille(DON.n2o) };
     window.__R6__ = res; window.__PROG__ = 'done';
 } catch (e) { window.__ERR__ = String(e.stack); window.__PROG__ = 'error'; } })();
