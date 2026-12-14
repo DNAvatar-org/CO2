@@ -195,6 +195,15 @@ Hansen, pour que la bande porte l'incertitude de la méthode (deux δ18O, mêmes
 - *si elle ne votait pas du tout* (mesuré) : bande du Pliocène 4,3 → 3,4 °C, saut à 5 Ma +0,8 → +1,8 °C, et la série
   serait hors de la bande à 326 dates sur 2 550 entre 30 ka et 2,58 Ma, 1 049 sur 3 640 entre 2,58 et 66 Ma.
 
+**Hansen 2013 redaté** (hansen2013_cenozoique) : la série est publiée sur l'échelle d'âge de Zachos 2008 (K/Pg à 65 Ma,
+Cande & Kent 1995) ; CENOGRID (Westerhold 2020) est sur l'échelle astronomique (K/Pg à 66,0 Ma). Sans redatage, les mêmes
+événements du δ18O tombaient à des dates différentes dans les deux séries d'un même groupe, et la bande portait des bosses
+fantômes (PETM de Hansen à 54,92 Ma, 0,95 Ma après celui de CENOGRID). `extraire/hansen2013_cenozoique.py` redate par
+interpolation linéaire entre six repères pris dans les deux δ18O — MMCT 13,82 → 13,82, Mi-1 23,10 → 23,05, Oi-1 33,58 →
+33,73, MECO 40,21 → 40,29, PETM 54,92 → 55,87, K/Pg 65,0 → 66,0 Ma —, au-delà du dernier au même décalage. Effet sur la
+cyan figée : bosse fantôme de 55,0–54,85 Ma −0,2 à −0,4 °C, PETM +0,4 °C à 55,9–55,85 Ma, le début de série passe
+de 65,5 à 66,5 Ma (saut −0,5 → +0,2 °C) ; tous les écarts sous 0,5 °C.
+
 **Événements courts** :
 
 - *hiver d'impact K/Pg* de Scotese (66 Ma, 8,4 °C) : valeur posée à la main par les auteurs (« have not been sampled in the
@@ -241,13 +250,13 @@ Précambrien.
 | instrumental (0 – 175 a) | 4 | 0 | 0 | 0,19 |
 | Holocène (175 a – 11,7 ka) | 3 | 0 | 0 | 1,76 (dernier millénaire : 0,51) |
 | Quaternaire (11,7 ka – 2,58 Ma) | 7 | 1 | 0 | 4,63 |
-| Cénozoïque (2,58 – 66 Ma) | 16 | 9 | 2 | 8,71 (Pliocène 4,30 ; 5,33–66 Ma 8,81) |
+| Cénozoïque (2,58 – 66 Ma) | 15 | 8 | 2 | 8,71 (Pliocène 4,30 ; 5,33–66 Ma 8,81) |
 | Phanérozoïque (66 – 538,8 Ma) | 2 | 1 | 1 | 20,09 |
 | Précambrien (538,8 Ma – 4,0 Ga) | 8 | 8 | 8 | 15,91 |
 
-Les sauts, un par un : Quaternaire, −0,5 °C à 24 ka (entrée d'Osman). Cénozoïque, plus de 1 °C : entrée (+4,2) et sortie
-(−2,7) du PETM ; de 0,5 à 1 °C : −0,5 à 65,5 Ma (début de hansen2013_cenozoique), +0,7 à 65 Ma (Scotese passe dans le
-groupe benthique), −0,8 à 55,95 Ma (Inglis et Tierney ne votent plus), −0,5 à 53,3 et +0,6 à 49,1 Ma (intervalle EECO
+Les sauts, un par un : Quaternaire, −0,5 °C à 24 ka (entrée d'Osman). Cénozoïque, plus de 1 °C : entrée (+4,1) et sortie
+(−2,8) du PETM ; de 0,5 à 1 °C : +0,6 à 65 Ma (Scotese passe dans le
+groupe benthique), −0,5 à 55,95 Ma (Inglis et Tierney ne votent plus), −0,6 à 53,3 et +0,6 à 49,1 Ma (intervalle EECO
 d'Inglis), +0,8 à 5 Ma (frontière d'ère), +0,8 à 4,5 Ma (début de Clark). Phanérozoïque : +5,5 °C à 481,5 Ma (début de
 PhanDA). Précambrien : les entrées et sorties des trois glaciations datées (six paires), et deux paires qui enjambent
 un raccord : 4,4 → 4,0 Ga (Hadéen → KT2018, −31,4 °C) et 545 → 540 Ma (KT2018 → Scotese et Zheng, +8,6 °C). Sur la
