@@ -23,7 +23,7 @@
 #                             scripts/sources/antarctica2015co2composite.txt scripts/sources/edc-ch4-2008.txt
 #                             ../_donnees_brutes/epica_n2o_schilt2010/edc-n2o-2010-800k.txt ../_donnees_brutes/epica_n2o_schilt2010/talos-n2o-140k.txt
 #                             ../_donnees_brutes/law_dome_2006/law2006.txt ../API_BILAN/config/clics_cyan.js [arguments de run.py : --hote m4 --api bilan_radiatif/<copie>/]
-# Version 1.4.0
+# Version 1.5.0 — CO₂ du PETM mesuré (Tierney 2022)
 # Date: [December 14, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import sys, os, json, csv, subprocess, tempfile
@@ -37,7 +37,13 @@ LIGNES = list(csv.DictReader(open(phanda_csv, encoding='utf-8')))
 # CO₂ de PhanDA comme sa température dans la cyan : les étages à leur âge moyen, la tranche PETM en palier sur sa fenêtre.
 phanda = [[float(r['AverageAge']) * 1e6, float(r['CO2_50'])] for r in LIGNES if r['Stage'] != 'PETM']
 (petm,) = [r for r in LIGNES if r['Stage'] == 'PETM']
-phanda_petm = [float(petm['LowerAge']) * 1e6, float(petm['UpperAge']) * 1e6, float(petm['CO2_50'])]
+# CO₂ du PETM : Tierney et al. 2022 (PNAS 119:e2205326119, Results ; _donnees_brutes/tierney2022_petm) — 2 020 ppm (1 550–2 630,
+# IC 95 %), bore apparié pré-PETM / PETM (ODP 1209, DSDP 401) : une mesure de l'événement, là où la tranche PETM de PhanDA
+# (CO2_50 1 271, 1 074–1 530) est une assimilation (crédence ≤ 40 %). Même grandeur (pCO₂, µatm), même fenêtre (PhanDA).
+CO2_PETM_TIERNEY2022 = 2020.0
+phanda_petm = [float(petm['LowerAge']) * 1e6, float(petm['UpperAge']) * 1e6, CO2_PETM_TIERNEY2022]
+# Nom de la source d'un CO₂ « pression partielle » : la fenêtre PETM est celle de PhanDA, sa valeur celle de Tierney 2022.
+source = lambda src, co2: 'Tierney 2022' if src == 'PhanDA' and co2 == CO2_PETM_TIERNEY2022 else src
 co2 = [list(map(float, l.split()[:2])) for l in open(co2_txt, encoding='utf-8-sig') if l[:1] in '-0123456789' and len(l.split()) == 3]
 ch4 = [[float(p[1]), float(p[2])] for p in (l.split() for l in open(ch4_txt, encoding='utf-8')) if len(p) == 5 and p[4] in ('b', 'g')]
 def nombres(p):
@@ -90,7 +96,7 @@ def bloc(ep, seq, retrait):
         corps = "{ '🕰': '%s', '🔺⏳': %r, '🔺⚖️🏭': %s, '🔺⚖️🐄': %s }" % (e['🕰'], e['🔺⏳'], ('%.4e' % e['🔺⚖️🏭']), ('%.4e' % e['🔺⚖️🐄']))
         if '🔺🍰🧪🍳' in e:
             corps = corps[:-2] + ", '🔺🍰🧪🍳': %.4e }" % e['🔺🍰🧪🍳']
-        com = '→ %s : CO₂ %s ppm (%s), CH₄ %s ppb, N₂O %s ppb' % (date(n['age']), fr(n['co2'], 1).replace('.', ','), n['src'], round(n['ch4']), fr(n['n2o'], 1).replace('.', ','))
+        com = '→ %s : CO₂ %s ppm (%s), CH₄ %s ppb, N₂O %s ppb' % (date(n['age']), fr(n['co2'], 1).replace('.', ','), source(n['src'], n['co2']), round(n['ch4']), fr(n['n2o'], 1).replace('.', ','))
         if n['src'] == 'PhanDA':
             com += ' ; p_CO₂ %s Pa, %s ppm d\'air sec à %s Pa' % (fr(n['air']['p'], 2).replace('.', ','), fr(n['air']['x'], 1).replace('.', ','), fr(n['air']['P'], 0))
         if '🔺⚖️🫁' in e:
@@ -107,8 +113,8 @@ racines, racinesCH4, racinesN2O = [], [], []
 for ep, v in res.items():
     rc = v['racine'] if 'racine' in v else next(iter(v.values()))['racine']
     if rc['src'] == 'PhanDA':
-        racines.append("    '%s': %.4e,   // p_CO₂ %s Pa = %s ppm de PhanDA × P_1atm ; air sec %s Pa → %s ppm d'air sec" % (
-            ep, rc['kg'], fr(rc['air']['p'], 3).replace('.', ','), fr(rc['regle'], 1).replace('.', ','),
+        racines.append("    '%s': %.4e,   // p_CO₂ %s Pa = %s ppm de %s × P_1atm ; air sec %s Pa → %s ppm d'air sec" % (
+            ep, rc['kg'], fr(rc['air']['p'], 3).replace('.', ','), fr(rc['regle'], 1).replace('.', ','), source(rc['src'], rc['regle']),
             fr(rc['air']['P'], 0), fr(rc['air']['x'], 1).replace('.', ',')))
     else:
         racines.append("    '%s': %.4e,   // CO₂ %s ppm d'air sec mesuré à ▶ (%s)" % (ep, rc['kg'], fr(rc['regle'], 1).replace('.', ','), rc['src']))
@@ -146,8 +152,9 @@ entete = """// File: API_BILAN/config/clics_cyan.js
 //       %(empreinte)s. Règle complète : CO2/scripts/histoire/clics_cyan_page.js. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma],
 //       🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼, 🔺🍰🧪🍳 [mol/mol] de N₂O sur 🦣 🛖 🚂), l'écart des masses de CO₂ et de CH₄ entre
 //       son départ et son arrivée (le premier part de la racine de l'époque) ; CLICS.jouer les cumule, getMasses les ajoute à la racine. CO₂ : carottes antarctiques
-//       (Bereiter et al. 2015, ± 1 ka) jusqu'à %(co2)s ka ; au-delà PhanDA (Judd et al. 2024, CO2_50 en ln entre étages, tranche
-//       PETM en palier de 55,7 à 56 Ma), une moyenne d'étage et non une mesure à la date. CH₄ : carottes (Loulergue et al. 2008)
+//       (Bereiter et al. 2015, ± 1 ka) jusqu'à %(co2)s ka ; au-delà PhanDA (Judd et al. 2024, CO2_50 en ln entre étages, fenêtre
+//       PETM de 55,7 à 56 Ma en palier au CO₂ mesuré de l'événement, Tierney et al. 2022, 2 020 ppm), une moyenne d'étage et non
+//       une mesure à la date. CH₄ : carottes (Loulergue et al. 2008)
 //       sur 🦣 jusqu'à %(co2)s ka (au-delà de sa plus vieille mesure, %(ch4)s ka, la moyenne des mesures à ± 1 ka de celle-ci), règle
 //       de Beerling et al. 2011 de 🍄 à 🏔, la fraction de 🚂 sur 🪼 (encadré « CH₄ DES ÉPOQUES »), inchangé ailleurs. N₂O : carottes
 //       (EPICA Dome C et Talos Dome, Schilt et al. 2010a, b) sur 🦣 comme le CH₄, celui de la racine ailleurs. 🛖 et 🚂 : gaz mesurés à la date, racine

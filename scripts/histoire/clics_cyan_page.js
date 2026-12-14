@@ -18,8 +18,8 @@
 //       lissée, pas le modèle : le moteur calcule l'orbite (La2004, jusqu'à 51 Ma) de la date d'arrivée de chaque clic.
 //       MASSES à la date d'arrivée : CO₂ des carottes antarctiques (Bereiter et al. 2015, moyenne à ± 1 ka, interpolation
 //       linéaire sans mesure) jusqu'à la plus vieille mesure (805,7 ka) ; au-delà CO2_50 de PhanDA (Judd et al. 2024) interpolé
-//       en ln entre les âges moyens des étages, comme la courbe cyan — sa tranche PETM en palier sur sa fenêtre (55,7–56 Ma),
-//       hors de l'interpolation des étages —, tenu au plus proche hors du domaine : une moyenne d'ÉTAGE, pas une mesure à la
+//       en ln entre les âges moyens des étages, comme la courbe cyan — sa fenêtre PETM (55,7–56 Ma) en palier, hors de
+//       l'interpolation des étages, au CO₂ mesuré de l'événement (Tierney et al. 2022, bore apparié : 2 020 ppm) —, tenu au plus proche hors du domaine : une moyenne d'ÉTAGE, pas une mesure à la
 //       date (sur 🦣 avant 805,7 ka, glaciaires et interglaciaires portent presque le même CO₂). CH₄ : carottes (Loulergue et
 //       al. 2008) sur 🦣 tant que le CO₂ vient des carottes, tenu au-delà de sa plus vieille mesure (799,5 ka) à la moyenne
 //       des mesures à ± 1 ka de celle-ci ; la règle de l'encadré « CH₄ DES ÉPOQUES » (Beerling et al. 2011) de 🍄 à 🏔 ; la fraction de 🚂 sur 🪼
@@ -35,7 +35,7 @@
 //       les carottes à ± 1 ka avant ; dates d'arrivée fixes (les clics de 3,9 ka de 🛖, 1875 pour 🚂), pas la règle de la cyan.
 //       Aussi la racine de chaque époque à CO₂ PhanDA ou mesuré (window.CLICS_CYAN_RACINES, lue par configTimeline.js), le CH₄ [kg]
 //       des racines à CH₄ de 🚂 ou mesuré (window.CLICS_CYAN_RACINES_CH4), le N₂O des racines mesurées (CLICS_CYAN_RACINES_N2O).
-// Version 1.3.0
+// Version 1.4.0 — fenêtre PETM au CO₂ de Tierney 2022
 // Date: [December 14, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
