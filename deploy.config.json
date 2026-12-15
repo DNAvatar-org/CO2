@@ -442,6 +442,10 @@
       "dest": "pages/bilan_radiatif/CO2/static/histoire/causes_co2.js"
     },
     {
+      "src": "static/histoire/causes_temperature.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/causes_temperature.js"
+    },
+    {
       "src": "static/histoire/rendu_causes.js",
       "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu_causes.js"
     },

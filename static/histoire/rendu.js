@@ -300,7 +300,7 @@
         courbe(ctx, H.modeleFrise, COUL.frise, [8, 6]);   // clic frise de chaque époque, depuis l'état où la chaîne y arrive
         courbe(ctx, H.scenario, COUL.scen, []);   // mesures de la session
         H.dessinerCyanCentre(ctx, px, py, COUL.lit);
-        H.dessinerCauses(ctx, px, py, zones);   // causes des variations du CO₂ (rendu_causes.js), par-dessus les courbes
+        H.dessinerCauses(ctx, px, py, zones);   // causes du CO₂ et des écarts de température (rendu_causes.js), par-dessus les courbes
         // Le dernier calcul de l'interface (main.js, histoire:calcul) : gros point vert cerclé, par-dessus tout.
         if (H.dernier !== null) {
             const p = H.dernier, x = px(p.t), y = py(p.T);
