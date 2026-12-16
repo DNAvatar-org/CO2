@@ -1,10 +1,11 @@
 // File: CO2/static/texts/epochs_alt2sec.js - Récits alt2sec des époques et des événements
 // Desc: En français, dans l'architecture, je suis le TEXTE (histoire de la Terre) affiché en bulle longue (~2 s)
 //       sur les boutons d'époque de la frise et sur les boutons d'événement.
-// Version 1.3.3
-// Date: [November 4, 2026]
+// Version 1.4.0
+// Date: [December 15, 2026]
 // logs :
-//   - v1.3.3 (2026-11-04): boutons de 📱 : chacun multiplie la tranche précédente (🌈 ⛽ 🛢 🪾).
+//   - v1.4.0 (2026-12-15): boutons de 📱 : mesures de 2000 à 2025, puis scénarios d'émissions (récit 📝 de la tranche, nombres
+//     composés depuis EMISSIONS) ; libelleTranche, recitTranche.
 //   - v1.3.2 (2026-11-01): premier clic 🐾 jusqu'à 805 ka, aux masses du début du Quaternaire.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -177,12 +178,15 @@ const EPOCH_STORY = {
 
     '📱':
         'Aujourd\'hui — de 2000 à 2300 (à vous de jouer)\n\n' +
-        'Point de départ : l\'an 2000, mesuré à 369 ppm. Le premier clic, 🛢, ajoute les émissions mesurées de 2000 à 2025. Ensuite ' +
-        'chaque bouton part de la tranche précédente : 🛢 la répète, ⛽ en retire un quart, 🌈 la moitié, 🪾 en ajoute la moitié. ' +
+        'Point de départ : l\'an 2000, mesuré à 369 ppm. Le premier clic, 🛢, rejoue ce qui est mesuré de 2000 à 2025. Ensuite ' +
+        'chaque bouton est un scénario publié d\'émissions (SSP, CMIP6) — 🌈 voie durable, ⛽ milieu de route, 🛢 rivalités ' +
+        'régionales, 🪾 tout fossile : une hypothèse sur ce que nous émettrons, pas une prévision. ' +
         'Chaque clic avance de 25 ans et calcule ce que ça donne — c\'est tout l\'objet de l\'application.\n\n' +
-        'Le CO₂ émis n\'est pas entièrement dans l\'air : l\'océan en dissout une partie (loi de Henry, freinée par ' +
+        'Les boutons ne posent que des émissions : CO₂, méthane, protoxyde d\'azote, soufre de l\'industrie. Ce qui reste dans ' +
+        'l\'air sort des équations. L\'océan dissout une partie du CO₂ émis (loi de Henry, freinée par ' +
         'la chimie des carbonates) et les forêts en stockent une autre (elles poussent plus vite quand il y a plus ' +
-        'de CO₂). Les deux puits saturent progressivement.\n\n' +
+        'de CO₂) ; les deux puits saturent progressivement. Le méthane et le protoxyde d\'azote sont détruits dans l\'air, ' +
+        'en neuf ans pour l\'un, en plus d\'un siècle pour l\'autre.\n\n' +
         'Aucun chiffre n\'est calé sur une projection : ce que vous lisez sort des équations.'
 };
 
@@ -452,25 +456,8 @@ const EVENT_STORY = {
               '1875 → 2000 : le pétrole s\'ajoute au charbon. Le CO₂ passe de 277 à 370 ppm et la température gagne sept dixièmes de degré sur ce seul clic — la mesure en donne neuf (Copernicus) : le modèle chauffe un peu trop peu.\n\n' +
               'Le carbone enfoui au Carbonifère est renvoyé dans l\'atmosphère en deux siècles — le pas de temps le plus court de toute la frise, et le plus rapide en degrés par million d\'années.'
         ]
-    },
-    '📱': {
-        '🌈':
-            'Moitié moins à chaque tranche\n\n' +
-              'Chaque clic émet la moitié de la tranche précédente : les émissions décroissent vite, sans jamais tomber à zéro. Les puits océan et forêts continuent d\'absorber, de moins en moins vite à mesure que l\'écart se réduit.\n\n' +
-              'Le CO₂ redescend lentement, et la température à peine : ce qui a été émis reste dans l\'air pour des siècles.',
-        '⛽':
-            'Un quart de moins à chaque tranche\n\n' +
-              'Chaque clic émet les trois quarts de la tranche précédente : une baisse réelle, mais bien plus lente que les trajectoires 1,5 °C et 2 °C du GIEC, qui atteignent zéro émission nette de CO₂ vers 2050 et vers 2070.\n\n' +
-              'Le CO₂ ajouté ne reste pas entièrement dans l\'air : l\'océan en dissout une partie (loi de Henry, freinée par la chimie des carbonates qui sature) et les forêts en stockent une autre (elles poussent plus vite avec plus de CO₂, effet qui sature aussi). Ce que vous lirez après le clic sort des équations.',
-        '🛢':
-            'La même chose qu\'à la tranche précédente\n\n' +
-              'En 2000, le bidon rejoue les émissions de CO₂ mesurées jusqu\'en 2025 (Global Carbon Budget) et pose le méthane et le protoxyde d\'azote mesurés en 2025 (NOAA) : CH₄ 1,74 → 1,94 ppm, N₂O 316 → 339 ppb. Ensuite il ne change plus que le CO₂ : il répète la tranche d\'avant, à partir du rythme actuel, environ 40 GtCO₂ par an.\n\n' +
-              'Les puits océan et forêts ne suivent pas : ils saturent, donc la part qui reste dans l\'air augmente d\'une tranche à l\'autre, même à émissions constantes.',
-        '🪾':
-            'Moitié plus à chaque tranche\n\n' +
-              'Chaque clic émet une fois et demie la tranche précédente. Jusque vers 2075, c\'est le rythme du pire scénario du GIEC (SSP5-8.5) ; ensuite plus rien ne l\'arrête.\n\n' +
-              'Ce n\'est pas une prévision : c\'est la borne mécanique du geste, pour voir jusqu\'où vont les équations quand les émissions ne cessent jamais de croître.'
     }
+    // 📱 : pas d'entrée — le récit de chaque bouton est le 📝 de sa tranche (config de l'API), lu par recitTranche.
 };
 
 // ── Composition du texte final : récit + chiffres lus à la source ────────────────────────────
@@ -586,15 +573,54 @@ function nextOrderEntry(epochId, eventKey) {
     return sequenceOrder(epochId, eventKey)[window.DATA['📜']['📿🕰']];
 }
 
+/** Ce que POSE le bouton `key` de la tranche active de 📱 (cfg = CLICS.trancheActive()[key]), en une ligne. Tranche mesurée
+ *  (avant l'année de départ des scénarios) : ce qui est mesuré. Scénario : les ÉMISSIONS du bouton, rien d'autre — CO₂ de la
+ *  tranche, et pour le méthane, le protoxyde d'azote et le soufre l'émission au départ et à l'arrivée du clic (EMISSIONS,
+ *  API_BILAN/chimie/emissions.js). */
+function libelleTranche(key, cfg) {
+    const S = window.SCENARIOS_FUTUR, an0 = Math.round(window.CLICS.date()), an1 = an0 + Math.round(cfg['🔺⏳'] * 1e6);
+    const fr = function (x, d) { return x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+    const signe = function (x, d) { return (x < 0 ? '−' : '+') + fr(Math.abs(x), d); };
+    const gt = cfg['🔺⚖️🏭'] / 1e12;
+    if (an0 < S.AN) {
+        const ppm = cfg['🔺⚖️🐄'] / window.DATA['⚖️']['⚖️🫧'] * window.DATA['🫧']['🧪'] / window.CONST.M_CH4 * 1e6;
+        return 'de ' + an0 + ' à ' + an1 + ', mesuré : CO₂ ' + fr(gt, 0) + ' Gt émis · méthane ' + signe(ppm, 2) + ' ppm · protoxyde d\'azote '
+            + signe(cfg['🔺🍰🧪🍳'] * 1e9, 0) + ' ppb · sulfate ' + signe(cfg['🔺⚖️✈'] / 1e9, 2) + ' Tg';
+    }
+    const E = window.EMISSIONS;
+    const de = function (grandeur, k, d) { return 'de ' + fr(E.posee(key, grandeur, an0) * k, d) + ' à ' + fr(E.posee(key, grandeur, an1) * k, d); };
+    return S.BOUTONS[key].NOM + ' — de ' + an0 + ' à ' + an1 + ', émissions : CO₂ '
+        + (gt < 0 ? '−' + fr(-gt, 0) + ' Gt (plus de CO₂ retiré de l\'air qu\'émis)' : fr(gt, 0) + ' Gt')
+        + ' ; méthane ' + de('CH4_MT', 1, 0) + ' Mt/an ; protoxyde d\'azote ' + de('N2O_KT', 1e-3, 1) + ' Mt/an ; soufre (SO₂) ' + de('SO2_MT', 1, 0) + ' Mt/an';
+}
+
+/** Texte alt2sec d'un bouton de tranche de 📱 : le récit du bouton (📝 de la tranche, config de l'API), ce qu'il pose
+ *  (libelleTranche) et, pour un scénario, ce qui est calculé et ce qui reste à son état de 2025. */
+function recitTranche(eventKey) {
+    const S = window.SCENARIOS_FUTUR, cfg = window.CLICS.trancheActive()[eventKey], an0 = Math.round(window.CLICS.date());
+    const blocks = [cfg['📝'], 'Ce que le bouton pose : ' + libelleTranche(eventKey, cfg) + '.'];
+    if (an0 >= S.AN) {
+        if (an0 < window.EMISSIONS.AN_RETOUR) blocks.push('Le clic part des émissions mesurées de ' + S.AN + ' ; le scénario publié est rejoint en ' + window.EMISSIONS.AN_RETOUR + '.');
+        if (an0 > S.AN && eventKey !== window.DATA['📜']['🔘🕰']) blocks.push('Vous changez de scénario en route : ce mélange n\'a été publié par personne.');
+        blocks.push('Le bouton pose des émissions, rien d\'autre. Les concentrations sont calculées : le CO₂ par l\'océan et les forêts, '
+            + 'le méthane et le protoxyde d\'azote par leur durée de vie dans l\'air, le sulfate par sa retombée (quelques jours), '
+            + 'l\'ozone de la basse atmosphère par le méthane. Restent à leur état de ' + S.AN + ' : l\'ozone de la haute atmosphère, '
+            + 'l\'effet direct des oxydes d\'azote sur l\'ozone, la durée de vie du méthane.');
+    }
+    if (window.CLICS.dernierClic(eventKey)) blocks.push('Dernier clic : la simulation s\'arrête en ' + window.TIMELINE_FUTUR['◀'] + '.');
+    return blocks.join('\n\n');
+}
+
 /**
  * Texte alt2sec d'un bouton d'événement : CE QUI CHANGE (lu dans la config) + POURQUOI (📝 de l'état, sinon
- * récit EVENT_STORY) + EFFET ATTENDU (déduit du signe des variations). Aucun if par époque.
+ * récit EVENT_STORY) + EFFET ATTENDU (déduit du signe des variations). Époque par tranches (📱) : recitTranche.
  */
 function buildEventAlt2sec(epochId, eventKey) {
+    if (window.CLICS.parTranche()) return recitTranche(eventKey);
     const CONST = window.CONST;
     const row = epochRowById(epochId);
     const cfg = row && row['🕰'] ? row['🕰'][eventKey] : null;
-    const entree = window.CLICS.parTranche() ? null : nextOrderEntry(epochId, eventKey);
+    const entree = nextOrderEntry(epochId, eventKey);
     const changes = [];
     let warmer = 0; // > 0 attendu plus chaud, < 0 plus froid
 
@@ -696,3 +722,4 @@ window.EPOCH_STORY = EPOCH_STORY;
 window.EVENT_STORY = EVENT_STORY;
 window.buildEpochAlt2sec = buildEpochAlt2sec;
 window.buildEventAlt2sec = buildEventAlt2sec;
+window.libelleTranche = libelleTranche;

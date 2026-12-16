@@ -7,14 +7,16 @@
 //       Prête au bout du premier scénario (EMBARQUE.pret) ; de nouvelles émissions (message co2:emissions) le rejouent,
 //       à la fin du calcul en cours s'il y en a un. Chaque scénario fini, son résultat va à l'hôte (message co2:bilan :
 //       ppm de CO₂ — le chiffre de l'organigramme, sync_panels.js projectToVisu —, °C de surface, année atteinte) :
-//       l'hôte écrit le même chiffre que l'organigramme.
-// Version 1.2.5
+//       l'hôte écrit le même chiffre que l'organigramme. Seul le CO₂ de l'hôte est émis après 2025 : le méthane, le protoxyde
+//       d'azote, le sulfate et l'ozone y restent ceux de 2025 (aucun scénario d'émissions n'est joué).
+// Version 1.2.6
+// - 1.2.6 : en-tête — les autres gaz restent ceux de 2025
 // - 1.2.5 : l'état gardé sous les émissions calculées (kgCalcul), pas sous celles arrivées pendant le calcul (co2:emissions
 //           au milieu de l'émission : l'état d'avant était gardé sous le nouveau kg, et remis tel quel au chargement suivant)
 // - 1.2.4 : la tranche mesurée de 2000 est le bouton 🛢
 // - 1.2.3 : l'état gardé remis par PROGRESSION.poser (progression.js), le même que la progression de la page seule
 // - 1.2.2 : l'époque remise par 📜👉 seul (DATA['📅'] en est l'accesseur)
-// Date: 2026-11-05
+// Date: 2026-12-15
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.SCENARIO_HOTE = (function () {
     'use strict';

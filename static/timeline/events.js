@@ -1,11 +1,12 @@
 /* File: events.js - Gestion des événements de la timeline
  * Desc: Logique pour créer et gérer les boutons d'événements selon l'époque géologique
- * Version 1.4.2
- *   - v1.4.2: le bouton d'une tranche annonce aussi le CH₄ et le N₂O qu'il change.
+ * Version 1.5.0
+ *   - v1.5.0: le bouton d'une tranche de 📱 annonce ce qu'il POSE (texts/epochs_alt2sec.js libelleTranche) : mesures de 2000 à
+ *             2025, puis les émissions de son scénario.
  *   - v1.4.1: « FIN DE SIMULATION » sur deux lignes : sur une, le bord de #flux-diagram en coupait le F.
  *   - v1.4.0: époque à chemins (🦣) : un bouton par chemin au premier clic (🐾, 🦘), bulle = nom du chemin + durée.
  *   - v1.3.2: masse d'un ☄️ lue sur son entrée de séquence (CLICS.eauDuClic), elle change d'un clic à l'autre.
- * Date: 2026-11-04
+ * Date: 2026-12-15
  * Copyright 2026 DNAvatar.org - Arnaud Maignan
 * logs :
  *   - v1.3.0: l'EFFET d'un clic vient de CLICS.jouer (API_BILAN/convergence/clics.js), la mécanique que joue aussi
@@ -149,19 +150,14 @@ function boutonAction(key, cfg) {
     return el;
 }
 
-/** Bouton d'une tranche 📱 (⛽ 🛢 🪾) : +N ans, +M Gt CO₂. */
+/** Bouton d'une tranche de 📱 (🛢 mesuré de 2000 à 2025, puis 🌈 ⛽ 🛢 🪾) : ce que le clic pose, en une ligne
+ *  (libelleTranche, texts/epochs_alt2sec.js). */
 function boutonTranche(key, cfg) {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'icon-button btn-events organigram-logo btn-year-indexed organigram-action-logo';
     el.textContent = key;
-    el.alt = '+' + Math.round(cfg['🔺⏳'] * 1e6) + ' ans +' + Math.round(cfg['🔺⚖️🏭'] / 1e12) + ' Gt CO₂';
-    // Tout ce que le clic change : le CH₄ et le N₂O mesurés que porte la tranche (2000 → 2025).
-    if (cfg['🔺⚖️🐄'] !== 0) {
-        const ppm = cfg['🔺⚖️🐄'] / window.DATA['⚖️']['⚖️🫧'] * window.DATA['🫧']['🧪'] / window.CONST.M_CH4 * 1e6;
-        el.alt += ' · CH₄ +' + ppm.toFixed(2).replace('.', ',') + ' ppm';
-    }
-    if (cfg['🔺🍰🧪🍳'] !== 0) el.alt += ' · N₂O +' + Math.round(cfg['🔺🍰🧪🍳'] * 1e9) + ' ppb';
+    el.alt = window.libelleTranche(key, cfg);
     addEventTooltip(el, key, key + ' ' + el.alt);
     el.addEventListener('click', function () { jouerClic(key); });
     return el;

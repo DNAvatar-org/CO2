@@ -1,0 +1,137 @@
+# File: CO2/scripts/futur/scenarios_futur.py
+# Desc: Écrit API_BILAN/config/scenarios_futur.js : les ÉMISSIONS anthropiques publiées des quatre scénarios que posent les boutons
+#       de 📱 après 2025 (🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5), en unités publiées, aux années publiées, et
+#       l'inventaire de 2025 du CH₄ et du N₂O. Ne lit rien du moteur et n'écrit aucune concentration : les concentrations
+#       sortent des équations du moteur (API_BILAN/chimie/, puits de carbone), le raccord à l'inventaire est fait à
+#       l'exécution par API_BILAN/chimie/emissions.js.
+#         · rcmip-emissions-annual-means-v5-1-0.csv — RCMIP v5.1.0 (Nicholls & Lewis 2021, Zenodo 10.5281/zenodo.4589756 ;
+#           Nicholls et al. 2020, Geosci. Model Dev. 13:5175), lignes World, ère CMIP6 : scénarios marqueurs SSP harmonisés
+#           (Gidden et al. 2019, Geosci. Model Dev. 12:1443), prolongés après 2100 par Meinshausen et al. 2020 (Geosci. Model
+#           Dev. 13:3571) ; « historical » = CEDS/UVA/GCP/PRIMAP jusqu'en 2014 ;
+#         · CEDS_v_2024_07_08_aggregate.zip — inventaire CEDS v2024_07_08 (Hoesly et al. 2024, Zenodo 10.5281/zenodo.12803197),
+#           émissions mondiales par secteur, 1750–2022.
+#       Inventaire de 2025 : RCMIP « historical » de 2014 × la tendance du total CEDS de 2014 à 2022 (dernière année), tenu
+#       ensuite ; pour le CH₄ les feux (total − fossile et industrie − agriculture, que CEDS ne porte pas) restent à leur
+#       moyenne 2005–2014.
+#       Usage (depuis CO2/) : python3 -I scripts/futur/scenarios_futur.py ../_donnees_brutes/rcmip_v5_1_0/rcmip-emissions-annual-means-v5-1-0.csv
+#                             ../_donnees_brutes/ceds_v2024_07_08/CEDS_v_2024_07_08_aggregate.zip ../API_BILAN/config/scenarios_futur.js
+# Version 1.0.0
+# Date: [December 15, 2026]
+# Copyright 2026 DNAvatar.org - Arnaud Maignan
+import sys, csv, io, zipfile, hashlib
+
+rcmip_csv, ceds_zip, sortie = sys.argv[1:4]
+
+BOUTONS = [('🌈', 'ssp126', 'SSP1-2.6'), ('⛽', 'ssp245', 'SSP2-4.5'), ('🛢', 'ssp370', 'SSP3-7.0'), ('🪾', 'ssp585', 'SSP5-8.5')]
+# Grandeur du fichier engendré → (variable RCMIP, unité attendue dans la colonne Unit, diviseur vers l'unité écrite)
+GRANDEURS = [('CO2_GT', 'Emissions|CO2', 'Mt CO2/yr', 1000.0),                                   # [GtCO₂/an] fossile + industrie + usage des sols
+             ('CH4_MT', 'Emissions|CH4', 'Mt CH4/yr', 1.0),                                      # [Mt CH₄/an]
+             ('N2O_KT', 'Emissions|N2O', 'kt N2O/yr', 1.0),                                      # [kt N₂O/an]
+             ('SO2_MT', 'Emissions|Sulfur|MAGICC Fossil and Industrial', 'Mt SO2/yr', 1.0)]      # [Mt SO₂/an] part fossile et industrielle
+AN = 2025                                  # année de l'inventaire (CEDS 2022 tenu) : départ des scénarios
+NOEUDS = list(range(2020, 2301, 10))       # années PUBLIÉES des scénarios (décennales après 2015), jusqu'à la borne de la frise
+HIST_VARS = ['Emissions|CH4', 'Emissions|CH4|MAGICC Fossil and Industrial', 'Emissions|CH4|MAGICC AFOLU|Agriculture', 'Emissions|N2O']
+
+
+def sha256(chemin):
+    h = hashlib.sha256()
+    with open(chemin, 'rb') as f:
+        for bloc in iter(lambda: f.read(1 << 20), b''):
+            h.update(bloc)
+    return h.hexdigest()
+
+
+def lire_rcmip():
+    """{(scénario, variable): (modèle, unité, {an: valeur})} — lignes World de l'ère CMIP6, années publiées seules."""
+    veux = {v for _, v, _, _ in GRANDEURS} | set(HIST_VARS)
+    scen = {s for _, s, _ in BOUTONS} | {'historical'}
+    out = {}
+    with open(rcmip_csv, newline='', encoding='utf-8') as h:
+        r = csv.reader(h)
+        hd = next(r)
+        col = {c: i for i, c in enumerate(hd)}
+        ans = [(i, int(c)) for i, c in enumerate(hd) if c.isdigit()]
+        for row in r:
+            if row[col['Region']] != 'World' or row[col['Mip_Era']] != 'CMIP6':
+                continue
+            cle = (row[col['Scenario']], row[col['Variable']])
+            if cle[0] in scen and cle[1] in veux:
+                if cle in out:
+                    raise SystemExit('ligne en double : %s %s' % cle)
+                out[cle] = (row[col['Model']], row[col['Unit']], {y: float(row[i]) for i, y in ans if row[i] != ''})
+    return out
+
+
+def ceds_total(gaz):
+    """{an: kt/an} — total mondial CEDS, somme des secteurs."""
+    z = zipfile.ZipFile(ceds_zip)
+    (nom,) = [n for n in z.namelist() if n.endswith(gaz + '_CEDS_global_emissions_by_sector_v2024_07_08.csv')]
+    r = csv.reader(io.TextIOWrapper(z.open(nom), encoding='utf-8'))
+    hd = next(r)
+    tot = {}
+    for row in r:
+        for i, c in enumerate(hd):
+            if c.startswith('X'):
+                tot[int(c[1:])] = tot.get(int(c[1:]), 0.0) + float(row[i])
+    return tot
+
+
+R = lire_rcmip()
+num = lambda x: repr(float(x))
+lignes, modeles = [], {}
+for bouton, scen, nom in BOUTONS:
+    champs = []
+    for grandeur, var, unite, div in GRANDEURS:
+        modele, u, serie = R[(scen, var)]
+        if u != unite:
+            raise SystemExit('%s %s : unité %s, attendue %s' % (scen, var, u, unite))
+        modeles[bouton] = modele
+        champs.append("            %s: [%s]" % (grandeur, ', '.join(num(serie[y] / div) for y in NOEUDS)))
+    lignes.append("        '%s': {   // %s (%s) — RCMIP v5.1.0, scénario %s, région World : %s\n%s\n        }" % (
+        bouton, nom, modeles[bouton], scen, ' ; '.join('%s [%s]' % (v, u) for _, v, u, _ in GRANDEURS), ',\n'.join(champs)))
+
+# Inventaire de 2025 du CH₄ et du N₂O (les deux boîtes de API_BILAN/chimie/ en partent).
+H = {v: R[('historical', v)][2] for v in HIST_VARS}
+C_CH4, C_N2O = ceds_total('CH4'), ceds_total('N2O')
+AN_HIST, AN_CEDS = max(H['Emissions|CH4']), max(C_CH4)
+if (AN_HIST, AN_CEDS) != (2014, 2022) or max(C_N2O) != AN_CEDS:
+    raise SystemExit('années des inventaires inattendues : RCMIP historical %d, CEDS %d' % (AN_HIST, AN_CEDS))
+FI, AG = 'Emissions|CH4|MAGICC Fossil and Industrial', 'Emissions|CH4|MAGICC AFOLU|Agriculture'
+feux = sum(H['Emissions|CH4'][y] - H[FI][y] - H[AG][y] for y in range(AN_HIST - 9, AN_HIST + 1)) / 10
+ch4_inv = (H[FI][AN_HIST] + H[AG][AN_HIST]) * C_CH4[AN_CEDS] / C_CH4[AN_HIST] + feux
+n2o_inv = H['Emissions|N2O'][AN_HIST] * C_N2O[AN_CEDS] / C_N2O[AN_HIST]
+
+entete = """// File: API_BILAN/config/scenarios_futur.js
+// Desc: ÉMISSIONS anthropiques PUBLIÉES des quatre scénarios que posent les boutons de 📱 après %(an)d (🌈 ⛽ 🛢 🪾), en unités
+//       publiées, aux années publiées (NOEUDS, linéaire entre deux), et inventaire de %(an)d du CH₄ et du N₂O. Aucune
+//       concentration, aucune donnée du moteur : les concentrations sortent des équations (chimie/, puits de carbone) ; le
+//       raccord à l'inventaire de %(an)d est écrit une fois, dans chimie/emissions.js. Des SCÉNARIOS : hypothèses d'entrée,
+//       pas des prévisions ni des mesures.
+//       · rcmip-emissions-annual-means-v5-1-0.csv (RCMIP v5.1.0, Nicholls & Lewis 2021, Zenodo 10.5281/zenodo.4589756 ; scénarios
+//         marqueurs SSP harmonisés, Gidden et al. 2019, prolongés après 2100 par Meinshausen et al. 2020) — sha256 %(sha_r)s ;
+//       · CEDS_v_2024_07_08_aggregate.zip (Hoesly et al. 2024, Zenodo 10.5281/zenodo.12803197) — sha256 %(sha_c)s.
+//       Engendré par CO2/scripts/futur/scenarios_futur.py — ne pas éditer.
+// Version 1.0.0
+// Date: [December 15, 2026]
+// Copyright 2026 DNAvatar.org - Arnaud Maignan
+'use strict';
+window.SCENARIOS_FUTUR = {
+    AN: %(an)d,   // [an] année de l'inventaire : les boutons en partent (CEDS %(an_ceds)d, dernière année de l'inventaire, tenu jusque-là)
+    BOUTONS: { %(boutons)s },
+    NOEUDS: [%(noeuds)s],   // [an] années publiées
+    // Émissions anthropiques aux NOEUDS, telles que publiées : CO2_GT [GtCO₂/an], CH4_MT [Mt CH₄/an], N2O_KT [kt N₂O/an], SO2_MT [Mt SO₂/an]
+    EMISSIONS: {
+""" % {'an': AN, 'an_ceds': AN_CEDS, 'sha_r': sha256(rcmip_csv), 'sha_c': sha256(ceds_zip), 'noeuds': ', '.join(map(str, NOEUDS)),
+       'boutons': ', '.join("'%s': { NOM: '%s', MODELE: '%s' }" % (b, nom, modeles[b]) for b, _, nom in BOUTONS)}
+pied = """
+    },
+    // Inventaire de %(an)d : RCMIP « historical » de %(ah)d × total CEDS de %(ac)d / %(ah)d, tenu ensuite.
+    //   CH₄ : (fossile et industrie %(fi)s + agriculture %(ag)s Mt/an en %(ah)d) × %(rc)s + feux %(feux)s Mt/an (moyenne %(a0)d–%(ah)d, hors CEDS)
+    //   N₂O : %(n14)s kt N₂O/an en %(ah)d × %(rn)s
+    INVENTAIRE: { CH4_MT: %(ch4)s, N2O_KT: %(n2o)s }   // [Mt CH₄/an], [kt N₂O/an]
+};
+""" % {'an': AN, 'ah': AN_HIST, 'ac': AN_CEDS, 'a0': AN_HIST - 9, 'fi': '%.2f' % H[FI][AN_HIST], 'ag': '%.2f' % H[AG][AN_HIST],
+       'rc': '%.4f' % (C_CH4[AN_CEDS] / C_CH4[AN_HIST]), 'feux': '%.2f' % feux, 'n14': '%.1f' % H['Emissions|N2O'][AN_HIST],
+       'rn': '%.4f' % (C_N2O[AN_CEDS] / C_N2O[AN_HIST]), 'ch4': num(ch4_inv), 'n2o': num(n2o_inv)}
+open(sortie, 'w', encoding='utf-8').write(entete + ',\n'.join(lignes) + pied)
+print('écrit %s : inventaire %d CH4 %.2f Mt/an, N2O %.1f kt N2O/an' % (sortie, AN, ch4_inv, n2o_inv))
