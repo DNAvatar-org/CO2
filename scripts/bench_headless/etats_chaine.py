@@ -10,8 +10,8 @@
 #       Usage (depuis CO2/scripts/bench_headless) : python3 -I etats_chaine.py [--hote m4]
 #               python3 -I etats_chaine.py --depuis <sortie.json d'un relevé déjà joué>   (réécrit le fichier sans rejouer)
 #       Le relevé brut est gardé dans _sondes/etats_chaine.json (bilan_radiatif/_sondes).
-# Version 1.0.0
-# Date: [December 10, 2026]
+# Version 1.1.0 — 🚩.🌕 : l'intérieur où la chaîne arrive (le clic frise n'intègre plus l'océan de magma de 🔥)
+# Date: [December 16, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, json, os, subprocess, sys
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -46,7 +46,8 @@ L = ["// File: API_BILAN/config/etats_chaine.js",
      "// Desc: ÉTAT INITIAL des époques, lu par config/configTimeline.js (graine EPOCH.🌡️🧮 et EPOCH.🚩) : l'état où la chaîne de clics",
      "//       ⚫ → 2025 (chemin 🐾) ARRIVE à ▶ de chaque époque. 🌡️🧮 : sa température [K], graine du clic frise ; 🚩 : ce que le clic",
      "//       frise pose sur l'état vierge, par groupe de DATA (CLICS.frise) — 🗻 : les calottes portées (parts des bandes 🍰🗻🧊, écart",
-     "//       du socle à son équilibre 🔺📏🗻🧊 [km], sommets 📿🗻🧊, masse ⚖️🗻🧊 [kg], climat de leur date 🌡️🗻🧊) ; 🧮.🌡️🌊 : l'océan",
+     "//       du socle à son équilibre 🔺📏🗻🧊 [km], sommets 📿🗻🧊, masse ⚖️🗻🧊 [kg], climat de leur date 🌡️🗻🧊) ; 🌕 : l'intérieur",
+     "//       (🌡️🌕 [K], son âge 📅🌕, sa solidification 📅🧊🌕 : le clic frise n'a pas à refaire l'océan de magma de 🔥) ; 🧮.🌡️🌊 : l'océan",
      "//       profond [K], là où la chaîne arrive par un clic plus court que 10 C₀/γ (" + ', '.join('%s : %s K %s la surface' % (E['ep'], fr(abs(E['ocean'] - E['T'])), 'sous' if E['ocean'] < E['T'] else 'sur') for E in R['arrivees'] if E['oceanPorte']) + ") ; null",
      "//       ailleurs (retard de %s K au plus : le clic frise y est un équilibre)." % fr(max(abs(E['ocean'] - E['T']) for E in R['arrivees'] if not E['oceanPorte'] and E['ocean'] is not None)),
      "//       ⚫ est le départ de la chaîne : rien dont hériter, sa graine reste la courbe de la littérature. Un clic frise rend ainsi",
@@ -63,6 +64,7 @@ for E in R['arrivees']:
     L.append("        '🌡️🧮': %s," % js(E['T']))
     L.append("        '🚩': {")
     L.append("            '🧮': { '🌡️🌊': %s }," % (js(E['ocean']) if E['oceanPorte'] else 'null'))
+    L.append("            '🌕': %s," % js(E['interieur']))
     L.append("            '🗻': {")
     C = E['calottes']
     L.append("                '🍰🗻🧊': %s," % js(C['🍰🗻🧊']))
