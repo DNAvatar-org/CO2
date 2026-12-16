@@ -1,12 +1,12 @@
 // File: CO2/static/texts/epochs_alt2sec.js - Récits alt2sec des époques et des événements
 // Desc: En français, dans l'architecture, je suis le TEXTE (histoire de la Terre) affiché en bulle longue (~2 s)
 //       sur les boutons d'époque de la frise et sur les boutons d'événement.
-// Version 1.4.0
-// Date: [December 15, 2026]
+// Version 1.5.0
+// Date: [December 16, 2026]
 // logs :
+//   - v1.5.0 (2026-12-16): gaz halogénés dans le libellé et le récit des tranches de 📱.
 //   - v1.4.0 (2026-12-15): boutons de 📱 : mesures de 2000 à 2025, puis scénarios d'émissions (récit 📝 de la tranche, nombres
 //     composés depuis EMISSIONS) ; libelleTranche, recitTranche.
-//   - v1.3.2 (2026-11-01): premier clic 🐾 jusqu'à 805 ka, aux masses du début du Quaternaire.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
 // See https://commonsclause.com/ for full terms.
@@ -575,23 +575,27 @@ function nextOrderEntry(epochId, eventKey) {
 
 /** Ce que POSE le bouton `key` de la tranche active de 📱 (cfg = CLICS.trancheActive()[key]), en une ligne. Tranche mesurée
  *  (avant l'année de départ des scénarios) : ce qui est mesuré. Scénario : les ÉMISSIONS du bouton, rien d'autre — CO₂ de la
- *  tranche, et pour le méthane, le protoxyde d'azote et le soufre l'émission au départ et à l'arrivée du clic (EMISSIONS,
- *  API_BILAN/chimie/emissions.js). */
+ *  tranche, et pour le méthane, le protoxyde d'azote, le soufre et les gaz halogénés (somme des treize gaz) l'émission au
+ *  départ et à l'arrivée du clic (EMISSIONS, API_BILAN/chimie/emissions.js). */
 function libelleTranche(key, cfg) {
     const S = window.SCENARIOS_FUTUR, an0 = Math.round(window.CLICS.date()), an1 = an0 + Math.round(cfg['🔺⏳'] * 1e6);
     const fr = function (x, d) { return x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); };
     const signe = function (x, d) { return (x < 0 ? '−' : '+') + fr(Math.abs(x), d); };
     const gt = cfg['🔺⚖️🏭'] / 1e12;
+    const halogenes = function (x) { return Object.values(x).reduce(function (s, v) { return s + v; }, 0); };
     if (an0 < S.AN) {
         const ppm = cfg['🔺⚖️🐄'] / window.DATA['⚖️']['⚖️🫧'] * window.DATA['🫧']['🧪'] / window.CONST.M_CH4 * 1e6;
         return 'de ' + an0 + ' à ' + an1 + ', mesuré : CO₂ ' + fr(gt, 0) + ' Gt émis · méthane ' + signe(ppm, 2) + ' ppm · protoxyde d\'azote '
-            + signe(cfg['🔺🍰🧪🍳'] * 1e9, 0) + ' ppb · sulfate ' + signe(cfg['🔺⚖️✈'] / 1e9, 2) + ' Tg';
+            + signe(cfg['🔺🍰🧪🍳'] * 1e9, 0) + ' ppb · sulfate ' + signe(cfg['🔺⚖️✈'] / 1e9, 2) + ' Tg · gaz halogénés '
+            + signe((halogenes(window.HALOGENES.fractionsEn(an1)) - halogenes(window.HALOGENES.fractionsEn(an0))) * 1e12, 0) + ' ppt';
     }
     const E = window.EMISSIONS;
+    const halo = function (an) { return fr(Object.keys(window.HALOGENES_DATA.GAZ).reduce(function (s, g) { return s + E.posee(key, g, an); }, 0), 0); };
     const de = function (grandeur, k, d) { return 'de ' + fr(E.posee(key, grandeur, an0) * k, d) + ' à ' + fr(E.posee(key, grandeur, an1) * k, d); };
     return S.BOUTONS[key].NOM + ' — de ' + an0 + ' à ' + an1 + ', émissions : CO₂ '
         + (gt < 0 ? '−' + fr(-gt, 0) + ' Gt (plus de CO₂ retiré de l\'air qu\'émis)' : fr(gt, 0) + ' Gt')
-        + ' ; méthane ' + de('CH4_MT', 1, 0) + ' Mt/an ; protoxyde d\'azote ' + de('N2O_KT', 1e-3, 1) + ' Mt/an ; soufre (SO₂) ' + de('SO2_MT', 1, 0) + ' Mt/an';
+        + ' ; méthane ' + de('CH4_MT', 1, 0) + ' Mt/an ; protoxyde d\'azote ' + de('N2O_KT', 1e-3, 1) + ' Mt/an ; soufre (SO₂) ' + de('SO2_MT', 1, 0) + ' Mt/an'
+        + ' ; gaz halogénés (CFC, HCFC, HFC, SF₆) de ' + halo(an0) + ' à ' + halo(an1) + ' kt/an';
 }
 
 /** Texte alt2sec d'un bouton de tranche de 📱 : le récit du bouton (📝 de la tranche, config de l'API), ce qu'il pose
@@ -603,9 +607,9 @@ function recitTranche(eventKey) {
         if (an0 < window.EMISSIONS.AN_RETOUR) blocks.push('Le clic part des émissions mesurées de ' + S.AN + ' ; le scénario publié est rejoint en ' + window.EMISSIONS.AN_RETOUR + '.');
         if (an0 > S.AN && eventKey !== window.DATA['📜']['🔘🕰']) blocks.push('Vous changez de scénario en route : ce mélange n\'a été publié par personne.');
         blocks.push('Le bouton pose des émissions, rien d\'autre. Les concentrations sont calculées : le CO₂ par l\'océan et les forêts, '
-            + 'le méthane et le protoxyde d\'azote par leur durée de vie dans l\'air, le sulfate par sa retombée (quelques jours), '
+            + 'le méthane, le protoxyde d\'azote et les gaz halogénés par leur durée de vie dans l\'air, le sulfate par sa retombée (quelques jours), '
             + 'l\'ozone de la basse atmosphère par le méthane. Restent à leur état de ' + S.AN + ' : l\'ozone de la haute atmosphère, '
-            + 'l\'effet direct des oxydes d\'azote sur l\'ozone, la durée de vie du méthane.');
+            + 'l\'effet direct des oxydes d\'azote sur l\'ozone, les durées de vie du méthane et des gaz halogénés.');
     }
     if (window.CLICS.dernierClic(eventKey)) blocks.push('Dernier clic : la simulation s\'arrête en ' + window.TIMELINE_FUTUR['◀'] + '.');
     return blocks.join('\n\n');

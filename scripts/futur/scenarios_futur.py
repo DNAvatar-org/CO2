@@ -1,7 +1,7 @@
 # File: CO2/scripts/futur/scenarios_futur.py
 # Desc: Écrit API_BILAN/config/scenarios_futur.js : les ÉMISSIONS anthropiques publiées des quatre scénarios que posent les boutons
-#       de 📱 après 2025 (🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5), en unités publiées, aux années publiées, et
-#       l'inventaire de 2025 du CH₄ et du N₂O. Ne lit rien du moteur et n'écrit aucune concentration : les concentrations
+#       de 📱 après 2025 (🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5), en unités publiées, aux années publiées — CO₂,
+#       CH₄, N₂O, SO₂ et les treize gaz halogénés du moteur —, et l'inventaire de 2025 du CH₄ et du N₂O. Ne lit rien du moteur et n'écrit aucune concentration : les concentrations
 #       sortent des équations du moteur (API_BILAN/chimie/, puits de carbone), le raccord à l'inventaire est fait à
 #       l'exécution par API_BILAN/chimie/emissions.js.
 #         · rcmip-emissions-annual-means-v5-1-0.csv — RCMIP v5.1.0 (Nicholls & Lewis 2021, Zenodo 10.5281/zenodo.4589756 ;
@@ -15,8 +15,8 @@
 #       moyenne 2005–2014.
 #       Usage (depuis CO2/) : python3 -I scripts/futur/scenarios_futur.py ../_donnees_brutes/rcmip_v5_1_0/rcmip-emissions-annual-means-v5-1-0.csv
 #                             ../_donnees_brutes/ceds_v2024_07_08/CEDS_v_2024_07_08_aggregate.zip ../API_BILAN/config/scenarios_futur.js
-# Version 1.0.0
-# Date: [December 15, 2026]
+# Version 1.1.0 — émissions des gaz halogénés (kt/an par gaz).
+# Date: [December 16, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import sys, csv, io, zipfile, hashlib
 
@@ -28,6 +28,16 @@ GRANDEURS = [('CO2_GT', 'Emissions|CO2', 'Mt CO2/yr', 1000.0),                  
              ('CH4_MT', 'Emissions|CH4', 'Mt CH4/yr', 1.0),                                      # [Mt CH₄/an]
              ('N2O_KT', 'Emissions|N2O', 'kt N2O/yr', 1.0),                                      # [kt N₂O/an]
              ('SO2_MT', 'Emissions|Sulfur|MAGICC Fossil and Industrial', 'Mt SO2/yr', 1.0)]      # [Mt SO₂/an] part fossile et industrielle
+# Gaz halogénés : nom du moteur (data/halogenes.js) → (variable RCMIP, unité attendue). Écrits sous leur nom, en kt/an.
+HALOGENES = [('CFC-12', 'Emissions|Montreal Gases|CFC|CFC12', 'kt CFC12/yr'), ('CFC-11', 'Emissions|Montreal Gases|CFC|CFC11', 'kt CFC11/yr'),
+             ('HCFC-22', 'Emissions|Montreal Gases|HCFC22', 'kt HCFC22/yr'), ('HFC-134a', 'Emissions|F-Gases|HFC|HFC134a', 'kt HFC134a/yr'),
+             ('CFC-113', 'Emissions|Montreal Gases|CFC|CFC113', 'kt CFC113/yr'), ('CCl4', 'Emissions|Montreal Gases|CCl4', 'kt CCl4/yr'),
+             ('HFC-125', 'Emissions|F-Gases|HFC|HFC125', 'kt HFC125/yr'), ('HFC-23', 'Emissions|F-Gases|HFC|HFC23', 'kt HFC23/yr'),
+             ('SF6', 'Emissions|F-Gases|SF6', 'kt SF6/yr'), ('HFC-143a', 'Emissions|F-Gases|HFC|HFC143a', 'kt HFC143a/yr'),
+             ('HFC-32', 'Emissions|F-Gases|HFC|HFC32', 'kt HFC32/yr'), ('HCFC-141b', 'Emissions|Montreal Gases|HCFC141b', 'kt HCFC141b/yr'),
+             ('HCFC-142b', 'Emissions|Montreal Gases|HCFC142b', 'kt HCFC142b/yr')]
+CLES_HALOGENES = {"'%s'" % nom for nom, _, _ in HALOGENES}   # telles qu'écrites : entre apostrophes (un tiret n'est pas un identifiant)
+GRANDEURS += [("'%s'" % nom, var, unite, 1.0) for nom, var, unite in HALOGENES]
 AN = 2025                                  # année de l'inventaire (CEDS 2022 tenu) : départ des scénarios
 NOEUDS = list(range(2020, 2301, 10))       # années PUBLIÉES des scénarios (décennales après 2015), jusqu'à la borne de la frise
 HIST_VARS = ['Emissions|CH4', 'Emissions|CH4|MAGICC Fossil and Industrial', 'Emissions|CH4|MAGICC AFOLU|Agriculture', 'Emissions|N2O']
@@ -78,6 +88,17 @@ def ceds_total(gaz):
 
 R = lire_rcmip()
 num = lambda x: repr(float(x))
+BRUIT_KT = 1e-9   # [kt/an] sous ce seuil une émission publiée d'un gaz halogéné est un reste d'arrondi du fichier (−1,1e-13 kt/an
+                  # de CFC-113 en 2090 dans ssp585) : écrite 0
+
+
+def ecrit(grandeur, x):
+    """Valeur écrite : telle que publiée ; pour un gaz halogéné, 0 sous le bruit d'arrondi."""
+    if grandeur in CLES_HALOGENES:
+        return num(x) if abs(x) >= BRUIT_KT else '0'
+    return num(x)
+
+
 lignes, modeles = [], {}
 for bouton, scen, nom in BOUTONS:
     champs = []
@@ -86,9 +107,9 @@ for bouton, scen, nom in BOUTONS:
         if u != unite:
             raise SystemExit('%s %s : unité %s, attendue %s' % (scen, var, u, unite))
         modeles[bouton] = modele
-        champs.append("            %s: [%s]" % (grandeur, ', '.join(num(serie[y] / div) for y in NOEUDS)))
+        champs.append("            %s: [%s]" % (grandeur, ', '.join(ecrit(grandeur, serie[y] / div) for y in NOEUDS)))
     lignes.append("        '%s': {   // %s (%s) — RCMIP v5.1.0, scénario %s, région World : %s\n%s\n        }" % (
-        bouton, nom, modeles[bouton], scen, ' ; '.join('%s [%s]' % (v, u) for _, v, u, _ in GRANDEURS), ',\n'.join(champs)))
+        bouton, nom, modeles[bouton], scen, ' ; '.join('%s [%s]' % (v, u) for _, v, u, _ in GRANDEURS[:4]) + ' ; Emissions|Montreal Gases|… et Emissions|F-Gases|… [kt/yr]', ',\n'.join(champs)))
 
 # Inventaire de 2025 du CH₄ et du N₂O (les deux boîtes de API_BILAN/chimie/ en partent).
 H = {v: R[('historical', v)][2] for v in HIST_VARS}
@@ -103,7 +124,8 @@ n2o_inv = H['Emissions|N2O'][AN_HIST] * C_N2O[AN_CEDS] / C_N2O[AN_HIST]
 
 entete = """// File: API_BILAN/config/scenarios_futur.js
 // Desc: ÉMISSIONS anthropiques PUBLIÉES des quatre scénarios que posent les boutons de 📱 après %(an)d (🌈 ⛽ 🛢 🪾), en unités
-//       publiées, aux années publiées (NOEUDS, linéaire entre deux), et inventaire de %(an)d du CH₄ et du N₂O. Aucune
+//       publiées, aux années publiées (NOEUDS, linéaire entre deux) — CO₂, CH₄, N₂O, SO₂ et treize gaz halogénés —, et
+//       inventaire de %(an)d du CH₄ et du N₂O. Aucune
 //       concentration, aucune donnée du moteur : les concentrations sortent des équations (chimie/, puits de carbone) ; le
 //       raccord à l'inventaire de %(an)d est écrit une fois, dans chimie/emissions.js. Des SCÉNARIOS : hypothèses d'entrée,
 //       pas des prévisions ni des mesures.
@@ -111,15 +133,16 @@ entete = """// File: API_BILAN/config/scenarios_futur.js
 //         marqueurs SSP harmonisés, Gidden et al. 2019, prolongés après 2100 par Meinshausen et al. 2020) — sha256 %(sha_r)s ;
 //       · CEDS_v_2024_07_08_aggregate.zip (Hoesly et al. 2024, Zenodo 10.5281/zenodo.12803197) — sha256 %(sha_c)s.
 //       Engendré par CO2/scripts/futur/scenarios_futur.py — ne pas éditer.
-// Version 1.0.0
-// Date: [December 15, 2026]
+// Version 1.1.0
+// Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 'use strict';
 window.SCENARIOS_FUTUR = {
     AN: %(an)d,   // [an] année de l'inventaire : les boutons en partent (CEDS %(an_ceds)d, dernière année de l'inventaire, tenu jusque-là)
     BOUTONS: { %(boutons)s },
     NOEUDS: [%(noeuds)s],   // [an] années publiées
-    // Émissions anthropiques aux NOEUDS, telles que publiées : CO2_GT [GtCO₂/an], CH4_MT [Mt CH₄/an], N2O_KT [kt N₂O/an], SO2_MT [Mt SO₂/an]
+    // Émissions anthropiques aux NOEUDS, telles que publiées : CO2_GT [GtCO₂/an], CH4_MT [Mt CH₄/an], N2O_KT [kt N₂O/an], SO2_MT [Mt SO₂/an],
+    // et chaque gaz halogéné sous son nom (data/halogenes.js) [kt/an]
     EMISSIONS: {
 """ % {'an': AN, 'an_ceds': AN_CEDS, 'sha_r': sha256(rcmip_csv), 'sha_c': sha256(ceds_zip), 'noeuds': ', '.join(map(str, NOEUDS)),
        'boutons': ', '.join("'%s': { NOM: '%s', MODELE: '%s' }" % (b, nom, modeles[b]) for b, _, nom in BOUTONS)}

@@ -637,18 +637,18 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "📱",
-   "T": 14.18,
-   "albedo": 0.3062,
-   "eds": 0.3897,
+   "T": 14.36,
+   "albedo": 0.3057,
+   "eds": 0.391,
    "nuages": [
     0.655,
     0.39
    ],
    "glace": [
-    0.103,
+    0.102,
     0.7
    ],
-   "h2o": 12160,
+   "h2o": 12310,
    "ch4": 1.733,
    "n2o": 316,
    "o3": 291,
@@ -656,7 +656,7 @@ window.HISTOIRE.modeleFrise = {
    "emis": 0,
    "Tint": 1259.6,
    "geo": 0.05311,
-   "ocean": -0.3954,
+   "ocean": -0.5106,
    "TW": 27.06,
    "solidif": 4509705049,
    "t": 25,
