@@ -1,6 +1,6 @@
-# File: CO2/scripts/histoire/clics_cyan.py
+# File: _sondes/r197a_clics/generateur/clics_cyan.py (copie de travail de CO2/scripts/histoire/clics_cyan.py)
 # Desc: Écrit API_BILAN/config/clics_cyan.js, les séquences de clics des époques 🪼 🍄 🦕 🦤 🐊 🏔 🦣 (un clic par date de la règle
-#       de la courbe cyan) et 🛖 🚂 (dates fixes, gaz mesurés), chacun avec ce qui change en lui (🔺⏳, 🔺⚖️🏭, 🔺⚖️🐄, 🔺🍰🧪🍳) — règle et mesures : clics_cyan_page.js, joué
+#       de la courbe cyan) et 🛖 🚂 (dates fixes, gaz mesurés), chacun avec ce qui change en lui (🔺⏳, 🔺⚖️🏭, 🔺⚖️🐄, 🔺🍰🧪🍳, 🔺⚖️✈) — règle et mesures : clics_cyan_page.js, joué
 #       dans le banc headless (bench_headless/run.py, moteur chargé) avec la courbe et les mesures injectées :
 #         · la nouvelle cyan (CO2/scripts/cyan), centre à composition figée : clics_cyan_courbe.js (node), qui rend aussi
 #           l'empreinte de la cyan lue, écrite dans l'en-tête du fichier engendré ;
@@ -14,7 +14,10 @@
 #         · talos-n2o-140k.txt — N₂O, Talos Dome, Schilt et al. 2010b (EPSL 300:33), NOAA NCEI (même dossier) : âge (an BP 1950,
 #           TALDICE-1), N₂O ppb, 0 à 140 ka — le DMG mesuré ; ses mesures s'ajoutent à celles d'EPICA (moyenne à ± 1 ka des deux) ;
 #         · law2006.txt — Law Dome, splines annuelles de CO₂, CH₄ (échelle NOAA04) et N₂O, MacFarling Meure et al. 2006 (GRL 33:L14810),
-#           NOAA NCEI (_donnees_brutes/law_dome_2006), an 1 à 2004.
+#           NOAA NCEI (_donnees_brutes/law_dome_2006), an 1 à 2004 ;
+#         · SO2_CEDS_emissions_by_country_v2024_07_08.csv — émissions de SO₂ par pays (et soutes), kt/an, 1750 à 2022, CEDS
+#           v_2024_07_08 (Hoesly et al. 2024, Zenodo 10.5281/zenodo.12803197 ; _donnees_brutes/ceds_v2024_07_08) : le total
+#           mondial de chaque année, d'où le sulfate des clics de 🚂 arrivant en 1875, 1950 et 1975 (clics_cyan_page.js).
 #       Écrit aussi window.CLICS_CYAN_RACINES, le CO₂ [kg] des racines des époques à CO₂ PhanDA (lu par configTimeline.js) : PhanDA
 #       est une pression partielle (µatm écrits « ppm » à 1 atm), sa masse est celle qui donne p_CO₂ = x × P_1atm (clics_cyan_page.js) ;
 #       window.CLICS_CYAN_RACINES_CH4, le CH₄ [kg] des racines tenues à la fraction de CH₄ de 🚂 (🪼) ou mesurées (🛖 🚂), et
@@ -22,16 +25,18 @@
 #       Usage (depuis CO2/) : python3 -I scripts/histoire/clics_cyan.py scripts/sources/PhanDA_GMSTandCO2_percentiles.csv
 #                             scripts/sources/antarctica2015co2composite.txt scripts/sources/edc-ch4-2008.txt
 #                             ../_donnees_brutes/epica_n2o_schilt2010/edc-n2o-2010-800k.txt ../_donnees_brutes/epica_n2o_schilt2010/talos-n2o-140k.txt
-#                             ../_donnees_brutes/law_dome_2006/law2006.txt ../API_BILAN/config/clics_cyan.js [arguments de run.py : --hote m4 --api bilan_radiatif/<copie>/]
-# Version 1.5.0 — CO₂ du PETM mesuré (Tierney 2022)
-# Date: [December 14, 2026]
+#                             ../_donnees_brutes/law_dome_2006/law2006.txt ../_donnees_brutes/ceds_v2024_07_08/SO2_CEDS_emissions_by_country_v2024_07_08.csv
+#                             ../API_BILAN/config/clics_cyan.js [arguments de run.py : --hote m4 --api bilan_radiatif/<copie>/]
+# Version 1.6.0 — 🚂 : clics de 1950 et 1975, sulfate de la date (CEDS) sur 1875, 1950 et 1975
+# Date: [December 15, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import sys, os, json, csv, subprocess, tempfile
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-CO2_DIR = os.path.abspath(os.path.join(ICI, '..', '..'))
-phanda_csv, co2_txt, ch4_txt, n2o_txt, talos_txt, law_txt, sortie = sys.argv[1:8]
-ARGS_RUN = sys.argv[8:]
+CO2_DIR = os.path.abspath(os.path.join(ICI, '..', '..', '..', 'CO2'))   # copie de travail : le dépôt CO2 est lu, jamais écrit
+HISTOIRE = os.path.join(CO2_DIR, 'scripts', 'histoire')
+phanda_csv, co2_txt, ch4_txt, n2o_txt, talos_txt, law_txt, ceds_csv, sortie = sys.argv[1:9]
+ARGS_RUN = sys.argv[9:]
 
 LIGNES = list(csv.DictReader(open(phanda_csv, encoding='utf-8')))
 # CO₂ de PhanDA comme sa température dans la cyan : les étages à leur âge moyen, la tranche PETM en palier sur sa fenêtre.
@@ -68,10 +73,15 @@ for l in open(law_txt, encoding='latin-1'):   # fichier NOAA en Latin-1 (signe d
 # Masse = fraction de l'air sec du moteur à la date de fin.
 MONTEES_O2 = {'🪼': (481.965, 440.83, 3.6310e17, 'de la montée de l\'O₂ 6,70 → 13,34 % (Mills et al. 2023, fig. 6, lue à 481,965 et 440,83 Ma, linéaire en temps entre les deux)')}
 
-COURBE = json.loads(subprocess.run(['node', os.path.join(ICI, 'clics_cyan_courbe.js')], capture_output=True, text=True, check=True).stdout)
+# CEDS : total mondial de SO₂ [kt/an] de chaque année (somme des lignes : pays et « global », les soutes).
+CEDS = list(csv.DictReader(open(ceds_csv, encoding='utf-8')))
+assert {r['em'] for r in CEDS} == {'SO2'} and {r['units'] for r in CEDS} == {'ktSO2'}, 'CEDS : SO₂ en kt attendu'
+so2 = [[int(k[1:]), sum(float(r[k]) for r in CEDS)] for k in CEDS[0] if k[:1] == 'X']
+
+COURBE = json.loads(subprocess.run(['node', os.path.join(HISTOIRE, 'clics_cyan_courbe.js')], capture_output=True, text=True, check=True).stdout)
 cyan = COURBE['serie']
 print('N₂O : %d mesures ; Law Dome : an %d à %d' % (len(n2o), law[0][0], law[-1][0]), file=sys.stderr)
-js = 'window.__DONNEES__ = ' + json.dumps({'cyan': cyan, 'phanda': phanda, 'phandaPetm': phanda_petm, 'co2': co2, 'ch4': ch4, 'n2o': n2o, 'law': law,
+js = 'window.__DONNEES__ = ' + json.dumps({'cyan': cyan, 'phanda': phanda, 'phandaPetm': phanda_petm, 'co2': co2, 'ch4': ch4, 'n2o': n2o, 'law': law, 'so2': so2,
                                           'o2': [[ep, v[0], v[1], v[2]] for ep, v in MONTEES_O2.items()]}) + ';\n' + open(os.path.join(ICI, 'clics_cyan_page.js'), encoding='utf-8').read()
 with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
     f.write(js)
@@ -99,6 +109,9 @@ def bloc(ep, seq, retrait):
         com = '→ %s : CO₂ %s ppm (%s), CH₄ %s ppb, N₂O %s ppb' % (date(n['age']), fr(n['co2'], 1).replace('.', ','), source(n['src'], n['co2']), round(n['ch4']), fr(n['n2o'], 1).replace('.', ','))
         if n['src'] == 'PhanDA':
             com += ' ; p_CO₂ %s Pa, %s ppm d\'air sec à %s Pa' % (fr(n['air']['p'], 2).replace('.', ','), fr(n['air']['x'], 1).replace('.', ','), fr(n['air']['P'], 0))
+        if '🔺⚖️✈' in e:
+            corps = corps[:-2] + ", '🔺⚖️✈': %.4e }" % e['🔺⚖️✈']
+            com += ', SO₄ %s kg (CEDS : SO₂ %s Tg/an)' % (('%.3e' % n['so4']['kg']).replace('.', ','), fr(n['so4']['so2'] / 1e3, 1).replace('.', ','))
         if '🔺⚖️🫁' in e:
             corps = corps[:-2] + ", '🔺⚖️🫁': %.4e }" % e['🔺⚖️🫁']
             com += ', %s %% %s' % (fr(100 * e['🔺⚖️🫁'] / MONTEES_O2[ep][2], 1).replace('.', ','), MONTEES_O2[ep][3])
@@ -147,10 +160,10 @@ entete = """// File: API_BILAN/config/clics_cyan.js
 //       cyan dont elle s'éloigne ensuite d'au moins %(seuil)s °C, le milieu de chaque petit contre-mouvement de %(nMin)s à %(seuil)s °C entre
 //       deux extrema (dans un segment sans sens, ses pivots) ; le dernier clic arrive à ◀. Le premier extremum d'une époque est
 //       abandonné s'il est au niveau de ▶ (la courbe ne s'en est pas écartée de %(nMin)s °C) ; le chemin 🦘 n'est pas une date de la
-//       règle (dernier maximum glaciaire) ; 🛖 et 🚂 ont des dates fixes (clics de 3,9 ka ; 1875). Cyan = le centre de la courbe de référence (CO2/scripts/cyan), à composition figée
+//       règle (dernier maximum glaciaire) ; 🛖 et 🚂 ont des dates fixes (clics de 3,9 ka ; 1875, 1950, 1975). Cyan = le centre de la courbe de référence (CO2/scripts/cyan), à composition figée
 //       (l'entrée ou la sortie d'une source ne fait pas un extremum), lissée sur %(lissage)s Ma avant 🦣 — empreinte de cette courbe :
 //       %(empreinte)s. Règle complète : CO2/scripts/histoire/clics_cyan_page.js. Chaque clic porte CE QUI CHANGE EN LUI : 🔺⏳ [Ma],
-//       🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼, 🔺🍰🧪🍳 [mol/mol] de N₂O sur 🦣 🛖 🚂), l'écart des masses de CO₂ et de CH₄ entre
+//       🔺⚖️🏭 et 🔺⚖️🐄 [kg] (et 🔺⚖️🫁 [kg] sur 🪼, 🔺🍰🧪🍳 [mol/mol] de N₂O sur 🦣 🛖 🚂, 🔺⚖️✈ [kg de SO₄] sur 🚂), l'écart des masses de CO₂ et de CH₄ entre
 //       son départ et son arrivée (le premier part de la racine de l'époque) ; CLICS.jouer les cumule, getMasses les ajoute à la racine. CO₂ : carottes antarctiques
 //       (Bereiter et al. 2015, ± 1 ka) jusqu'à %(co2)s ka ; au-delà PhanDA (Judd et al. 2024, CO2_50 en ln entre étages, fenêtre
 //       PETM de 55,7 à 56 Ma en palier au CO₂ mesuré de l'événement, Tierney et al. 2022, 2 020 ppm), une moyenne d'étage et non
@@ -158,7 +171,9 @@ entete = """// File: API_BILAN/config/clics_cyan.js
 //       sur 🦣 jusqu'à %(co2)s ka (au-delà de sa plus vieille mesure, %(ch4)s ka, la moyenne des mesures à ± 1 ka de celle-ci), règle
 //       de Beerling et al. 2011 de 🍄 à 🏔, la fraction de 🚂 sur 🪼 (encadré « CH₄ DES ÉPOQUES »), inchangé ailleurs. N₂O : carottes
 //       (EPICA Dome C et Talos Dome, Schilt et al. 2010a, b) sur 🦣 comme le CH₄, celui de la racine ailleurs. 🛖 et 🚂 : gaz mesurés à la date, racine
-//       comprise — splines annuelles de Law Dome (MacFarling Meure et al. 2006) de l'an 1 à 2004, carottes à ± 1 ka avant. ⚠️ Des
+//       comprise — splines annuelles de Law Dome (MacFarling Meure et al. 2006) de l'an 1 à 2004, carottes à ± 1 ka avant. Sulfate
+//       des clics de 🚂 arrivant en 1875, 1950 et 1975 : charge de la racine + excès industriel de 2000 × rapport des émissions mondiales
+//       de SO₂ au-dessus de 1860 (CEDS v_2024_07_08, Hoesly et al. 2024 ; la règle de SULFATE_2025_KG, configTimeline.js). ⚠️ Des
 //       MESURES imposées : le moteur n'a pas de cycle long du carbone (dégazage, altération) — à ce CO₂ mesuré, quelle température.
 //       CO₂ de PhanDA : une PRESSION PARTIELLE (pCO₂ des proxys, µatm écrits « ppm » à 1 atm), tenue à p_CO₂ = x × P_1atm (P_1atm :
 //       l'air sec de 📱) à la pression de l'époque ; window.CLICS_CYAN_RACINES : le CO₂ des racines, de même.

@@ -10,7 +10,7 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
  const etat=async(s)=>{ sF=s; window.CLICS.frise('📱'); window.DATA['🧮']['🌡️🌊']=null; await api.run({ epochId:'📱', animEnabled:false, precisionK:0 });
    const n=window.RADIATIVE.colonneNuageuse(); return { T:D['🧮']['🧮🌡️']-K, col:n, Rg:cl(window._hystDiag.meridien.Rg) }; };
  const C0=await etat(1), C1=await etat(window.__S__||0.99);
- const eps=D['📜']['⚾'], Q=M.quadratureMu(eps), w=M.poidsInsolation(eps), s=S.facteurRayleigh(), u=S.colonneOzone();
+ const eps=D['📜']['⚾'], Q=M.quadratureMu(eps), w=M.poidsInsolation(eps), s=S.facteurRayleigh(), u=D['🫧']['🛡'];
  const A=(col)=>{ const t=M.tableColonne(col,Q,s,u); let a=0; for (const z of ['trop','mid','pol']) a+=w[z]*t[z].A(C1.Rg[z]); return a; };
  const pops=(src,i)=>{ const p=C1.col.populations.slice(); p[i]=src.populations[i]; return p; };
  const base=A(C1.col), r={T0:+C0.T.toFixed(2), T1:+C1.T.toFixed(2), A1:+base.toFixed(5)};

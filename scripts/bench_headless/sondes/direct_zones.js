@@ -7,7 +7,7 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
 (async()=>{ try { const api=window.getBilanRadiatifAPI(function(){}), D=window.DATA, Z=window.__CFG__.zones;
  window.CLICS.frise('📱'); window.__PROG__='📱'; await api.run({ epochId:'📱', animEnabled:false, precisionK:0 });
  const md=window._hystDiag.meridien, eps=D['📜']['⚾'], S=D['☀️']['🧲☀️🎱'], ZONES=window.EARTH.ZONES;
- const colonne=window.RADIATIVE.colonneNuageuse(), s=window.SOLAIRE.facteurRayleigh(), u=window.SOLAIRE.colonneOzone();
+ const colonne=window.RADIATIVE.colonneNuageuse(), s=window.SOLAIRE.facteurRayleigh(), u=window.DATA['🫧']['🛡'];
  const Rg={}; for (const z of ZONES) Rg[z.cle]= (z.cle in md.Rg) ? md.Rg[z.cle] : (md.Rg['N_'+z.cle]+md.Rg['S_'+z.cle])/2;
  const bilan=(M,col)=>{ const Q=M.quadratureMu(eps), w=M.poidsInsolation(eps), t=M.tableColonne(col,Q,s,u), o={}; let g=0;
    for (const z of ZONES) { const a=t[z.cle].A(Rg[z.cle]); o[z.cle]={A:+a.toFixed(4), ASR:+(S*w[z.cle]*(1-a)/z.f).toFixed(1)}; g+=S*w[z.cle]*(1-a); }

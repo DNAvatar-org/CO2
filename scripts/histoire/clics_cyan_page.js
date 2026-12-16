@@ -1,4 +1,4 @@
-// File: CO2/scripts/histoire/clics_cyan_page.js
+// File: _sondes/r197a_clics/generateur/clics_cyan_page.js (copie de travail de CO2/scripts/histoire/clics_cyan_page.js)
 // Desc: Partie PAGE de clics_cyan.py (banc headless) : les clics des époques à clics de la courbe cyan, chacun avec ce qui change
 //       en lui — sa durée 🔺⏳, et les écarts de CO₂ et de CH₄ (🔺⚖️🏭, 🔺⚖️🐄) entre la date où il part et celle où il arrive.
 //       Tout ce qui en est lu vient du moteur chargé (TIMELINE, CONST) ; clics_cyan.py injecte la courbe cyan et les mesures
@@ -32,11 +32,17 @@
 //       N₂O [mol/mol d'air sec] : carottes (EPICA Dome C, Schilt et al. 2010, et Talos Dome, Schilt et al. 2010b ; ± 1 ka) sur 🦣 tant
 //       que le CO₂ vient des carottes, comme le CH₄ ; sinon celui de la racine. 🛖 et 🚂 : les gaz MESURÉS à la date, de la racine
 //       comprise — les splines annuelles de Law Dome (MacFarling Meure et al. 2006, échelle NOAA04 pour le CH₄) de l'an 1 à 2004,
-//       les carottes à ± 1 ka avant ; dates d'arrivée fixes (les clics de 3,9 ka de 🛖, 1875 pour 🚂), pas la règle de la cyan.
+//       les carottes à ± 1 ka avant ; dates d'arrivée fixes (les clics de 3,9 ka de 🛖 ; 1875, 1950 et 1975 pour 🚂 : la surface du
+//       moteur est linéaire en temps sur un clic, les clics de 🚂 suivent les changements de pente du forçage), pas la règle de la cyan.
+//       SULFATE [kg de SO₄] des clics de 🚂 arrivant en 1875, 1950 et 1975 (🔺⚖️✈) : la charge de la racine (le « préindustriel » de
+//       Tsigaridis et al. 2006, émissions de 1860) plus l'excès industriel de 2000 (📱 ⚖️✈ − racine de 🚂) × le rapport des
+//       émissions mondiales de SO₂ au-dessus de 1860, (E(an) − E(1860)) / (E(2000) − E(1860)) — la règle de SULFATE_2025_KG
+//       (config/configTimeline.js), émissions CEDS v_2024_07_08 (Hoesly et al. 2024) de l'année d'arrivée (window.__DONNEES__.so2).
+//       ⚠️ DÉCLARÉ : charge proportionnelle aux émissions (en 1875 : + 3,8 % de l'excès, 3,5 ± 1,7 % dans la glace du Colle Gnifetti).
 //       Aussi la racine de chaque époque à CO₂ PhanDA ou mesuré (window.CLICS_CYAN_RACINES, lue par configTimeline.js), le CH₄ [kg]
 //       des racines à CH₄ de 🚂 ou mesuré (window.CLICS_CYAN_RACINES_CH4), le N₂O des racines mesurées (CLICS_CYAN_RACINES_N2O).
-// Version 1.4.0 — fenêtre PETM au CO₂ de Tierney 2022
-// Date: [December 14, 2026]
+// Version 1.5.0 — 🚂 : clics de 1950 et 1975, sulfate de la date (CEDS) sur 1875, 1950 et 1975
+// Date: [December 15, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
 (function () { try {
@@ -51,7 +57,9 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
     const EPOQUES = ['🪼', '🍄', '🦕', '🦤', '🐊', '🏔', '🦣', '🛖', '🚂'];
     const MESUREES = ['🛖', '🚂'];                         // racine et clics aux gaz mesurés à la date (carottes, Law Dome)
     const CAROTTES = ['🦣'].concat(MESUREES);               // CH₄ et N₂O des carottes tant que le CO₂ en vient
-    const ARRIVEES_FIXES = { '🛖': [7825, 3925], '🚂': [150] };   // [an avant AN_PRESENT] : −5800, −1900 (pas de 3,9 ka), 1875
+    const ARRIVEES_FIXES = { '🛖': [7825, 3925], '🚂': [150, 75, 50] };   // [an avant AN_PRESENT] : −5800, −1900 (pas de 3,9 ka) ; 1875, 1950, 1975
+    const SULFATE_AN = { '🚂': [1875, 1950, 1975] };       // [an] arrivées dont le clic pose le sulfate de la date (🔺⚖️✈)
+    const AN_FOND_SO2 = 1860;                              // [an] émissions du « préindustriel » de Tsigaridis et al. 2006 : la charge de la racine de 🚂
     const CH4_EOCENE = ['🍄', '🦕', '🦤', '🐊', '🏔'];   // la règle de Beerling et al. 2011 (géographie de l'Éocène)
     const BEERLING = [[560, 2580], [1120, 3614]];        // [ppm CO₂, ppb CH₄] Beerling et al. 2011, tableau 1, Éocène 2 × et 4 ×
     const CH4_TRAIN = ['🪼'];                             // CH₄ = la fraction de 🚂 (Law Dome 1750) : époques sans CH₄ mesuré ni simulé
@@ -211,6 +219,12 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         return { co2: m.co2 / C.M_CO2 / n * 1e6, ch4: m.ch4 / C.M_CH4 / n * 1e9 };
     };
     const TRAIN = epoque('🚂'), ch4Train = ppm(TRAIN, { co2: TRAIN['⚖️🏭'], ch4: TRAIN['⚖️🐄'] }, 0).ch4;   // [ppb] CH₄ de 🚂
+    // ── Sulfate de la date ───────────────────────────────────────────────────────────────────────────────────────────────
+    const SO2 = new Map(DON.so2);   // an → émissions mondiales de SO₂ [kt/an] (CEDS)
+    const so2 = (an) => { if (!SO2.has(an)) throw new Error('[clics_cyan] CEDS sans l\'année ' + an); return SO2.get(an); };
+    /** Sulfate [kg de SO₄] de l'année an : charge de la racine de 🚂 + excès industriel de 2000 × rapport des émissions de SO₂
+     *  au-dessus de AN_FOND_SO2 (la règle de SULFATE_2025_KG, config/configTimeline.js). */
+    const sulfate = (an) => TRAIN['⚖️✈'] + (P['⚖️✈'] - TRAIN['⚖️✈']) * (so2(an) - so2(AN_FOND_SO2)) / (so2(P['▶']) - so2(AN_FOND_SO2));
 
     // ── Séquences ────────────────────────────────────────────────────────────────────────────────────────────────────────
     const tol = (x) => Math.max(1, Math.abs(x) * 1e-6);
@@ -224,7 +238,7 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
         const n2oRacine = mesuree ? Number((n2o(id, debut) * 1e-9).toPrecision(5)) : E['🍰🧪🍳'];
         const ds = arrivees.concat([fin]);
         // masses déjà portées : la racine comme le moteur la lit (5 chiffres, clics_cyan.py) puis les clics arrivés, arrondis reportés
-        let prec = { co2: Number(racine.co2.toPrecision(5)), ch4: x2r === null ? racine.ch4 : Number(racine.ch4.toPrecision(5)) }, depart = debut, precO2 = 0, precN2O = n2oRacine;
+        let prec = { co2: Number(racine.co2.toPrecision(5)), ch4: x2r === null ? racine.ch4 : Number(racine.ch4.toPrecision(5)) }, depart = debut, precO2 = 0, precN2O = n2oRacine, precSO4 = E['⚖️✈'];
         const out = ds.map((a, k) => {
             const mO2 = o2Porte(id, a), dO2 = mO2 - precO2, c = co2(a), m = ch4(id, a, c.ppm), x2 = m === null ? null : m * 1e-9;
             const mm = c.src === 'PhanDA' ? massesPression(E, c.ppm * 1e-6, x2, mO2) : masses(E, c.ppm * 1e-6, x2, mO2);
@@ -236,6 +250,10 @@ window.__PROG__ = 'start'; window.__R6__ = null; window.__ERR__ = null;
             const xN = n2o(id, a);
             if (xN !== null && xN * 1e-9 !== precN2O) { e['🔺🍰🧪🍳'] = Number((xN * 1e-9 - precN2O).toPrecision(5)); precN2O += e['🔺🍰🧪🍳']; }
             e.note.n2o = precN2O * 1e9;
+            if (id in SULFATE_AN && SULFATE_AN[id].includes(AN - a)) {
+                e['🔺⚖️✈'] = Number((sulfate(AN - a) - precSO4).toPrecision(5)); precSO4 += e['🔺⚖️✈'];
+                e.note.so4 = { kg: precSO4, so2: so2(AN - a) };
+            }
             prec = { co2: prec.co2 + e['🔺⚖️🏭'], ch4: prec.ch4 + e['🔺⚖️🐄'] };
             depart = a;
             return e;
