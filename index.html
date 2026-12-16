@@ -75,6 +75,7 @@
     <link rel="stylesheet" href="static/css/planet-effect.css">
     <link rel="stylesheet" href="static/css/index-shell.css">
     <link rel="stylesheet" href="static/mesures/mesures.css">
+    <link rel="stylesheet" href="static/css/journal_calcul.css">
     <script>
         (function () {
             var host = window.location.hostname || '';
@@ -241,6 +242,19 @@
     <!-- Plein écran, le seul de la page, coin bas droit (index-shell.css) : hors du pied de page, que le plein écran retire. -->
     <button type="button" id="plein-ecran" class="plein-ecran-btn" title="Plein écran"
         onclick="document.fullscreenElement === null ? document.documentElement.requestFullscreen() : document.exitFullscreen()">⛶</button>
+    <!-- Popup « Calculs » : les étapes de chaque calcul du moteur, en arbre (static/ui/journal_calcul.js, css/journal_calcul.css).
+         Ouverte pendant un calcul, ou par « Calculs » sous Energies / Atmosphère (html/visu_radiatif.html). -->
+    <div id="journal-calcul" class="journal-calcul" hidden>
+        <div class="journal-calcul-tete">
+            <span class="journal-calcul-titre">Calculs</span>
+            <label class="journal-calcul-auto" title="Ouvrir cette fenêtre au début de chaque calcul, la refermer à sa fin">
+                <input type="checkbox" id="journal-calcul-auto"> à chaque calcul</label>
+            <button type="button" id="journal-calcul-fermer" title="Fermer (Échap)">✕</button>
+        </div>
+        <div id="journal-calcul-liste" class="journal-calcul-liste">
+            <div class="journal-calcul-vide">Aucun calcul pour l'instant.</div>
+        </div>
+    </div>
     <!-- Terre en fond : températures MESURÉES (HadCRUT5) de l'année de la frise, plaquées sur la Terre à la place de la carte de
          l'époque, sous Atmosphère, de 1850 à 2025 seulement (static/mesures/ ; message iss:cartes de
          static/ui/onglets_graphe.js). Les [data-hadcrut] sont remplis depuis les données (window.HADCRUT5). -->

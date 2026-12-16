@@ -1,6 +1,8 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
-// Version 1.6.1
+// Version 1.6.2
+// - v1.6.2: ui/journal_calcul.js (popup « Calculs ») ; SYNC_STATE.hotePret posé par le premier clic sur ⚫ (main.js) : la
+//   demande de calcul de la scie, arrivée avant ce clic, lançait un calcul sur un état sans calottes (erreur au démarrage).
 // - v1.6.1: ui/precision.js.
 // - v1.6.0: page seule, l'ISS et sa fenêtre Spectrale ouvertes avant le premier calcul (demarrage.js) ; embarquée inchangée ;
 //   Science chargée ne lance plus de calcul ⚫ (il doublait celui du démarrage et partait avant la Terre de l'ISS).
@@ -75,6 +77,7 @@
             'static/mesures/anomalies_hadcrut5.js',   // onglet ISS : anomalies de température mesurées (window.HADCRUT5)
             'static/mesures/carte_anomalies.js',      // leur texture de globe (après configOrganigramme.js : fonds/)
             'static/mesures/controle_anomalies.js',   // boîte « Températures mesurées » (index.html), lue par onglets_graphe.js
+            'static/ui/journal_calcul.js',            // popup « Calculs » : les étapes de chaque calcul (window.JOURNAL du moteur)
             'static/compute/visu_/visu_dichotomie.js',
             '../API_BILAN/demo/js/scie_convergence.js',
             'static/sync_panels.js',
@@ -479,8 +482,8 @@
         if (scieIframe.contentDocument && scieIframe.contentDocument.readyState === 'complete') {
             scheduleInitialCompute();
         }
-        // Garantir [4] après [3] : déclencher le 1er calcul même si l'iframe n'a pas encore émis load (évite de le rater)
-        window.SYNC_STATE.hotePret = true;
+        // Garantir [4] après [3] : déclencher le 1er calcul même si l'iframe n'a pas encore émis load (évite de le rater).
+        // SYNC_STATE.hotePret se pose au premier clic sur ⚫ (main.js), qui pose l'état que ce calcul lit.
         scheduleInitialCompute();
         initTipeeeRollover();
         // Forcer resize au chargement : layout, plot et flux se calibrent correctement

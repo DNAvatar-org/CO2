@@ -1,7 +1,8 @@
 // ============================================================================
 // File: main.js - Logique principale de la simulation
 // Desc: En français, dans l'architecture, je suis le module principal de simulation
-// Version 1.3.10 — 🗺 crédits PALEOMAP posés comme le 🌍
+// Version 1.3.11 — SYNC_STATE.hotePret posé par le premier clic sur ⚫ (plus de calcul de la scie avant lui).
+// - v1.3.10: 🗺 crédits PALEOMAP posés comme le 🌍
 // - v1.3.9: ZOOM_TERRE.commencer à l'initialisation (organigramme posé avant le premier calcul).
 // - v1.3.8: réglage « Précision » posé dans le bandeau du bas (ui/precision.js) ; boutons radio morts retirés.
 // - v1.3.7: le clic ⚫ du démarrage passe par DEMARRAGE.lancer (page seule : après l'ISS et sa Terre posée).
@@ -2640,7 +2641,9 @@ function runMainInit() {
 
                 // Le premier calcul : page seule, après l'ISS, la fenêtre Spectrale et la Terre posée (demarrage.js)
                 const corpsNoirBtn = document.querySelector('.epoch-btn[data-epoch="⚫"]');
-                window.DEMARRAGE.lancer(function () { corpsNoirBtn.click(); });
+                // hotePret : dès ce clic, l'état de ⚫ est posé (CLICS.frise) et son calcul parti ; avant lui, une demande de calcul
+                // de la scie (sync_panels.js applyTuningFromScie) ne lance rien.
+                window.DEMARRAGE.lancer(function () { corpsNoirBtn.click(); window.SYNC_STATE.hotePret = true; });
                 
                 window.addEventListener('calculationConverged', () => {
                     const planetTextures = document.querySelectorAll('.planet-texture[data-planet-texture="true"]');

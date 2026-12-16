@@ -566,6 +566,14 @@
       "dest": "pages/bilan_radiatif/CO2/static/ui/etats_gardes.js"
     },
     {
+      "src": "static/ui/journal_calcul.js",
+      "dest": "pages/bilan_radiatif/CO2/static/ui/journal_calcul.js"
+    },
+    {
+      "src": "static/css/journal_calcul.css",
+      "dest": "pages/bilan_radiatif/CO2/static/css/journal_calcul.css"
+    },
+    {
       "src": "static/ui/progression.js",
       "dest": "pages/bilan_radiatif/CO2/static/ui/progression.js"
     },

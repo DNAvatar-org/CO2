@@ -1,0 +1,155 @@
+/* File: CO2/static/css/journal_calcul.css
+   Desc: Popup « Calculs » (static/ui/journal_calcul.js) : les étapes de chaque calcul du moteur, en arbre — une ligne par étape
+         (marque d'état, titre, durée), son résultat dessous en cellules. Posée sur la partie gauche de la zone du graphe,
+         par-dessus l'organigramme voilé pendant le calcul ; le spectre reste visible.
+   Version 1.0.0
+   Date: [December 16, 2026]
+   Copyright 2026 DNAvatar.org - Arnaud Maignan */
+
+.journal-calcul {
+    position: fixed;
+    z-index: 500010;   /* au-dessus du voile de l'organigramme pendant le calcul (style.css, 500000) */
+    left: 100px;
+    top: 20px;
+    width: 480px;
+    max-height: calc(100vh - 160px);
+    display: flex;
+    flex-direction: column;
+    color: #9aa3b5;
+    font: 11px/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    background: rgba(10, 10, 10, 0.96);
+    border: 1px solid color-mix(in srgb, var(--base-color) 45%, transparent);
+    border-radius: 10px;
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.6);
+}
+.journal-calcul[hidden] { display: none; }
+body.terre-iss .journal-calcul {
+    left: calc(var(--onglet-gauche) + 8px);
+    top: calc(var(--onglet-haut) + 8px);
+    width: min(620px, calc(var(--onglet-largeur) - 16px));
+    max-height: calc(var(--onglet-hauteur) - 16px);
+}
+/* une fenêtre dépliée (Spectrale, Histoire…) : la popup tient à sa gauche */
+body.terre-iss.fenetre-deplie .journal-calcul {
+    width: max(320px, calc(var(--fenetre-gauche) - var(--onglet-gauche) - 16px));
+}
+html.embarque .journal-calcul,
+html.embarque #affichage-calculs { display: none; }
+
+/* ── tête : titre, réglage, fermer ── */
+.journal-calcul-tete {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.journal-calcul-titre {
+    flex: 1;
+    font: italic normal 13px/1.5 '04B_03', 'Tahoma', 'Roboto', 'Verdana', sans-serif;
+    text-transform: uppercase;
+    color: var(--base-color);
+}
+.journal-calcul-auto {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    cursor: pointer;
+}
+.journal-calcul-auto input { margin: 0; cursor: pointer; }
+.journal-calcul-tete button {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    font: 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    color: #e8eaf0;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    cursor: pointer;
+}
+.journal-calcul-tete button:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* ── liste : un bloc par calcul, le plus récent en bas ── */
+.journal-calcul-liste {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 8px 10px;
+    scrollbar-width: thin;
+}
+.journal-calcul-vide { padding: 10px 4px; }
+
+/* Une étape : sa ligne, puis ses sous-étapes (repliables) */
+.jc-etape { --jc-etat: #9aa3b5; }
+.jc-etape.fait { --jc-etat: var(--base-color); }
+.jc-etape.echec { --jc-etat: #ff5555; }
+.jc-etape.interrompu { --jc-etat: #e0a030; }
+.jc-etape.en-cours { --jc-etat: #ffffff; }
+.jc-ligne {
+    display: grid;
+    grid-template-columns: 14px 1fr auto;
+    column-gap: 4px;
+    align-items: baseline;
+    padding: 2px 6px 2px 2px;
+    border-radius: 4px;
+}
+.jc-etape.repliable > .jc-ligne { cursor: pointer; }
+.jc-etape.repliable > .jc-ligne:hover { background: rgba(255, 255, 255, 0.06); }
+.jc-marque { color: var(--jc-etat); text-align: center; }
+.jc-etape.en-cours > .jc-ligne > .jc-marque { animation: jc-battre 0.9s steps(2, start) infinite; }
+@keyframes jc-battre { to { visibility: hidden; } }
+.jc-titre { color: var(--jc-etat); overflow-wrap: anywhere; }
+.jc-etape.repliable > .jc-ligne > .jc-titre::after { content: ' ▾'; color: #6b7386; }
+.jc-etape.repliable.replie > .jc-ligne > .jc-titre::after { content: ' ▸'; }
+.jc-duree { color: #6b7386; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* le résultat : sous le titre, une cellule par grandeur */
+.jc-resume {
+    grid-column: 2 / 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 4px;
+    margin: 1px 0 2px;
+}
+.jc-resume:empty { display: none; }
+.jc-cellule {
+    padding: 0 5px;
+    color: #c9cfdb;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+.jc-etape.echec > .jc-ligne .jc-cellule { color: #ffb0b0; border-color: rgba(255, 85, 85, 0.4); }
+/* les sous-étapes : en retrait, un filet pour suivre le niveau */
+.jc-enfants {
+    margin-left: 8px;
+    padding-left: 7px;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+.jc-etape.replie > .jc-enfants { display: none; }
+
+/* niveau 0 — le calcul : son bandeau (époque, date, clic), la température trouvée */
+.jc-etape.niveau-0 {
+    margin-top: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.025);
+}
+.jc-etape.niveau-0:first-child { margin-top: 0; }
+.jc-etape.niveau-0 > .jc-ligne {
+    padding: 5px 8px 4px 4px;
+    border-radius: 8px 8px 0 0;
+    background: color-mix(in srgb, var(--base-color) 16%, transparent);
+}
+.jc-etape.niveau-0.replie > .jc-ligne { border-radius: 8px; }
+.jc-etape.niveau-0 > .jc-ligne > .jc-titre { font-size: 12px; font-weight: bold; }
+.jc-etape.niveau-0 > .jc-ligne .jc-cellule { font-size: 12px; font-weight: bold; color: #ffffff; }
+.jc-etape.niveau-0 > .jc-enfants { margin: 0; padding: 4px 4px 6px 2px; border-left: none; }
+/* niveau 1 — les phases du calcul */
+.jc-etape.niveau-1 > .jc-ligne > .jc-titre {
+    font: italic normal 12px/1.5 '04B_03', 'Tahoma', 'Roboto', 'Verdana', sans-serif;
+    text-transform: uppercase;
+}
+.jc-etape.niveau-1 { margin-top: 3px; }
