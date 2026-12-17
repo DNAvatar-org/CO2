@@ -4,6 +4,7 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.23.0 — légende : l'insolation sur la première ligne, les cinq scénarios sur la leur.
 // Version 1.22.0 — cinquième scénario, SSP4-6.0 (🏚️).
 // Version 1.21.0 — nom de chaque scénario (SSP1-2.6…) sous le bout de sa branche en 2300, à sa couleur.
 // Version 1.20.0 — suite de l'orange après 2025 par les quatre boutons (🌐 vert, 🌈 orange, ⛽ rouge, 🛢 violet) ; mesures de la session en cyan.
@@ -29,8 +30,9 @@
     // [couleur, symbole, texte, fond] : fond = la bande d'incertitude sous le symbole, comme sous le centre de la cyan
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
         [COUL.mod, '—', 'en continu'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.frise, '- -', 'par époque'],
-        [COUL.scen, '—', 'mesures de la session'], [B['🌐'].COULEUR, '—', '🌐'], [B['🌈'].COULEUR, '—', '🌈'], [B['🏚️'].COULEUR, '—', '🏚️'], [B['⛽'].COULEUR, '—', '⛽'], [B['🛢'].COULEUR, '—', '🛢'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)']].map(
-        ([couleur, symbole, texte, fond]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond }));
+        [COUL.scen, '—', 'mesures de la session'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)'],
+        [B['🌐'].COULEUR, '—', '🌐', null, true], [B['🌈'].COULEUR, '—', '🌈'], [B['🏚️'].COULEUR, '—', '🏚️'], [B['⛽'].COULEUR, '—', '⛽'], [B['🛢'].COULEUR, '—', '🛢']].map(
+        ([couleur, symbole, texte, fond, saut]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond, saut: saut === true }));   // saut : commence une ligne (les scénarios, sur la leur)
     const LEG_ECART = 24;   // px entre deux entrées de la légende
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel
     // (≈ 40 µs la paire, ≈ 20 ms par image pour les ≈ 500 zones d'une vue large ; ≈ 1 µs ainsi).
@@ -261,7 +263,7 @@
         LEGENDE.forEach((l, i) => {
             const ligne = lignes[lignes.length - 1];
             const largeur = ligne.reduce((a, k) => a + largeurs[k] + LEG_ECART, 0) + largeurs[i];
-            if (ligne.length > 0 && largeur > place) lignes.push([i]); else ligne.push(i);
+            if (ligne.length > 0 && (l.saut || largeur > place)) lignes.push([i]); else ligne.push(i);
         });
         return { lignes, largeurs };
     }
