@@ -1,5 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
+// Version 1.10.0 — 🎯 convergence (convergence_tuning.js).
 // Version 1.9.0 — fenêtre Calculs.
 // Version 1.8.0 — matrice de sensibilité et calage CERES (fenêtre Tuning).
 // Version 1.7.0 — onglet et fenêtre Tuning (jauges du moteur).
@@ -60,6 +61,7 @@
             'static/ui/fenetres.js',       // fenêtres de l'onglet ISS (Spectrale, Histoire, Tuning, Bench, Science, Milankovitch)
             'static/ui/tuning_fenetre.js', // fenêtre Tuning : les jauges du moteur
             'static/ui/calculs_fenetre.js', // fenêtre Calculs : compensation, réglages gardés, résultats 🧮 / 📡
+            'static/ui/convergence_tuning.js', // 🎯 convergence : calage CERES à la température calculée voulue
             'static/ui/bench_pilote.js',   // window.BENCH : lu sans test par sync_panels (runComputeInParent)
             'static/debug.js'
         ],
