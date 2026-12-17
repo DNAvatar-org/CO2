@@ -4,6 +4,7 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.21.0 — nom de chaque scénario (SSP1-2.6…) sous le bout de sa branche en 2300, à sa couleur.
 // Version 1.20.0 — suite de l'orange après 2025 par les quatre boutons (🌐 vert, 🌈 orange, ⛽ rouge, 🛢 violet) ; mesures de la session en cyan.
 // Version 1.19.0
 // Date: [December 10, 2026]
@@ -302,6 +303,13 @@
         // Les quatre boutons de 📱 après 2025 (⛽ = la suite de l'orange) : branches de l'état de 2025 (courbe_modele.py clics), raccordées au point de 2025.
         const depart = H.modele.points.find(p => p.t === 0);
         Object.keys(B).forEach((b) => courbe(ctx, { points: [depart].concat(H.modele.scenarios[b]) }, B[b].COULEUR, []));
+        // Nom du scénario sous le bout de sa branche (2300), à sa couleur, aligné à droite sur ce bout.
+        ctx.font = '11px Tahoma'; ctx.textAlign = 'right';
+        Object.keys(B).forEach((b) => {
+            const fin = H.modele.scenarios[b][H.modele.scenarios[b].length - 1];
+            ctx.fillStyle = B[b].COULEUR;
+            ctx.fillText(B[b].NOM, px(fin.t), py(fin.T) + 14);
+        });
         courbe(ctx, H.modeleFrise, COUL.frise, [8, 6]);   // clic frise de chaque époque, depuis l'état où la chaîne y arrive
         courbe(ctx, H.scenario, COUL.scen, []);   // mesures de la session
         H.dessinerCyanCentre(ctx, px, py, COUL.lit);
