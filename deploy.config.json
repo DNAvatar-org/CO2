@@ -574,6 +574,10 @@
       "dest": "pages/bilan_radiatif/CO2/static/css/journal_calcul.css"
     },
     {
+      "src": "static/ui/etat_2025.js",
+      "dest": "pages/bilan_radiatif/CO2/static/ui/etat_2025.js"
+    },
+    {
       "src": "static/ui/progression.js",
       "dest": "pages/bilan_radiatif/CO2/static/ui/progression.js"
     },

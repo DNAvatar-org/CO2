@@ -1,5 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
+// Version 1.11.0 — etat_2025.js : l'état de 2025 montré à la première visite.
 // Version 1.10.0 — sans calage_ceres.js (📡 CERES remet les jauges par défaut).
 // Version 1.9.0 — fenêtre Calculs.
 // Version 1.8.0 — matrice de sensibilité et calage CERES (fenêtre Tuning).
@@ -103,6 +104,7 @@
             'static/ui/precision.js',      // le réglage « Précision » du bandeau du bas (DATA 🔘🔬, lu par sync_panels)
             'static/ui/demarrage.js',      // l'ordre du démarrage (page seule) : ISS, Spectrale, dernier affichage, Terre, puis calcul
             'static/ui/main.js',
+            'static/ui/etat_2025.js',      // l'état de 2025 où arrive la chaîne : montré à la première visite, sans calcul
             'static/ui/progression.js',    // la progression gardée au F5 (IndexedDB : etats_gardes.js), et l'état remis sans calcul
             'static/ui/scenario_hote.js'   // page embarquée avec émissions (?emis) : aujourd'hui → 2300, sans frise
         ],

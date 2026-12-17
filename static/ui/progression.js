@@ -6,9 +6,11 @@
 //       4 Ko d'un cookie, et localStorage, partagé par tout le site, n'avait plus la place. Au chargement, le ⚫ que main.js clique est écarté avant son premier pas (ABORT_COMPUTE) ; à sa place, l'état
 //       d'arrivée est remis SANS calcul et montré comme à la fin d'un calcul (afficherCalcul) : le spectre, l'organigramme,
 //       la date et la courbe verte sont ceux du dernier calcul.
-//       Le curseur de la frise suit 📜 (organigramme/timeline.js updateTimeline). Un clic sur la frise ⚫, l'état du
-//       démarrage, efface la progression. Page seule : embarquée, l'hôte a son état gardé (embarque.js garderEtat), remis
+//       Le curseur de la frise suit 📜 (organigramme/timeline.js updateTimeline). Sans progression gardée (première visite),
+//       c'est l'état de 2025 livré avec la page (etat_2025.js) qui est remis : on arrive en 2025, sans calcul. Page seule : embarquée, l'hôte a son état gardé (embarque.js garderEtat), remis
 //       par poser (scenario_hote.js).
+// Version 1.7.0 — première visite : l'état de 2025 livré avec la page (etat_2025.js), plus le calcul de ⚫ ; la frise ⚫ est
+//                 une progression comme une autre (gardée).
 // Version 1.6.0 — au F5, l'état d'arrivée du dernier calcul remis sans recalcul (plus l'état de départ refait).
 // Version 1.5.0 — un état remis réécrit ses jauges (TUNING.fillDataTuningFromBary : 9 valeurs vivent dans EARTH).
 // Version 1.4.0
@@ -27,11 +29,15 @@ window.PROGRESSION = (function () {
     /** La progression du chargement précédent, à remettre à la place du ⚫ écarté ; null : aucune, ou déjà remise */
     let aRemettre = null;
 
-    /** La progression gardée par le chargement précédent { v, arrivee: { DATA, puits }, calculs }, ou null : aucune, ou gardée par un autre
-     *  moteur (EMBARQUE.etatVersion, la version de l'état gardé) */
+    /** La progression à remettre au chargement { v, arrivee: { DATA, puits }, calculs } : celle du chargement précédent, sinon
+     *  (première visite, ou gardée par un autre moteur : EMBARQUE.etatVersion) l'état de 2025 livré avec la page
+     *  (etat_2025.js, engendré par scripts/bench_headless/etat_2025.py). null seulement si ce fichier est d'un autre moteur :
+     *  le ⚫ est alors calculé. */
     function gardee() {
-        const s = window.ETATS_GARDES.get(CLE), g = s === null ? null : JSON.parse(s);
-        return g !== null && g.v === window.EMBARQUE.etatVersion ? g : null;
+        const s = window.ETATS_GARDES.get(CLE), g = s === null ? null : JSON.parse(s), v = window.EMBARQUE.etatVersion;
+        if (g !== null && g.v === v) return g;
+        if (window.ETAT_2025.v !== v) console.error('[progression] etat_2025.js est de la version ' + window.ETAT_2025.v + ', le moteur de la ' + v + ' : relancer scripts/bench_headless/etat_2025.py');
+        return window.ETAT_2025.v === v ? window.ETAT_2025 : null;
     }
 
     /** L'état des puits de carbone, hors DATA (leur découpage en réservoirs et stocks, que DATA ne porte qu'en totaux :
@@ -112,11 +118,10 @@ window.PROGRESSION = (function () {
             return true;
         },
         /** Un calcul de l'interface hors run, son message Histoire envoyé (bench_pilote.js apresCalcul) : la progression
-         *  gardée — l'état à son arrivée (DATA, puits) et la courbe verte. La frise ⚫ est l'état du démarrage : rien à garder. */
+         *  gardée — l'état à son arrivée (DATA, puits) et la courbe verte. */
         calcul: function (msg) {
             if (window.EMBARQUE.hote !== null) return;
             calculs = msg.depart ? [msg] : calculs.concat([msg]);
-            if (msg.depart && msg.point.ep === window.TIMELINE[0]['📅']) { window.ETATS_GARDES.effacer(CLE); return; }
             window.ETATS_GARDES.put(CLE, JSON.stringify({ v: window.EMBARQUE.etatVersion, arrivee: { DATA: window.DATA, puits: puits() }, calculs: calculs }));
         }
     };
