@@ -15,7 +15,7 @@
             window.JAUGES_VUE.monter(conteneur(), function (bary) {
                 window.applyTuningFromScie({ baryByGroup: bary, run: false });
                 window.CALCULS_FENETRE.rafraichir();
-            }, function (nom, resultat) { window.CALCULS_FENETRE.afficher(nom, resultat); });
+            });
         },
         /** À l'ouverture : relit les jauges, et MathJax (chargé par l'index) rend les équations. */
         rafraichir() {

@@ -44,11 +44,5 @@
         rafraichir() {
             if (ouverte()) window.CALCULS_VUE.rafraichir(contenu());
         },
-        /** Résultat d'un bouton 🧮 / 📡 de la fenêtre Tuning : la fenêtre s'ouvre dessus et reste. */
-        afficher(nom, resultat) {
-            window.CALCULS_VUE.resultat(nom, resultat);
-            window.JOURNAL_CALCUL.tenir();
-            window.CALCULS_VUE.rafraichir(contenu());
-        }
     };
 })();
