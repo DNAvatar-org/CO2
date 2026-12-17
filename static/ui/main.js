@@ -2626,9 +2626,9 @@ function runMainInit() {
                     document.getElementById('bandeau-bas-ligne').append(colonne,
                         document.getElementById('plot-anim-toggle'), window.PRECISION.cellule(),
                         document.getElementById('pictos-gaz-btn'));   // bouton provisoire : gaz en molécules ou en images (pictos_gaz.js)
-                    // 🗺 et 🌍 crédits des images : sous le coin bas-gauche de l'organigramme, par-dessus le pied de page (hors de
-                    // #flux-diagram, qui coupe ce qui le dépasse ; son enveloppe a le même cadre) — jamais visibles ensemble
-                    document.querySelector('.flux-diagram-wrapper').append(document.getElementById('cell-credits-paleomap-btn'),
+                    // 🗺 et 🌍 crédits des images : dans le pied de page, en bas à gauche, DERRIÈRE le graphe FPS (le pied de page
+                    // n'a pas de plan propre ; l'enveloppe de l'organigramme, en z 950, les mettait devant) — jamais visibles ensemble
+                    document.querySelector('.credits-footer').append(document.getElementById('cell-credits-paleomap-btn'),
                         document.getElementById('cell-credits-imagerie-btn'));
                     window.updateCreditsVisibility();
                 };
