@@ -1,5 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
+// Version 1.8.0 — matrice de sensibilité et calage CERES (fenêtre Tuning).
 // Version 1.7.0 — onglet et fenêtre Tuning (jauges du moteur).
 // Version 1.6.2
 // - v1.6.2: ui/journal_calcul.js (popup « Calculs ») ; SYNC_STATE.hotePret posé par le premier clic sur ⚫ (main.js) : la
@@ -64,6 +65,9 @@
             // Rendu des définitions de l'API (alphabet, dico) : l'API définit, l'application dessine.
             '../API_BILAN/demo/js/alphabet_render.js',
             '../API_BILAN/demo/js/dico_render.js',
+            '../API_BILAN/config/matrice_sensibilite.js',   // matrice de sensibilité des jauges (engendrée, scripts/reglage)
+            '../API_BILAN/demo/js/calage_ceres.js',   // calage 📡 des jauges sur CERES
+            '../API_BILAN/demo/js/acp_jauges.js',   // ACP 🧮 des essais de jauges
             '../API_BILAN/demo/js/jauges_vue.js',   // vue des jauges (fenêtre Tuning)
             'organigramme/configOrganigramme.js',
             'static/event_bus.js',
