@@ -3,6 +3,7 @@
 //       (window.__JAUGES__ = { clé de FINE_TUNING_BOUNDS : % }, posé par reglage.py). Chaque point porte aussi les masses de gaz
 //       et, pour les époques qui déclarent des bornes 🔒, les gaz hors fourchette. Du Quaternaire à aujourd'hui, l'état des glaces par bande. Arrêt au premier clic gelé là où la porte 2
 //       du critère l'interdit (window.__GEL__ = { seuil, interdit : dates }, posé par reglage.py). Écrit window.__COURBE__.
+// Version 1.4.0 — chaque cible écrit dans son objet (target.objet() : DATA['🎚️'] ou EARTH).
 // Version 1.3.1 — plus de courbe magma à remettre à zéro (l'intérieur vient de la graine d'époque).
 // Date: [December 16, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -15,7 +16,7 @@ window.__PROG__ = 'start'; window.__COURBE__ = null; window.__ERR__ = null;
   for (const t of window.FINE_TUNING_BOUNDS.targets) {
     const p = J[t.key];
     if (!(p >= 0 && p <= 100)) throw new Error('jauge ' + t.key + ' : ' + p);
-    D['🎚️'][t.group][t.key] = t.min + (t.max - t.min) * (p / 100);
+    t.objet()[t.key] = t.min + (t.max - t.min) * (p / 100);
   }
   const GAZ = ['⚖️🏭', '⚖️🐄', '⚖️💨', '⚖️✈', '⚖️🫁', '⚖️💧'];
   window.__PASSAGES__ = [];

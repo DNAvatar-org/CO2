@@ -57,9 +57,10 @@ def cibles():
           % os.path.join(RACINE, 'API_BILAN', 'config', 'fine_tuning_bounds.js'))
     T = json.loads(subprocess.check_output(['node', '-e', js], text=True))
     src = open(os.path.join(RACINE, 'API_BILAN', 'data', 'initDATA.js'), encoding='utf-8').read()
-    m = re.search(r"baryByGroup:\s*\{\s*FROID:\s*([\d.]+),\s*CHAUD:\s*([\d.]+),\s*SUBTIL:\s*([\d.]+)\s*\}", src)
-    bg = {'FROID': float(m.group(1)), 'CHAUD': float(m.group(2)), 'SUBTIL': float(m.group(3))}
-    return T, [bg[g] for _, g in T]
+    # baryByGroup : familles (FROID, CHAUD, SUBTIL) puis une clé par paramètre hors famille (tuning.js : une clé posée l'emporte)
+    corps = re.search(r"baryByGroup:\s*\{(.*?)\}", src, re.S).group(1)
+    bg = {k.strip("'\" "): float(v) for k, v in re.findall(r"([^\s,{]+)\s*:\s*([\d.]+)", corps)}
+    return T, [bg[k] if k in bg else bg[g] for k, g in T]
 
 
 def cle(p):

@@ -24,7 +24,7 @@ window.__PROG__='start'; window.__R6__=[]; window.__ERR__=null;
   // Balayage des jauges : window.__BENCH_BARYS__ = [{ FROID: 35, … }, …] posé avant l'injection ; sinon réglage courant.
   const barys = ('__BENCH_BARYS__' in window) ? window.__BENCH_BARYS__ : [null];
   // Étiquette du réglage courant, ex. « FROID 35 · CHAUD 50 · SUBTIL 50 · HYSTERESIS 100 ».
-  const etiquette = () => Object.keys(window.FINE_TUNING_BOUNDS.jauges).map(k => k + ' ' + D['🎚️'].baryByGroup[k]).join(' · ');
+  const etiquette = () => window.FINE_TUNING_BOUNDS.targets.map(t => t.key + ' ' + D['🎚️'].baryByGroup[t.key]).join(' · ');
   // ppm en AIR SEC, comme les mesures (NOAA, carottes) : x = (w/M_CO₂) / (1/M_air − w_H₂O/M_H₂O)
   const ppmCO2 = () => +(D['🫧']['🍰🫧🏭']/C.M_CO2 / (1/D['🫧']['🧪'] - D['💧']['🍰🫧💧']/C.M_H2O) * 1e6).toFixed(1);
   // Un tictime, tel que le joue l'interface : le premier clic de la séquence de l'époque (🕰.order de la config ;

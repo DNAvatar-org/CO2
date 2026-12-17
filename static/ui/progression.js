@@ -8,6 +8,7 @@
 //       Le curseur de la frise suit 📜 (organigramme/timeline.js updateTimeline). Un clic sur la frise ⚫, l'état du
 //       démarrage, efface la progression. Page seule : embarquée, l'hôte a son état gardé (embarque.js garderEtat), remis
 //       par poser (scenario_hote.js).
+// Version 1.5.0 — un état remis réécrit ses jauges (TUNING.fillDataTuningFromBary : 9 valeurs vivent dans EARTH).
 // Version 1.4.0
 // - 1.4.0 : gardée dans IndexedDB (ETATS_GARDES, etats_gardes.js), plus localStorage — plein (tout le site s'y partage
 //           ~5 millions de caractères), setItem lançait QuotaExceededError.
@@ -57,6 +58,7 @@ window.PROGRESSION = (function () {
     function poserEtat(E) {
         const DATA = window.DATA, ORG = window.ORG, RUNTIME_STATE = window.RUNTIME_STATE;
         for (const k of Object.keys(E)) DATA[k] = E[k];
+        window.TUNING.fillDataTuningFromBary();   // les jauges de l'état écrivent aussi leurs valeurs tenues par EARTH (tuning.js)
         window.syncEpochFromTimelinePointer();   // 🗿 et le nom de l'époque (RUNTIME_STATE.currentEpochName) depuis 👉
         montrerEpoque();
         RUNTIME_STATE.h2oIceFractionFromCalculation = DATA['💧']['🍰💧🧊'];
