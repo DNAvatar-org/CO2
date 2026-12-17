@@ -1,6 +1,7 @@
 /* File: organigramme/organigramme.css - Styles pour le diagramme de flux énergétique
 // Desc: Feuille de style CSS pour l'organigramme de flux énergétique
-// Version 1.0.94 — 🗺 crédits PALEOMAP au coin bas-gauche, comme le 🌍
+// Version 1.0.95 — cinq scénarios de 📱 sur deux rangées (3 + 2).
+// - v1.0.94 — 🗺 crédits PALEOMAP au coin bas-gauche, comme le 🌍
 // - v1.0.93 (2026-11-17): réglage « Précision » du bandeau du bas.
 // - v1.0.92 (2026-10-22): Atmosphère off garde EDS (logo et nom) ; Energies off cache aussi le Soleil et les deux 🛰.
 // - v1.0.91 (2026-10-17): Atmosphère off cache aussi la boule à facettes ; ⚗ DETAILS invisible (Energies / Atmosphère sous l'époque) ; 🛰 sans titre ; logo Géométrie tourné par zoom_terre.js.
@@ -1393,4 +1394,24 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
 }
 :is(#cell-co2, #cell-methane, #cell-h2o, #cell-n2o, #cell-o3) > .flux-circle-bg img {
     object-position: center bottom !important;
+}
+
+/* Cinq scénarios (🌐 🌈 🏚️ ⛽ 🛢) : deux rangées, trois puis deux, centrées. Grille de six demi-cases : chaque logo en prend
+   deux, le 4ᵉ commence à la 2ᵉ, la seconde rangée est ainsi décalée d'un demi-logo. Logos à leur taille de tranche, sans
+   chevauchement ni décalage de la rangée de quatre. En fin de
+   feuille : passe devant les règles de la rangée (gap, marges négatives) à spécificité égale. */
+#flux-diagram #timeline-events-logos:has(> :nth-child(5)) {
+    display: grid;
+    grid-template-columns: repeat(6, calc(var(--slot-event-logo-px, 65px) * 23 / 65));
+    justify-content: center;
+    justify-items: center;
+    row-gap: 2px;
+    margin-left: 0;
+}
+#flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .organigram-logo.btn-year-indexed {
+    grid-column: span 2;
+    margin-left: 0;
+}
+#flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .btn-year-indexed:nth-child(4) {
+    grid-column: 2 / span 2;
 }
