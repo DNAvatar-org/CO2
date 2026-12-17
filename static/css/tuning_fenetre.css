@@ -1,0 +1,7 @@
+/* File: CO2/static/css/tuning_fenetre.css
+   Desc: Fenêtre Tuning de l'index (static/ui/tuning_fenetre.js) : les jauges sous la bande des −, défilement si la fenêtre est basse.
+   Version 1.0.0
+   Date: 2026-12-17
+   Copyright 2026 DNAvatar.org - Arnaud Maignan */
+
+#tuning-jauges { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 16px 12px; }

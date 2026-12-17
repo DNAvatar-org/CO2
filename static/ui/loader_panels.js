@@ -1,5 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
+// Version 1.7.0 — onglet et fenêtre Tuning (jauges du moteur).
 // Version 1.6.2
 // - v1.6.2: ui/journal_calcul.js (popup « Calculs ») ; SYNC_STATE.hotePret posé par le premier clic sur ⚫ (main.js) : la
 //   demande de calcul de la scie, arrivée avant ce clic, lançait un calcul sur un état sans calottes (erreur au démarrage).
@@ -54,7 +55,8 @@
         before: [
             'static/ui/api_onglets.js',
             'static/ui/onglets_graphe.js',
-            'static/ui/fenetres.js',       // fenêtres de l'onglet ISS (Spectrale, Histoire, Bench, Science, Milankovitch)
+            'static/ui/fenetres.js',       // fenêtres de l'onglet ISS (Spectrale, Histoire, Tuning, Bench, Science, Milankovitch)
+            'static/ui/tuning_fenetre.js', // fenêtre Tuning : les jauges du moteur
             'static/ui/bench_pilote.js',   // window.BENCH : lu sans test par sync_panels (runComputeInParent)
             'static/debug.js'
         ],
@@ -62,6 +64,7 @@
             // Rendu des définitions de l'API (alphabet, dico) : l'API définit, l'application dessine.
             '../API_BILAN/demo/js/alphabet_render.js',
             '../API_BILAN/demo/js/dico_render.js',
+            '../API_BILAN/demo/js/jauges_vue.js',   // vue des jauges (fenêtre Tuning)
             'organigramme/configOrganigramme.js',
             'static/event_bus.js',
             'static/compute/visu_/flux_manager.js',
@@ -276,6 +279,8 @@
         window.ONGLETS_GRAPHE.brancher();
         window.API_ONGLETS.registerTab({ id: 'visu', buttonId: 'tab-visu', panelId: 'visu-panel', onShow: onShowVisu });
         window.API_ONGLETS.registerTab({ id: 'scie', buttonId: 'tab-scie', panelId: 'scie-panel', onShow: onShowScie });
+        window.API_ONGLETS.registerTab({ id: 'tuning', buttonId: 'tab-tuning', panelId: 'tuning-panel', onShow: onShowBench });
+        window.TUNING_FENETRE.monter();
         window.API_ONGLETS.registerTab({ id: 'bench', buttonId: 'tab-bench', panelId: 'bench-panel', onShow: onShowBench });
         window.API_ONGLETS.registerTab({ id: 'milankovitch', buttonId: 'tab-milankovitch', panelId: 'milankovitch-panel', onShow: onShowMilankovitch });
         // v1.1.36 : onglet Histoire (histoire.html, iframe standalone comme Milankovitch)

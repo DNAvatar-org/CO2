@@ -3,6 +3,7 @@
 //       (#visu-panel), son interface (titre, organigramme, frise) par-dessus. Les panneaux ne sont pas déplacés dans le DOM
 //       (une iframe déplacée se recharge, et l'iframe scie perdrait sa synchro) : ils sont en position fixe, recalés quand
 //       la zone change de taille, au redimensionnement et au défilement (c'est le body qui défile, index-shell.css).
+// Version 1.14.1 — panneau tuning-panel.
 // Version 1.14.0
 // - v1.14.0: page ISS sans Temps ni satellites, à ×300 (temps=0, satellites=0, vitesse=300).
 // - v1.13.1: la Terre de l'ISS compte posée quand les marges ne bougent plus (point fixe : place ↔ rayon de la Terre).
@@ -60,7 +61,7 @@
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
-    const PANNEAUX = ['scie-panel', 'bench-panel', 'milankovitch-panel', 'histoire-panel', 'iss-panel'];
+    const PANNEAUX = ['scie-panel', 'tuning-panel', 'bench-panel', 'milankovitch-panel', 'histoire-panel', 'iss-panel'];
     // Panneaux sur toute la largeur, sous l'organigramme transparent (organigramme en plein) ; les autres commencent après
     // la colonne de l'organigramme, qui garde sa place et ne doit pas cacher leur contenu.
     const PAGE_ENTIERE = ['iss-panel', 'histoire-panel'];

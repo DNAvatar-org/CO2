@@ -1,12 +1,13 @@
 // File: CO2/static/ui/fenetres.js
-// Desc: Onglet ISS en fond (la Terre et l'organigramme toujours ouverts) : Spectrale, Histoire, Bench, Science et Milankovitch
+// Desc: Onglet ISS en fond (la Terre et l'organigramme toujours ouverts) : Spectrale, Histoire, Tuning, Bench, Science et Milankovitch
 //       sont des fenêtres dont les titres (titre et +) forment une rangée tout en haut, alignée à droite, par-dessus la
 //       scène. Une seule dépliée à la fois : sous la rangée, contre le bord droit, son titre éclairé avec un −. Un onglet
 //       cliqué déplie sa fenêtre, ISS les replie toutes (switchTab, loader_panels.js).
 //       Taille commune à toutes les fenêtres, bornée au panneau : par défaut LARGEUR_DEFAUT et jusqu'au-dessus des boutons
 //       ⓒ et ⛶ du coin bas droit, ou celle choisie à la poignée (coin bas gauche) ou au bord gauche (largeur seule),
 //       retenue en cookie. Au premier chargement, Spectrale est ouverte (loader_panels.js).
-// Version 1.4.1
+// Version 1.5.0
+// - v1.5.0: fenêtre Tuning (les jauges du moteur), à gauche de Bench.
 // - v1.4.1: le spectre se dessine à l'ouverture s'il y en a un, calculé ou remis (DATA['📊'], demarrage.js).
 // - v1.4.0: bord gauche saisissable (largeur seule).
 // - v1.3.0: titres en rangée horizontale en haut ; hauteur par défaut jusqu'au-dessus de ⓒ et ⛶.
@@ -14,11 +15,12 @@
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 (function () {
     'use strict';
-    const ORDRE = ['visu', 'histoire', 'bench', 'scie', 'milankovitch'];
+    const ORDRE = ['visu', 'histoire', 'tuning', 'bench', 'scie', 'milankovitch'];
     // Contenu de chaque fenêtre : la zone du graphe spectral (page Spectrale) ou le panneau de l'onglet.
     const CONTENU = {
         visu: () => document.querySelector('#visu-panel .plot-container-wrapper'),
         histoire: () => document.getElementById('histoire-panel'),
+        tuning: () => document.getElementById('tuning-panel'),
         bench: () => document.getElementById('bench-panel'),
         scie: () => document.getElementById('scie-panel'),
         milankovitch: () => document.getElementById('milankovitch-panel')
@@ -31,12 +33,13 @@
             window.dispatchEvent(new Event('resize'));   // Plotly et canvas à la taille de la fenêtre (plot.js)
             if (window.DATA['📊'] !== undefined) window.projectToVisu(window.DATA);   // un spectre calculé ou remis (demarrage.js)
         },
+        tuning() { window.TUNING_FENETRE.rafraichir(); },
         histoire() {}, bench() {}, milankovitch() {},
         scie() { window.synchroniserScie(); }
     };
     const A_LA_FERMETURE = {
         visu() { CONTENU.visu().classList.add('spectre-cache'); window.ONGLETS_GRAPHE.effacerSpectre(); },
-        histoire() {}, bench() {}, scie() {}, milankovitch() {}
+        histoire() {}, tuning() {}, bench() {}, scie() {}, milankovitch() {}
     };
     const MARGE = 8;            // [px] du bord du panneau ISS, et entre la rangée des titres et la fenêtre
     const HAUTEUR_RANGEE = 20;  // [px] la rangée des titres (bouton + / − de 20 px, index-shell.css)

@@ -76,6 +76,8 @@
     <link rel="stylesheet" href="static/css/index-shell.css">
     <link rel="stylesheet" href="static/mesures/mesures.css">
     <link rel="stylesheet" href="static/css/journal_calcul.css">
+    <link rel="stylesheet" href="../API_BILAN/demo/css/jauges_vue.css">
+    <link rel="stylesheet" href="static/css/tuning_fenetre.css">
     <script>
         (function () {
             var host = window.location.hostname || '';
@@ -101,6 +103,7 @@
         <button id="tab-iss" onclick="switchTab('iss')">ISS</button>
         <button id="tab-visu" class="active" onclick="switchTab('visu')">Spectrale</button>
         <button id="tab-histoire" onclick="switchTab('histoire')">Histoire</button>
+        <button id="tab-tuning" onclick="switchTab('tuning')">Tuning</button>
         <button id="tab-bench" onclick="switchTab('bench')">Bench</button>
         <button id="tab-scie" onclick="switchTab('scie')">Science</button>
         <button id="tab-milankovitch" onclick="switchTab('milankovitch')">Milankovitch</button>
@@ -111,6 +114,8 @@
     </div>
     <div id="visu-panel" class="tab-panel active"><p style="padding:20px;color:#888;">Chargement…</p></div>
     <div id="scie-panel" class="tab-panel onglet-graphe"><p style="padding:20px;color:#888;">Chargement…</p></div>
+    <!-- Tuning : les jauges du moteur, une par paramètre (static/ui/tuning_fenetre.js, API_BILAN/demo/js/jauges_vue.js). -->
+    <div id="tuning-panel" class="tab-panel onglet-graphe"><div id="tuning-jauges"></div></div>
     <div id="bench-panel" class="tab-panel onglet-graphe"><p style="padding:20px;color:#888;">Chargement…</p></div>
     <!-- Onglet Hystérésis retiré du rendu le 2026-09-19 : le calage 1a/⛄/1b est figé, la page
          html/hysteresis_compute.html reste au dépôt comme filet en cas de régression. -->
@@ -136,6 +141,7 @@
     <div id="fenetres-titres" class="fenetres-titres">
         <div class="fenetre-tete" data-fenetre="visu" onclick="window.FENETRES.basculer('visu')"><span>Spectrale</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="histoire" onclick="window.FENETRES.basculer('histoire')"><span>Histoire</span><button type="button"></button></div>
+        <div class="fenetre-tete" data-fenetre="tuning" onclick="window.FENETRES.basculer('tuning')"><span>Tuning</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="bench" onclick="window.FENETRES.basculer('bench')"><span>Bench</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="scie" onclick="window.FENETRES.basculer('scie')"><span>Science</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="milankovitch" onclick="window.FENETRES.basculer('milankovitch')"><span>Milankovitch</span><button type="button"></button></div>
