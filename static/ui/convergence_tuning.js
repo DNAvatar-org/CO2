@@ -1,8 +1,9 @@
 // File: CO2/static/ui/convergence_tuning.js
-// Desc: 🎯 convergence (fenêtre Tuning) : les jauges les plus près de CERES (API_BILAN/demo/js/calage_ceres.js, calerANet) dont le
+// Desc: 📡 calage CERES (fenêtre Tuning) : les jauges les plus près de CERES (API_BILAN/demo/js/calage_ceres.js, calerANet) dont le
 //       moteur, calculé pour de vrai sur l'époque affichée, arrive à la température voulue. L'inconnue est l'écart de bilan au
 //       globe à T mesurée (moteur − CERES, W/m²) : le calage le tient exactement, le calcul réel dit où le moteur s'équilibre. Pas
 //       par sécante tant que la cible n'est pas encadrée, puis fausse position bornée (dichotomie si elle stagne).
+// Version 1.1.0 — porté par le bouton 📡 calage CERES ; jauges en borne gardées par calcul.
 // Version 1.0.0
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -34,7 +35,7 @@
         const essai = async function (dnet) {
             const C = window.CALAGE_CERES.calerANet(dnet);
             poser(C.pct);
-            const p = { dnet: dnet, T: null, bornes: C.bornes.length, pct: C.pct };
+            const p = { dnet: dnet, T: null, bornes: C.bornes.length, bornesNoms: C.bornes, pct: C.pct };
             R.pas.push(p);
             suivi(R);
             p.T = await calculer();

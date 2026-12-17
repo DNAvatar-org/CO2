@@ -61,7 +61,7 @@
             'static/ui/fenetres.js',       // fenêtres de l'onglet ISS (Spectrale, Histoire, Tuning, Bench, Science, Milankovitch)
             'static/ui/tuning_fenetre.js', // fenêtre Tuning : les jauges du moteur
             'static/ui/calculs_fenetre.js', // fenêtre Calculs : compensation, réglages gardés, résultats 🧮 / 📡
-            'static/ui/convergence_tuning.js', // 🎯 convergence : calage CERES à la température calculée voulue
+            'static/ui/convergence_tuning.js', // 📡 calage CERES à la température calculée voulue
             'static/ui/bench_pilote.js',   // window.BENCH : lu sans test par sync_panels (runComputeInParent)
             'static/debug.js'
         ],
