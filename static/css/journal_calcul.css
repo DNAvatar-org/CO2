@@ -6,14 +6,6 @@
    Date: [December 16, 2026]
    Copyright 2026 DNAvatar.org - Arnaud Maignan */
 
-.journal-calcul-auto {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 10px;
-    cursor: pointer;
-}
-.journal-calcul-auto input { margin: 0; cursor: pointer; }
 /* ── liste : un bloc par calcul, le plus récent en bas ── */
 .journal-calcul-liste {
     flex: 1;

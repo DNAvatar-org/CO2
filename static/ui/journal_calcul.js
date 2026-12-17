@@ -1,9 +1,9 @@
 // File: CO2/static/ui/journal_calcul.js
 // Desc: Étapes des calculs, en tête de la fenêtre Calculs (static/ui/calculs_fenetre.js) : les étapes de chaque calcul du moteur
 //       (window.JOURNAL, API_BILAN/convergence/journal.js), en arbre — le calcul, ses phases, leurs étapes, chacune avec son
-//       résultat en cellules et sa durée. La fenêtre s'ouvre au début d'un calcul et se referme à sa fin (réglage « à chaque
-//       calcul », gardé au F5) ; ouverte à la main par son titre (à gauche de Spectrale), elle reste. Les derniers calculs sont
+//       résultat en cellules et sa durée. La fenêtre s'ouvre au début de chaque calcul et se referme à sa fin ; ouverte à la main par son titre (à gauche de Spectrale), elle reste. Les derniers calculs sont
 //       gardés, repliés, le plus récent en bas. DOM : index.html (#calculs-panel) ; style : css/journal_calcul.css.
+// Version 1.2.0 — ouverte au début de CHAQUE calcul (la case « à chaque calcul » retirée).
 // Version 1.1.0 — dans la fenêtre Calculs (la popup et « Calculs » sous Energies / Atmosphère retirés).
 // Version 1.0.0
 // Date: [December 16, 2026]
@@ -12,13 +12,11 @@ window.JOURNAL_CALCUL = (function () {
     'use strict';
     const GARDES = 20;            // calculs gardés dans la liste
     const DELAI_FERMETURE = 2500; // ms après la fin d'un calcul (un clic enchaîné la garde ouverte)
-    const CLE = 'co2_journal';    // réglage gardé (ETATS_GARDES) : { auto }
     const MARQUES = { 'en cours': '▸', 'fait': '✓', 'echec': '✗', 'interrompu': '■' };
     const CLASSES = { 'en cours': 'en-cours', 'fait': 'fait', 'echec': 'echec', 'interrompu': 'interrompu' };
 
     const boite = document.getElementById('calculs-panel');
     const liste = document.getElementById('journal-calcul-liste');
-    const auto = document.getElementById('journal-calcul-auto');
     const bascule = document.querySelector('.fenetre-tete[data-calculs]');
     const ouverte = function () { return window.CALCULS_FENETRE.ouverte(); };
     const noeuds = new Map();     // étape du moteur → { racine, marque, resume, duree, enfants }
@@ -85,7 +83,7 @@ window.JOURNAL_CALCUL = (function () {
             while (liste.children.length >= GARDES) liste.firstElementChild.remove();
             creer(etape, liste);
             pile = [etape];
-            if (auto.checked && !ouverte()) { tenue = false; montrer(true); }
+            if (!ouverte()) { tenue = false; montrer(true); }
             liste.scrollTop = liste.scrollHeight;
         },
         ouvre: function (etape) {
@@ -109,11 +107,6 @@ window.JOURNAL_CALCUL = (function () {
     boite.addEventListener('pointerdown', function () { tenue = true; clearTimeout(minuterie); });
     liste.addEventListener('wheel', function () { tenue = true; clearTimeout(minuterie); }, { passive: true });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ouverte()) { tenue = false; montrer(false); } });
-
-    // le réglage « à chaque calcul », gardé au F5
-    const garde = window.ETATS_GARDES.get(CLE);
-    auto.checked = garde === null ? true : JSON.parse(garde).auto;
-    auto.addEventListener('change', function () { window.ETATS_GARDES.put(CLE, JSON.stringify({ auto: auto.checked })); });
 
     /** Ouverte par un résultat (🧮 / 📡 de Tuning) : elle reste, comme ouverte à la main. */
     function tenir() { tenue = true; montrer(true); }
