@@ -117,9 +117,17 @@
     <div id="scie-panel" class="tab-panel onglet-graphe"><p style="padding:20px;color:#888;">Chargement…</p></div>
     <!-- Tuning : les jauges du moteur, une par paramètre (static/ui/tuning_fenetre.js, API_BILAN/demo/js/jauges_vue.js). -->
     <div id="tuning-panel" class="tab-panel onglet-graphe"><div id="tuning-jauges"></div></div>
-    <!-- Calculs : compensation du réglage face à CERES, réglages gardés, résultats 🧮 / 📡 (static/ui/calculs_fenetre.js) ; à part,
-         ouverte avec les autres fenêtres. -->
-    <div id="calculs-panel"><div class="calculs-defile"><div id="calculs-etapes"></div><div id="calculs-contenu"></div></div></div>
+    <!-- Calculs, à part des autres fenêtres : les étapes de chaque calcul en arbre (static/ui/journal_calcul.js), puis le réglage
+         face à CERES, les réglages gardés et les résultats 🧮 / 📡 (static/ui/calculs_fenetre.js). -->
+    <div id="calculs-panel">
+        <div class="calculs-tete"><span class="jv-titre">⏳ Étapes des calculs</span>
+            <label class="journal-calcul-auto" title="Ouvrir cette fenêtre au début de chaque calcul, la refermer à sa fin">
+                <input type="checkbox" id="journal-calcul-auto"> à chaque calcul</label></div>
+        <div id="journal-calcul-liste" class="journal-calcul-liste">
+            <div class="journal-calcul-vide">Aucun calcul pour l'instant.</div>
+        </div>
+        <div id="calculs-contenu"></div>
+    </div>
     <div id="bench-panel" class="tab-panel onglet-graphe"><p style="padding:20px;color:#888;">Chargement…</p></div>
     <!-- Onglet Hystérésis retiré du rendu le 2026-09-19 : le calage 1a/⛄/1b est figé, la page
          html/hysteresis_compute.html reste au dépôt comme filet en cas de régression. -->
@@ -143,7 +151,7 @@
          réservée) ; une seule dépliée, sous la rangée (static/ui/fenetres.js, static/css/index-shell.css). Hors des panneaux :
          par-dessus la fenêtre dépliée. -->
     <div id="fenetres-titres" class="fenetres-titres">
-        <div class="fenetre-tete" data-calculs onclick="window.CALCULS_FENETRE.basculer()"><span>Calculs</span><button type="button"></button></div>
+        <div class="fenetre-tete" data-calculs><span>Calculs</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="visu" onclick="window.FENETRES.basculer('visu')"><span>Spectrale</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="histoire" onclick="window.FENETRES.basculer('histoire')"><span>Histoire</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="tuning" onclick="window.FENETRES.basculer('tuning')"><span>Tuning</span><button type="button"></button></div>
@@ -253,19 +261,6 @@
     <!-- Plein écran, le seul de la page, coin bas droit (index-shell.css) : hors du pied de page, que le plein écran retire. -->
     <button type="button" id="plein-ecran" class="plein-ecran-btn" title="Plein écran"
         onclick="document.fullscreenElement === null ? document.documentElement.requestFullscreen() : document.exitFullscreen()">⛶</button>
-    <!-- Popup « Calculs » : les étapes de chaque calcul du moteur, en arbre (static/ui/journal_calcul.js, css/journal_calcul.css).
-         Ouverte pendant un calcul, ou par « Calculs » sous Energies / Atmosphère (html/visu_radiatif.html). -->
-    <div id="journal-calcul" class="journal-calcul" hidden>
-        <div class="journal-calcul-tete">
-            <span class="journal-calcul-titre">Calculs</span>
-            <label class="journal-calcul-auto" title="Ouvrir cette fenêtre au début de chaque calcul, la refermer à sa fin">
-                <input type="checkbox" id="journal-calcul-auto"> à chaque calcul</label>
-            <button type="button" id="journal-calcul-fermer" title="Fermer (Échap)">✕</button>
-        </div>
-        <div id="journal-calcul-liste" class="journal-calcul-liste">
-            <div class="journal-calcul-vide">Aucun calcul pour l'instant.</div>
-        </div>
-    </div>
     <!-- Terre en fond : températures MESURÉES (HadCRUT5) de l'année de la frise, plaquées sur la Terre à la place de la carte de
          l'époque, sous Atmosphère, de 1850 à 2025 seulement (static/mesures/ ; message iss:cartes de
          static/ui/onglets_graphe.js). Les [data-hadcrut] sont remplis depuis les données (window.HADCRUT5). -->

@@ -1,7 +1,7 @@
 /* File: CO2/static/css/calculs_fenetre.css
    Desc: Fenêtre Calculs (static/ui/calculs_fenetre.js) : à part des autres, à gauche du panneau ISS, ouverte avec elles ; son
          titre à gauche de Spectrale, séparé par un trait.
-   Version 1.1.0 — détail hiérarchisé du calcul en cours.
+   Version 1.2.0 — les étapes du journal du moteur en tête (css/journal_calcul.css), le réglage CERES dessous.
    Version 1.0.0
    Date: 2026-12-17
    Copyright 2026 DNAvatar.org - Arnaud Maignan */
@@ -12,7 +12,7 @@ body.terre-iss #calculs-panel.ouverte {
     display: flex;
     flex-direction: column;
     position: fixed;
-    z-index: 961;
+    z-index: 500010;   /* au-dessus du voile de l'organigramme pendant le calcul (style.css, 500000) */
     box-sizing: border-box;
     padding: 10px 0 0;
     background: rgba(13, 17, 26, 0.88);
@@ -21,21 +21,11 @@ body.terre-iss #calculs-panel.ouverte {
     animation: fenetre-entree 0.4s ease;
 }
 html.embarque #calculs-panel { display: none !important; }
-.calculs-defile { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 16px 12px; font-size: 12px; color: #999; }
-/* Détail du calcul : une ligne par calcul radiatif, son détail au clic ; fini, la trace se replie en grisé. */
-#calculs-etapes h3 { font-size: 13px; color: #ddd; margin: 4px 0; }
-#calculs-etapes.fini h3::after { content: ' — fini'; color: #9fdf9f; }
-#calculs-etapes:empty { display: none; }
-.cv-etape .iteration-header { cursor: pointer; padding: 2px 0; border-bottom: 1px solid #222; font-size: 11px; color: #bbb; }
-/* Repliée : l'en-tête sur une ligne (les cycles d'albédo portent tout leur état) ; dépliée : en entier, avec son détail. */
-.cv-etape:not(.deplie) .iteration-header { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cv-etape.deplie .iteration-header { word-break: break-all; }
-.cv-etape .iteration-header::before { content: '▸ '; color: #666; }
-.cv-etape.deplie .iteration-header::before { content: '▾ '; }
-#calculs-etapes h3 + .cv-etape .iteration-header { color: #e8eaf0; }
-.cv-etape .convergence-details-block { display: none; padding: 2px 0 6px 14px; font: 10px/1.4 ui-monospace, Menlo, monospace; color: #8a93a5;
-    word-break: break-all; }
-.cv-etape.deplie .convergence-details-block { display: block; }
+.calculs-tete { display: flex; align-items: center; gap: 12px; padding: 0 16px 4px; font-size: 12px; color: #999; }
+/* Étapes en haut (la moitié au plus), le réglage CERES dessous ; chacune défile seule. */
+#calculs-panel .journal-calcul-liste { flex: 0 1 auto; max-height: 55%; color: #9aa3b5; font: 11px/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+#calculs-contenu { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 16px 12px; font-size: 12px; color: #999; }
 #calculs-contenu .jv-tete { height: 20px; margin: 0 0 6px; }
 #calculs-contenu h3 { font-size: 13px; color: #ddd; margin: 14px 0 4px; }
 .cv-note { width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.06); color: #ddd; border: 1px solid rgba(255, 255, 255, 0.14);

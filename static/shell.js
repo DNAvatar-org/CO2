@@ -5,7 +5,6 @@
 //       - Entrée utilisateur → shell : setEpoch/setState ; runCompute / applyStateFromScie / applyTuningFromScie = mêmes refs que window.*
 //         (assignées dans sync_panels initSyncPanels — pas de wrappers dupliqués ici).
 //       En standalone (visu_ ou scie_ sans index), current = cette page.
-// Version 1.0.16 — chaque pas de convergence et chaque début de calcul vont aussi à la fenêtre Calculs.
 // Version 1.0.15
 // Copyright 2025 DNAvatar.org - Arnaud Maignan
 // Licensed under Apache License 2.0 with Commons Clause.
@@ -105,7 +104,7 @@
 
         if (payload.type === 'convergenceStep' && payload.data != null) {
             var html = window.buildStepHtmlForConvergence(payload.data);
-            if (html) { convergenceSteps.push(html); window.CALCULS_FENETRE.etape(html); }
+            if (html) convergenceSteps.push(html);
             LOG('dataInput convergenceStep buffer=' + convergenceSteps.length + ' -> current=' + cur + ' + postMessage(scie append)');
             current.dataInput(payload);
             if (scieWin) {
@@ -115,7 +114,6 @@
         }
         if (payload.type === 'clearConvergenceTrace') {
             convergenceSteps = [];
-            window.CALCULS_FENETRE.debut();
             LOG('dataInput clearConvergenceTrace buffer=0 -> current=' + cur + ' + postMessage(scie clear)');
             current.dataInput(payload);
             if (scieWin) {

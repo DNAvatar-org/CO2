@@ -1,55 +1,11 @@
 /* File: CO2/static/css/journal_calcul.css
-   Desc: Popup « Calculs » (static/ui/journal_calcul.js) : les étapes de chaque calcul du moteur, en arbre — une ligne par étape
-         (marque d'état, titre, durée), son résultat dessous en cellules. Posée sur la partie gauche de la zone du graphe,
-         par-dessus l'organigramme voilé pendant le calcul ; le spectre reste visible.
+   Desc: Étapes des calculs (static/ui/journal_calcul.js), en tête de la fenêtre Calculs : les étapes de chaque calcul du moteur,
+         en arbre — une ligne par étape (marque d'état, titre, durée), son résultat dessous en cellules.
+   Version 1.1.0 — dans la fenêtre Calculs (la popup retirée).
    Version 1.0.0
    Date: [December 16, 2026]
    Copyright 2026 DNAvatar.org - Arnaud Maignan */
 
-.journal-calcul {
-    position: fixed;
-    z-index: 500010;   /* au-dessus du voile de l'organigramme pendant le calcul (style.css, 500000) */
-    left: 100px;
-    top: 20px;
-    width: 480px;
-    max-height: calc(100vh - 160px);
-    display: flex;
-    flex-direction: column;
-    color: #9aa3b5;
-    font: 11px/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-    background: rgba(10, 10, 10, 0.96);
-    border: 1px solid color-mix(in srgb, var(--base-color) 45%, transparent);
-    border-radius: 10px;
-    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.6);
-}
-.journal-calcul[hidden] { display: none; }
-body.terre-iss .journal-calcul {
-    left: calc(var(--onglet-gauche) + 8px);
-    top: calc(var(--onglet-haut) + 8px);
-    width: min(620px, calc(var(--onglet-largeur) - 16px));
-    max-height: calc(var(--onglet-hauteur) - 16px);
-}
-/* une fenêtre dépliée (Spectrale, Histoire…) : la popup tient à sa gauche */
-body.terre-iss.fenetre-deplie .journal-calcul {
-    width: max(320px, calc(var(--fenetre-gauche) - var(--onglet-gauche) - 16px));
-}
-html.embarque .journal-calcul,
-html.embarque #affichage-calculs { display: none; }
-
-/* ── tête : titre, réglage, fermer ── */
-.journal-calcul-tete {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 8px 6px 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-.journal-calcul-titre {
-    flex: 1;
-    font: italic normal 13px/1.5 '04B_03', 'Tahoma', 'Roboto', 'Verdana', sans-serif;
-    text-transform: uppercase;
-    color: var(--base-color);
-}
 .journal-calcul-auto {
     display: flex;
     align-items: center;
@@ -58,19 +14,6 @@ html.embarque #affichage-calculs { display: none; }
     cursor: pointer;
 }
 .journal-calcul-auto input { margin: 0; cursor: pointer; }
-.journal-calcul-tete button {
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    font: 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
-    color: #e8eaf0;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 6px;
-    cursor: pointer;
-}
-.journal-calcul-tete button:hover { background: rgba(255, 255, 255, 0.14); }
-
 /* ── liste : un bloc par calcul, le plus récent en bas ── */
 .journal-calcul-liste {
     flex: 1;
