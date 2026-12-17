@@ -612,6 +612,22 @@
     {
       "src": "static/event_bus.js",
       "dest": "pages/bilan_radiatif/CO2/static/event_bus.js"
+    },
+    {
+      "src": "static/css/calculs_fenetre.css",
+      "dest": "pages/bilan_radiatif/CO2/static/css/calculs_fenetre.css"
+    },
+    {
+      "src": "static/css/tuning_fenetre.css",
+      "dest": "pages/bilan_radiatif/CO2/static/css/tuning_fenetre.css"
+    },
+    {
+      "src": "static/ui/calculs_fenetre.js",
+      "dest": "pages/bilan_radiatif/CO2/static/ui/calculs_fenetre.js"
+    },
+    {
+      "src": "static/ui/tuning_fenetre.js",
+      "dest": "pages/bilan_radiatif/CO2/static/ui/tuning_fenetre.js"
     }
   ]
 }
