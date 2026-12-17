@@ -4,6 +4,7 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.24.0 — bulles du CO₂ émis par clic sur les branches des scénarios après 2025.
 // Version 1.23.0 — légende : l'insolation sur la première ligne, les cinq scénarios sur la leur.
 // Version 1.22.0 — cinquième scénario, SSP4-6.0 (🏚️).
 // Version 1.21.0 — nom de chaque scénario (SSP1-2.6…) sous le bout de sa branche en 2300, à sa couleur.
@@ -144,19 +145,20 @@
      * du cumul 📜🔺⚖️🏭 au point précédent, de la même époque), 🫧 les ppm de CO₂ de l'air sec, 🌡️ la T° obtenue. La frise et l'arrivée dans l'époque n'ont
      * pas de CO₂ émis : le logo de l'époque, l'année, les ppm et la T°. De gauche à droite, une bulle ne se pose que si elle ne
      * chevauche pas la précédente : vue large, les points de 2000 à 2300 tiennent en quelques pixels. Au survol : le cumul
-     * émis depuis 2000.
+     * émis depuis 2000. Les branches des scénarios après 2025 ont les leurs, à leur couleur, sans celle de 2025 (`sansDepart` :
+     * la courbe verte l'a) ; `posees` : les bulles déjà posées par les autres courbes, qu'une bulle ne chevauche pas.
      */
     const FMT_GT = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0, signDisplay: 'exceptZero' });   // +150 / −150 : le signe est celui de l'émission
     const FMT_DEG = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const FMT_PPM = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
     const BULLE = { ligne: 13, marge: 4, pointe: 6, ecart: 4 };   // px : hauteur d'une ligne, marge intérieure, pointe, écart entre bulles
-    function etiquettes(ctx, M, couleur) {
+    function etiquettes(ctx, M, couleur, posees, sansDepart) {
         const v = H.vue, AN = H.litterature.AN, MODERNE = window.CHARS.MODERN, B = BULLE;
         const pts = M.points.slice().sort((a, b) => b.t - a.t);
         ctx.font = '10px Tahoma'; ctx.textAlign = 'left'; ctx.lineWidth = 1;
         let xLibre = -Infinity;   // bord droit de la dernière bulle posée
         pts.forEach((p, i) => {
-            if (p.ep !== MODERNE) return;
+            if (p.ep !== MODERNE || (sansDepart && i === 0)) return;
             const clic = p.cle !== null && p.cle !== '';   // null : frise ; '' : arrivée dans l'époque (passage)
             const gt = clic ? (p.emis - pts[i - 1].emis) / 1e12 : null;
             const lignes = [(clic ? p.cle : p.ep) + ' ' + (AN - p.t)];
@@ -167,7 +169,9 @@
             const h = lignes.length * B.ligne + B.marge;
             const x = px(p.t), yPointe = py(p.T) - 5, y0 = yPointe - B.pointe - h, x0 = x - l / 2;
             if (x0 < xLibre + B.ecart || x0 + l < 0 || x0 > v.width) return;
+            if (posees.some((r) => x0 < r.x1 + B.ecart && r.x0 < x0 + l + B.ecart && y0 < r.y1 && r.y0 < yPointe)) return;
             xLibre = x0 + l;
+            posees.push({ x0, x1: x0 + l, y0, y1: yPointe });
             ctx.fillStyle = 'rgba(11, 12, 16, 0.85)'; ctx.strokeStyle = couleur;
             ctx.beginPath(); ctx.roundRect(x0, y0, l, h, 4); ctx.fill(); ctx.stroke();
             // la pointe : son fond recouvre le bord du bas sous elle, puis ses deux côtés seuls
@@ -325,7 +329,10 @@
             zones.push({ x0: x - 8, x1: x + 8, y0: y - 8, y1: y + 8,
                 texte: 'Dernier calcul\n' + bullePoint(p) });
         }
-        etiquettes(ctx, H.scenario, COUL.scen);   // dès 2000 : événement, CO₂ émis, T° — par-dessus le gros point
+        // dès 2000 : événement, CO₂ émis, T° — par-dessus le gros point ; puis les branches des scénarios, là où il reste de la place
+        const posees = [];
+        etiquettes(ctx, H.scenario, COUL.scen, posees, false);
+        Object.keys(B).forEach((b) => etiquettes(ctx, { points: [depart].concat(H.modele.scenarios[b]) }, B[b].COULEUR, posees, true));
 
         // Logos : bandeau en haut, au DÉBUT de leur époque (▶ du TIMELINE).
         ctx.textAlign = 'center';
