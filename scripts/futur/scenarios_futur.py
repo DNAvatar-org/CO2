@@ -1,6 +1,6 @@
 # File: CO2/scripts/futur/scenarios_futur.py
 # Desc: Écrit API_BILAN/config/scenarios_futur.js : les ÉMISSIONS anthropiques publiées des quatre scénarios que posent les boutons
-#       de 📱 après 2025 (🌈 SSP1-2.6, ⛽ SSP2-4.5, 🛢 SSP3-7.0, 🪾 SSP5-8.5), en unités publiées, aux années publiées — CO₂,
+#       de 📱 après 2025 (🌐 SSP1-2.6, 🏳️‍🌈 SSP2-4.5, ⛽ SSP3-7.0, 🛢 SSP5-8.5), en unités publiées, aux années publiées — CO₂,
 #       CH₄, N₂O, SO₂ et les treize gaz halogénés du moteur —, et l'inventaire de 2025 du CH₄ et du N₂O. Ne lit rien du moteur et n'écrit aucune concentration : les concentrations
 #       sortent des équations du moteur (API_BILAN/chimie/, puits de carbone), le raccord à l'inventaire est fait à
 #       l'exécution par API_BILAN/chimie/emissions.js.
@@ -22,7 +22,9 @@ import sys, csv, io, zipfile, hashlib
 
 rcmip_csv, ceds_zip, sortie = sys.argv[1:4]
 
-BOUTONS = [('🌈', 'ssp126', 'SSP1-2.6'), ('⛽', 'ssp245', 'SSP2-4.5'), ('🛢', 'ssp370', 'SSP3-7.0'), ('🪾', 'ssp585', 'SSP5-8.5')]
+# Couleur de la courbe d'Histoire et du glow du bouton (lue par static/histoire/rendu.js et static/timeline/events.js).
+COULEURS = {'🌐': '#7bed9f', '🏳️‍🌈': '#ff9f43', '⛽': '#e55039', '🛢': '#a55eea'}
+BOUTONS = [('🌐', 'ssp126', 'SSP1-2.6'), ('🏳️‍🌈', 'ssp245', 'SSP2-4.5'), ('⛽', 'ssp370', 'SSP3-7.0'), ('🛢', 'ssp585', 'SSP5-8.5')]
 # Grandeur du fichier engendré → (variable RCMIP, unité attendue dans la colonne Unit, diviseur vers l'unité écrite)
 GRANDEURS = [('CO2_GT', 'Emissions|CO2', 'Mt CO2/yr', 1000.0),                                   # [GtCO₂/an] fossile + industrie + usage des sols
              ('CH4_MT', 'Emissions|CH4', 'Mt CH4/yr', 1.0),                                      # [Mt CH₄/an]
@@ -123,7 +125,7 @@ ch4_inv = (H[FI][AN_HIST] + H[AG][AN_HIST]) * C_CH4[AN_CEDS] / C_CH4[AN_HIST] + 
 n2o_inv = H['Emissions|N2O'][AN_HIST] * C_N2O[AN_CEDS] / C_N2O[AN_HIST]
 
 entete = """// File: API_BILAN/config/scenarios_futur.js
-// Desc: ÉMISSIONS anthropiques PUBLIÉES des quatre scénarios que posent les boutons de 📱 après %(an)d (🌈 ⛽ 🛢 🪾), en unités
+// Desc: ÉMISSIONS anthropiques PUBLIÉES des quatre scénarios que posent les boutons de 📱 après %(an)d (🌐 🏳️‍🌈 ⛽ 🛢), en unités
 //       publiées, aux années publiées (NOEUDS, linéaire entre deux) — CO₂, CH₄, N₂O, SO₂ et treize gaz halogénés —, et
 //       inventaire de %(an)d du CH₄ et du N₂O. Aucune
 //       concentration, aucune donnée du moteur : les concentrations sortent des équations (chimie/, puits de carbone) ; le
@@ -145,7 +147,7 @@ window.SCENARIOS_FUTUR = {
     // et chaque gaz halogéné sous son nom (data/halogenes.js) [kt/an]
     EMISSIONS: {
 """ % {'an': AN, 'an_ceds': AN_CEDS, 'sha_r': sha256(rcmip_csv), 'sha_c': sha256(ceds_zip), 'noeuds': ', '.join(map(str, NOEUDS)),
-       'boutons': ', '.join("'%s': { NOM: '%s', MODELE: '%s' }" % (b, nom, modeles[b]) for b, _, nom in BOUTONS)}
+       'boutons': ', '.join("'%s': { NOM: '%s', MODELE: '%s', COULEUR: '%s' }" % (b, nom, modeles[b], COULEURS[b]) for b, _, nom in BOUTONS)}
 pied = """
     },
     // Inventaire de %(an)d : RCMIP « historical » de %(ah)d × total CEDS de %(ac)d / %(ah)d, tenu ensuite.

@@ -179,8 +179,8 @@ const EPOCH_STORY = {
     '📱':
         'Aujourd\'hui — de 2000 à 2300 (à vous de jouer)\n\n' +
         'Point de départ : l\'an 2000, mesuré à 369 ppm. Le premier clic, 🛢, rejoue ce qui est mesuré de 2000 à 2025. Ensuite ' +
-        'chaque bouton est un scénario publié d\'émissions (SSP, CMIP6) — 🌈 voie durable, ⛽ milieu de route, 🛢 rivalités ' +
-        'régionales, 🪾 tout fossile : une hypothèse sur ce que nous émettrons, pas une prévision. ' +
+        'chaque bouton est un scénario publié d\'émissions (SSP, CMIP6) — 🌐 voie durable, 🏳️‍🌈 milieu de route, ⛽ rivalités ' +
+        'régionales, 🛢 tout fossile : une hypothèse sur ce que nous émettrons, pas une prévision. ' +
         'Chaque clic avance de 25 ans et calcule ce que ça donne — c\'est tout l\'objet de l\'application.\n\n' +
         'Les boutons ne posent que des émissions : CO₂, méthane, protoxyde d\'azote, soufre de l\'industrie. Ce qui reste dans ' +
         'l\'air sort des équations. L\'océan dissout une partie du CO₂ émis (loi de Henry, freinée par ' +

@@ -150,13 +150,19 @@ function boutonAction(key, cfg) {
     return el;
 }
 
-/** Bouton d'une tranche de 📱 (🛢 mesuré de 2000 à 2025, puis 🌈 ⛽ 🛢 🪾) : ce que le clic pose, en une ligne
+/** Bouton d'une tranche de 📱 (🛢 mesuré de 2000 à 2025, puis 🌐 🏳️‍🌈 ⛽ 🛢) : ce que le clic pose, en une ligne
  *  (libelleTranche, texts/epochs_alt2sec.js). */
 function boutonTranche(key, cfg) {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'icon-button btn-events organigram-logo btn-year-indexed organigram-action-logo';
     el.textContent = key;
+    // Scénario (après 2025) : son glow pulse à la couleur de sa courbe d'Histoire (css/ergo_button.css, [data-scenario]).
+    if (window.CLICS.date() >= window.SCENARIOS_FUTUR.AN) {
+        el.dataset.scenario = key;
+        const c = window.SCENARIOS_FUTUR.BOUTONS[key].COULEUR;   // '#rrggbb' → « r, g, b »
+        el.style.setProperty('--pulse-rgb', [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }).join(', '));
+    }
     el.alt = window.libelleTranche(key, cfg);
     addEventTooltip(el, key, key + ' ' + el.alt);
     el.addEventListener('click', function () { jouerClic(key); });

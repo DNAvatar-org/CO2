@@ -7,6 +7,7 @@
 //         · 'clics' : UNE frise (⚫), puis que des clics — l'état arrive d'une époque à l'autre (graine t° continue) ;
 //         · 'frise' : le clic sur la frise de CHAQUE époque du TIMELINE, et rien d'autre (état initial de l'époque : l'arrivée de la chaîne, API_BILAN/config/etats_chaine.js).
 //       Écrit window.__COURBE__ (points dans l'ordre chronologique). Lancé par courbe_modele.py.
+// Version 2.4.0 — mode clics : après 2025, les quatre boutons de 📱 (quatre branches reprises de l'état de 2025, data.scenarios ; ⛽ = suite de l'orange).
 // Version 2.3.0
 // - v2.3.0 (2026-11-02): mode saut : chemin 🦘 au premier clic de 🦣, points depuis l'entrée dans 🦣.
 // - v2.2.1 (2026-10-30): l'avancement porte le numéro du clic dans l'époque (📿🕰) : les 159 clics 🐾 de 🦣 s'y distinguent.
@@ -49,6 +50,31 @@ window.__PROG__='start'; window.__COURBE__=null; window.__ERR__=null;
         note(r.passage !== null ? depuis+' →'+key+' '+r.passage : depuis+' '+key+' ('+(+D['📜']['⏳'].toFixed(4))+' Ma écoulés)', key, dt);
     }
   }
-  window.__COURBE__ = { mode: MODE, bary: JSON.parse(JSON.stringify(D['🎚️'].baryByGroup)), points: window.__PASSAGES__ };
+  // Suite de 📱 après 2025 (mode clics) : les quatre boutons de scénario, onze tranches de 25 ans jusqu'à 2300, chacun repris
+  // de l'état de 2025 (⛽ = la suite de l'orange) (DATA + puits, comme sauver_etats.js / reprendre_tpl.js).
+  const scenarios = {};
+  if (MODE === 'clics') {
+    const enc=(v)=>JSON.stringify(v,(k,x)=>ArrayBuffer.isView(x)?{__ta:x.constructor.name,v:Array.from(x)}:(typeof x==='number'&&!Number.isFinite(x)?{__n:String(x)}:x));
+    const dec=(s)=>JSON.parse(s,(k,x)=>x&&typeof x==='object'&&x.__ta?new window[x.__ta](x.v):(x&&typeof x==='object'&&'__n' in x?Number(x.__n):x));
+    const depart = enc({ DATA: D, puits: { ocean: window.OCEAN_SINK.boxesKg(), terre: window.LAND_SINK.etat() } });
+    for (const bouton of Object.keys(window.SCENARIOS_FUTUR.BOUTONS)) {
+      const E = dec(depart);
+      window.CLICS.frise(E.DATA['📜']['🗿']);
+      for (const k of Object.keys(E.DATA)) D[k] = E.DATA[k];
+      window.OCEAN_SINK.poserBoxesKg(E.puits.ocean); window.LAND_SINK.poser(E.puits.terre);
+      const pts = [];
+      while (window.CLICS.prochaineAction() !== null) {
+        const t0 = D['📜']['⏳'], r = window.CLICS.jouer(bouton);
+        const dt = D['📜']['⏳'] - t0;
+        window.__PROG__ = 'scénario ' + bouton + ' ' + Math.round(D['📜']['⏳'] * 1e6 + 2000);
+        await api.run({ epochId: D['📜']['🗿'], animEnabled:true, precisionK: 0 });
+        const p = window.HISTOIRE.pointModele('📱 ' + bouton + ' ('+(+D['📜']['⏳'].toFixed(4))+' Ma écoulés)', bouton, dt, 'clic');
+        p.scenario = bouton;
+        pts.push(p);
+      }
+      scenarios[bouton] = pts;
+    }
+  }
+  window.__COURBE__ = { mode: MODE, scenarios, bary: JSON.parse(JSON.stringify(D['🎚️'].baryByGroup)), points: window.__PASSAGES__ };
   window.__PROG__='done';
 } catch(e){ window.__ERR__=String(e&&e.stack||e); window.__PROG__='error'; } })(); 'x'

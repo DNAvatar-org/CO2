@@ -152,6 +152,10 @@
 .flux-diagram .organigram-buttons .organigram-logo:not(img) {
     animation: event-logo-pulse 1.6s ease-in-out infinite;
 }
+/* Boutons de scénario de 📱 : le glow pulse à la couleur de la courbe d'Histoire (--pulse-rgb posée par events.js depuis SCENARIOS_FUTUR.BOUTONS[…].COULEUR). */
+#flux-diagram #timeline-events-logos .organigram-logo[data-scenario]:not(img) {
+    animation-name: event-logo-pulse-couleur;
+}
 #flux-diagram #timeline-events-logos img.organigram-logo,
 #flux-diagram #plot-anim-toggle img.organigram-logo,
 .flux-diagram .organigram-buttons img.organigram-logo {

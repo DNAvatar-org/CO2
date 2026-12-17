@@ -5,10 +5,28 @@
 window.HISTOIRE = window.HISTOIRE || {};
 window.HISTOIRE.modeleFrise = {
  "mode": "frise",
+ "scenarios": {},
  "bary": {
-  "FROID": 30,
-  "CHAUD": 55,
-  "SUBTIL": 80
+  "CDNC_OCEAN_CM3": 0,
+  "R_EFF_PLUIE": 97,
+  "LWP_MER": 42.8,
+  "H_CATABATIQUE_M": 51.2,
+  "VENT_FOND_N_M_S": 51.2,
+  "H2O_SURFACE_RH_01": 3.8,
+  "SULFATE_CCN_EXPONENT": 62.3,
+  "F_ADIABATIQUE_CONTINENT": 87.9,
+  "R_EFF_GLACE": 97.2,
+  "T_ENCLUME": 3.1,
+  "F_POLAIRE_MER": 60.4,
+  "K_MER": 57.6,
+  "🪩🍰🌳": 82,
+  "🪩🍰🌍": 40.8,
+  "🪩🍰❄️": 62.6,
+  "🪩🍰🌳❄️": 0.6,
+  "LAMBDA_HUMIDE": 2.6,
+  "SIGMA_INTERFACE": 2.3,
+  "LAT_BAROCLINE_DEG": 11.8,
+  "MW_P_RESIDU": 4.7
  },
  "points": [
   {
@@ -50,7 +68,7 @@ window.HISTOIRE.modeleFrise = {
    "ep": "🔥",
    "T": 2550,
    "albedo": 0.4628,
-   "eds": 0.8782,
+   "eds": 0.8783,
    "nuages": [
     0.487,
     0.46
@@ -66,9 +84,9 @@ window.HISTOIRE.modeleFrise = {
    "ppm": 296103.1,
    "emis": 0,
    "Tint": 2550,
-   "geo": 438300,
+   "geo": 438100,
    "ocean": 0,
-   "TW": 232443846.22,
+   "TW": 232339085.27,
    "solidif": null,
    "t": 4510000000,
    "st": "converged"
@@ -79,19 +97,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🦠",
-   "T": 12.25,
-   "albedo": 0.2932,
-   "eds": 0.5269,
+   "T": 11.99,
+   "albedo": 0.293,
+   "eds": 0.5249,
    "nuages": [
-    0.658,
+    0.659,
     0.38
    ],
    "glace": [
-    0.011,
+    0.012,
     0.7
    ],
-   "h2o": 11800,
-   "ch4": 5730,
+   "h2o": 11040,
+   "ch4": 5731,
    "n2o": 0,
    "o3": 89,
    "ppm": 104641.3,
@@ -100,7 +118,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.1329,
    "ocean": 0,
    "TW": 67.85,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 4031000000,
    "st": "converged"
   },
@@ -110,19 +128,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🪸",
-   "T": 18.86,
-   "albedo": 0.2846,
-   "eds": 0.515,
+   "T": 18.79,
+   "albedo": 0.2816,
+   "eds": 0.5124,
    "nuages": [
-    0.651,
+    0.65,
     0.36
    ],
    "glace": [
-    0.014,
+    0.015,
     0.7
    ],
-   "h2o": 18320,
-   "ch4": 222.1,
+   "h2o": 17370,
+   "ch4": 222.2,
    "n2o": 271.2,
    "o3": 131,
    "ppm": 92631,
@@ -131,7 +149,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.09987,
    "ocean": 0,
    "TW": 50.95,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 2500000000,
    "st": "converged"
   },
@@ -141,19 +159,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "hysteresis 1a",
-   "T": 13.08,
-   "albedo": 0.3065,
-   "eds": 0.4162,
+   "T": 12.47,
+   "albedo": 0.3056,
+   "eds": 0.4103,
    "nuages": [
-    0.657,
+    0.658,
     0.39
    ],
    "glace": [
-    0.102,
+    0.109,
     0.7
    ],
-   "h2o": 14600,
-   "ch4": 30.23,
+   "h2o": 13360,
+   "ch4": 30.24,
    "n2o": 271.2,
    "o3": 130,
    "ppm": 4237.5,
@@ -162,7 +180,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.06203,
    "ocean": 0,
    "TW": 31.61,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 720000000,
    "st": "converged"
   },
@@ -172,9 +190,9 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "⛄",
-   "T": -49.72,
-   "albedo": 0.6255,
-   "eds": 0.1507,
+   "T": -48.58,
+   "albedo": 0.6188,
+   "eds": 0.153,
    "nuages": [
     0.656,
     0.6
@@ -183,7 +201,7 @@ window.HISTOIRE.modeleFrise = {
     0.838,
     0.7
    ],
-   "h2o": 39.92,
+   "h2o": 43.68,
    "ch4": 30.39,
    "n2o": 271.2,
    "o3": 129,
@@ -193,7 +211,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.06199,
    "ocean": 0,
    "TW": 31.59,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 717000000,
    "st": "converged"
   },
@@ -203,19 +221,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "hysteresis 1b",
-   "T": 36.34,
-   "albedo": 0.2654,
-   "eds": 0.5454,
+   "T": 36.76,
+   "albedo": 0.2627,
+   "eds": 0.5461,
    "nuages": [
-    0.651,
+    0.65,
     0.33
    ],
    "glace": [
     0,
     0.48
    ],
-   "h2o": 49480,
-   "ch4": 95.7,
+   "h2o": 48200,
+   "ch4": 95.74,
    "n2o": 271.2,
    "o3": 131,
    "ppm": 97583,
@@ -224,7 +242,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.06117,
    "ocean": 0,
    "TW": 31.17,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 659000000,
    "st": "converged"
   },
@@ -234,9 +252,9 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🏂",
-   "T": -35.08,
-   "albedo": 0.548,
-   "eds": 0.2,
+   "T": -34.42,
+   "albedo": 0.542,
+   "eds": 0.198,
    "nuages": [
     0.656,
     0.45
@@ -245,7 +263,7 @@ window.HISTOIRE.modeleFrise = {
     0.834,
     0.7
    ],
-   "h2o": 217.4,
+   "h2o": 222.1,
    "ch4": 5.039,
    "n2o": 271.2,
    "o3": 129,
@@ -255,7 +273,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.06089,
    "ocean": 0,
    "TW": 31.03,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 639000000,
    "st": "converged"
   },
@@ -265,19 +283,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "hysteresis 1c",
-   "T": 36.42,
-   "albedo": 0.2653,
-   "eds": 0.5447,
+   "T": 36.77,
+   "albedo": 0.2627,
+   "eds": 0.5453,
    "nuages": [
-    0.651,
+    0.65,
     0.33
    ],
    "glace": [
     0,
     0.48
    ],
-   "h2o": 49830,
-   "ch4": 93.79,
+   "h2o": 48390,
+   "ch4": 93.84,
    "n2o": 271.2,
    "o3": 131,
    "ppm": 95649.4,
@@ -286,7 +304,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.06084,
    "ocean": 0,
    "TW": 31,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 635200000,
    "st": "converged"
   },
@@ -296,19 +314,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🪼",
-   "T": 15.66,
-   "albedo": 0.2913,
-   "eds": 0.416,
+   "T": 14.62,
+   "albedo": 0.2929,
+   "eds": 0.4089,
    "nuages": [
-    0.653,
+    0.654,
     0.38
    ],
    "glace": [
-    0.078,
+    0.088,
     0.7
    ],
-   "h2o": 16000,
-   "ch4": 0.7012,
+   "h2o": 14250,
+   "ch4": 0.7016,
    "n2o": 271.2,
    "o3": 232,
    "ppm": 3908.5,
@@ -317,7 +335,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05954,
    "ocean": 0,
    "TW": 30.34,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 538800000,
    "st": "converged"
   },
@@ -327,19 +345,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🍄",
-   "T": 17.78,
-   "albedo": 0.2855,
-   "eds": 0.4219,
+   "T": 16.74,
+   "albedo": 0.2864,
+   "eds": 0.4144,
    "nuages": [
-    0.65,
+    0.651,
     0.37
    ],
    "glace": [
-    0.078,
+    0.085,
     0.7
    ],
-   "h2o": 15050,
-   "ch4": 3.594,
+   "h2o": 13420,
+   "ch4": 3.596,
    "n2o": 271.2,
    "o3": 302,
    "ppm": 1428.2,
@@ -348,7 +366,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05799,
    "ocean": 0,
    "TW": 29.55,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 419200000,
    "st": "converged"
   },
@@ -358,19 +376,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "💀",
-   "T": 15.72,
-   "albedo": 0.2972,
-   "eds": 0.4069,
+   "T": 14.99,
+   "albedo": 0.295,
+   "eds": 0.399,
    "nuages": [
-    0.653,
+    0.654,
     0.37
    ],
    "glace": [
-    0.116,
+    0.122,
     0.7
    ],
-   "h2o": 12870,
-   "ch4": 3.015,
+   "h2o": 11690,
+   "ch4": 3.016,
    "n2o": 271.2,
    "o3": 309,
    "ppm": 724.8,
@@ -379,7 +397,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05595,
    "ocean": 0,
    "TW": 28.51,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 252200000,
    "st": "converged"
   },
@@ -389,19 +407,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🦕",
-   "T": 15.65,
-   "albedo": 0.2974,
-   "eds": 0.4064,
+   "T": 14.95,
+   "albedo": 0.2951,
+   "eds": 0.3986,
    "nuages": [
-    0.653,
+    0.654,
     0.37
    ],
    "glace": [
-    0.116,
+    0.123,
     0.7
    ],
-   "h2o": 12810,
-   "ch4": 2.994,
+   "h2o": 11660,
+   "ch4": 2.995,
    "n2o": 271.2,
    "o3": 309,
    "ppm": 714.4,
@@ -410,7 +428,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05594,
    "ocean": 0,
    "TW": 28.5,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 251902000,
    "st": "converged"
   },
@@ -420,19 +438,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🦤",
-   "T": 20.36,
-   "albedo": 0.2797,
-   "eds": 0.4205,
+   "T": 20.11,
+   "albedo": 0.2757,
+   "eds": 0.4154,
    "nuages": [
     0.651,
     0.35
    ],
    "glace": [
-    0.052,
+    0.053,
     0.7
    ],
-   "h2o": 17900,
-   "ch4": 3.227,
+   "h2o": 16790,
+   "ch4": 3.228,
    "n2o": 271.2,
    "o3": 299,
    "ppm": 875.9,
@@ -441,7 +459,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05382,
    "ocean": 0,
    "TW": 27.42,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 66000000,
    "st": "converged"
   },
@@ -451,19 +469,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🐊",
-   "T": 23.99,
-   "albedo": 0.2731,
-   "eds": 0.443,
+   "T": 23.89,
+   "albedo": 0.2693,
+   "eds": 0.439,
    "nuages": [
-    0.651,
+    0.65,
     0.34
    ],
    "glace": [
-    0.034,
+    0.036,
     0.7
    ],
-   "h2o": 22240,
-   "ch4": 3.581,
+   "h2o": 21050,
+   "ch4": 3.583,
    "n2o": 271.2,
    "o3": 299,
    "ppm": 2015,
@@ -471,8 +489,8 @@ window.HISTOIRE.modeleFrise = {
    "Tint": 1261.4,
    "geo": 0.05371,
    "ocean": 0,
-   "TW": 27.37,
-   "solidif": 4509705049,
+   "TW": 27.36,
+   "solidif": 4509700000,
    "t": 56000000,
    "st": "converged"
   },
@@ -482,19 +500,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "hysteresis 2",
-   "T": 17.52,
-   "albedo": 0.2936,
-   "eds": 0.4076,
+   "T": 17.49,
+   "albedo": 0.2879,
+   "eds": 0.4025,
    "nuages": [
     0.651,
     0.37
    ],
    "glace": [
-    0.083,
+    0.084,
     0.7
    ],
-   "h2o": 15030,
-   "ch4": 2.795,
+   "h2o": 14280,
+   "ch4": 2.796,
    "n2o": 271.2,
    "o3": 299,
    "ppm": 653.8,
@@ -503,7 +521,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05348,
    "ocean": 0,
    "TW": 27.24,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 34400000,
    "st": "converged"
   },
@@ -513,19 +531,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🏔",
-   "T": 18.27,
-   "albedo": 0.2917,
-   "eds": 0.4118,
+   "T": 18.32,
+   "albedo": 0.2859,
+   "eds": 0.4071,
    "nuages": [
     0.651,
-    0.37
+    0.36
    ],
    "glace": [
     0.075,
     0.7
    ],
-   "h2o": 15750,
-   "ch4": 2.962,
+   "h2o": 15030,
+   "ch4": 2.963,
    "n2o": 271.2,
    "o3": 299,
    "ppm": 731.7,
@@ -534,7 +552,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05347,
    "ocean": 0,
    "TW": 27.24,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 33900000,
    "st": "converged"
   },
@@ -544,19 +562,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🦣",
-   "T": 13.68,
-   "albedo": 0.3033,
-   "eds": 0.3819,
+   "T": 13.23,
+   "albedo": 0.2997,
+   "eds": 0.3745,
    "nuages": [
-    0.656,
-    0.39
+    0.657,
+    0.38
    ],
    "glace": [
-    0.107,
+    0.11,
     0.7
    ],
-   "h2o": 11780,
-   "ch4": 0.6919,
+   "h2o": 10890,
+   "ch4": 0.6921,
    "n2o": 271.2,
    "o3": 298,
    "ppm": 281.7,
@@ -565,7 +583,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05313,
    "ocean": 0,
    "TW": 27.07,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 2580000,
    "st": "converged"
   },
@@ -575,19 +593,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🛖",
-   "T": 12.87,
-   "albedo": 0.3066,
-   "eds": 0.3779,
+   "T": 12.26,
+   "albedo": 0.3039,
+   "eds": 0.3699,
    "nuages": [
-    0.657,
+    0.658,
     0.39
    ],
    "glace": [
-    0.114,
+    0.12,
     0.7
    ],
-   "h2o": 11180,
-   "ch4": 0.5816,
+   "h2o": 10230,
+   "ch4": 0.5818,
    "n2o": 246.8,
    "o3": 298,
    "ppm": 256.3,
@@ -596,7 +614,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05311,
    "ocean": 0,
    "TW": 27.06,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 11725,
    "st": "converged"
   },
@@ -606,19 +624,19 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "🚂",
-   "T": 13.58,
-   "albedo": 0.3039,
-   "eds": 0.3814,
+   "T": 12.78,
+   "albedo": 0.302,
+   "eds": 0.3728,
    "nuages": [
-    0.656,
-    0.39
+    0.657,
+    0.38
    ],
    "glace": [
-    0.108,
+    0.117,
     0.7
    ],
-   "h2o": 11710,
-   "ch4": 0.7022,
+   "h2o": 10580,
+   "ch4": 0.7025,
    "n2o": 271.2,
    "o3": 298,
    "ppm": 276.8,
@@ -627,7 +645,7 @@ window.HISTOIRE.modeleFrise = {
    "geo": 0.05311,
    "ocean": 0,
    "TW": 27.06,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 275,
    "st": "converged"
   },
@@ -637,31 +655,31 @@ window.HISTOIRE.modeleFrise = {
    "dt": null,
    "mode": "frise",
    "ep": "📱",
-   "T": 14.36,
-   "albedo": 0.3057,
-   "eds": 0.391,
+   "T": 13.79,
+   "albedo": 0.3025,
+   "eds": 0.3836,
    "nuages": [
-    0.655,
+    0.656,
     0.39
    ],
    "glace": [
-    0.102,
+    0.108,
     0.7
    ],
-   "h2o": 12310,
-   "ch4": 1.733,
+   "h2o": 11290,
+   "ch4": 1.734,
    "n2o": 316,
    "o3": 291,
    "ppm": 369.9,
    "emis": 0,
    "Tint": 1259.6,
    "geo": 0.05311,
-   "ocean": -0.5106,
+   "ocean": -0.6107,
    "TW": 27.06,
-   "solidif": 4509705049,
+   "solidif": 4509700000,
    "t": 25,
    "st": "converged"
   }
  ],
- "genere": "2026-12-16"
+ "genere": "2026-12-17"
 };
