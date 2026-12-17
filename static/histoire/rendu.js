@@ -4,6 +4,7 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.22.0 — cinquième scénario, SSP4-6.0 (🏚️).
 // Version 1.21.0 — nom de chaque scénario (SSP1-2.6…) sous le bout de sa branche en 2300, à sa couleur.
 // Version 1.20.0 — suite de l'orange après 2025 par les quatre boutons (🌐 vert, 🌈 orange, ⛽ rouge, 🛢 violet) ; mesures de la session en cyan.
 // Version 1.19.0
@@ -16,7 +17,7 @@
 (function () {
     'use strict';
     const H = window.HISTOIRE;
-    const B = window.SCENARIOS_FUTUR.BOUTONS;   // les quatre boutons de 📱 après 2025 : NOM, MODELE, COULEUR (API_BILAN/config/scenarios_futur.js)
+    const B = window.SCENARIOS_FUTUR.BOUTONS;   // les cinq boutons de 📱 après 2025 : NOM, MODELE, COULEUR (API_BILAN/config/scenarios_futur.js)
     const COUL = { lit: '#66fcf1', litBande: 'rgba(102, 252, 241, 0.15)', litBandeTexte: 'rgba(102, 252, 241, 0.55)', mod: B['🌈'].COULEUR, frise: '#d980fa', scen: '#66fcf1', glace: 'rgba(160, 200, 255, 0.45)',
                    grille: 'rgba(69, 162, 158, 0.15)', texte: 'rgba(69, 162, 158, 0.6)',
                    insol: 'rgba(241, 196, 15, 0.3)', insolAxe: 'rgba(241, 196, 15, 0.5)' };   // insolation : en retrait derrière les courbes
@@ -28,7 +29,7 @@
     // [couleur, symbole, texte, fond] : fond = la bande d'incertitude sous le symbole, comme sous le centre de la cyan
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
         [COUL.mod, '—', 'en continu'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.frise, '- -', 'par époque'],
-        [COUL.scen, '—', 'mesures de la session'], [B['🌐'].COULEUR, '—', '🌐'], [B['🌈'].COULEUR, '—', '🌈'], [B['⛽'].COULEUR, '—', '⛽'], [B['🛢'].COULEUR, '—', '🛢'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)']].map(
+        [COUL.scen, '—', 'mesures de la session'], [B['🌐'].COULEUR, '—', '🌐'], [B['🌈'].COULEUR, '—', '🌈'], [B['🏚️'].COULEUR, '—', '🏚️'], [B['⛽'].COULEUR, '—', '⛽'], [B['🛢'].COULEUR, '—', '🛢'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)']].map(
         ([couleur, symbole, texte, fond]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond }));
     const LEG_ECART = 24;   // px entre deux entrées de la légende
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel
@@ -300,7 +301,7 @@
         // par-dessus les deux.
         H.dessinerCritere(ctx, px, py, zones);   // clics hors de la bande du critère (rendu_critere.js), sous l'orange : son survol reste au centre
         courbe(ctx, H.modele, COUL.mod, []);   // chaîne de clics : chaque calcul part de l'état du précédent
-        // Les quatre boutons de 📱 après 2025 (⛽ = la suite de l'orange) : branches de l'état de 2025 (courbe_modele.py clics), raccordées au point de 2025.
+        // Les cinq boutons de 📱 après 2025 : branches de l'état de 2025 (courbe_modele.py clics), raccordées au point de 2025.
         const depart = H.modele.points.find(p => p.t === 0);
         Object.keys(B).forEach((b) => courbe(ctx, { points: [depart].concat(H.modele.scenarios[b]) }, B[b].COULEUR, []));
         // Nom du scénario sous le bout de sa branche (2300), à sa couleur, aligné à droite sur ce bout.

@@ -50,7 +50,7 @@ window.__PROG__='start'; window.__COURBE__=null; window.__ERR__=null;
         note(r.passage !== null ? depuis+' →'+key+' '+r.passage : depuis+' '+key+' ('+(+D['📜']['⏳'].toFixed(4))+' Ma écoulés)', key, dt);
     }
   }
-  // Suite de 📱 après 2025 (mode clics) : les quatre boutons de scénario, onze tranches de 25 ans jusqu'à 2300, chacun repris
+  // Suite de 📱 après 2025 (mode clics) : les boutons de scénario, onze tranches de 25 ans jusqu'à 2300, chacun repris
   // de l'état de 2025 (⛽ = la suite de l'orange) (DATA + puits, comme sauver_etats.js / reprendre_tpl.js).
   const scenarios = {};
   if (MODE === 'clics') {
