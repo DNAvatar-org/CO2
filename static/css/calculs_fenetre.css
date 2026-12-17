@@ -1,0 +1,29 @@
+/* File: CO2/static/css/calculs_fenetre.css
+   Desc: Fenêtre Calculs (static/ui/calculs_fenetre.js) : à part des autres, à gauche du panneau ISS, ouverte avec elles ; son
+         titre à gauche de Spectrale, séparé par un trait.
+   Version 1.0.0
+   Date: 2026-12-17
+   Copyright 2026 DNAvatar.org - Arnaud Maignan */
+
+.fenetre-tete[data-calculs] { padding-right: 18px; border-right: 1px solid rgba(255, 255, 255, 0.25); }
+#calculs-panel { display: none; }
+body.terre-iss #calculs-panel.ouverte {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    z-index: 961;
+    box-sizing: border-box;
+    padding: 10px 0 0;
+    background: rgba(13, 17, 26, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    animation: fenetre-entree 0.4s ease;
+}
+#calculs-contenu { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 16px 12px; font-size: 12px; color: #999; }
+#calculs-contenu .jv-tete { height: 20px; margin: 0 0 6px; }
+#calculs-contenu h3 { font-size: 13px; color: #ddd; margin: 14px 0 4px; }
+.cv-note { width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.06); color: #ddd; border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px; font-size: 11px; padding: 1px 4px; }
+.cv-garder, .cv-rappeler, .cv-oublier { background: rgba(255, 255, 255, 0.07); color: #ddd; border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px; cursor: pointer; font-size: 11px; margin-left: 4px; }
+.cv-garder:hover, .cv-rappeler:hover, .cv-oublier:hover { background: rgba(255, 255, 255, 0.14); }

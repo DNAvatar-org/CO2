@@ -1,5 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
+// Version 1.9.0 — fenêtre Calculs.
 // Version 1.8.0 — matrice de sensibilité et calage CERES (fenêtre Tuning).
 // Version 1.7.0 — onglet et fenêtre Tuning (jauges du moteur).
 // Version 1.6.2
@@ -58,6 +59,7 @@
             'static/ui/onglets_graphe.js',
             'static/ui/fenetres.js',       // fenêtres de l'onglet ISS (Spectrale, Histoire, Tuning, Bench, Science, Milankovitch)
             'static/ui/tuning_fenetre.js', // fenêtre Tuning : les jauges du moteur
+            'static/ui/calculs_fenetre.js', // fenêtre Calculs : compensation, réglages gardés, résultats 🧮 / 📡
             'static/ui/bench_pilote.js',   // window.BENCH : lu sans test par sync_panels (runComputeInParent)
             'static/debug.js'
         ],
@@ -68,6 +70,7 @@
             '../API_BILAN/config/matrice_sensibilite.js',   // matrice de sensibilité des jauges (engendrée, scripts/reglage)
             '../API_BILAN/demo/js/calage_ceres.js',   // calage 📡 des jauges sur CERES
             '../API_BILAN/demo/js/acp_jauges.js',   // ACP 🧮 des essais de jauges
+            '../API_BILAN/demo/js/calculs_vue.js',  // vue des calculs (fenêtre Calculs)
             '../API_BILAN/demo/js/jauges_vue.js',   // vue des jauges (fenêtre Tuning)
             'organigramme/configOrganigramme.js',
             'static/event_bus.js',
@@ -284,6 +287,7 @@
         window.API_ONGLETS.registerTab({ id: 'visu', buttonId: 'tab-visu', panelId: 'visu-panel', onShow: onShowVisu });
         window.API_ONGLETS.registerTab({ id: 'scie', buttonId: 'tab-scie', panelId: 'scie-panel', onShow: onShowScie });
         window.API_ONGLETS.registerTab({ id: 'tuning', buttonId: 'tab-tuning', panelId: 'tuning-panel', onShow: onShowBench });
+        window.CALCULS_FENETRE.monter();
         window.TUNING_FENETRE.monter();
         window.API_ONGLETS.registerTab({ id: 'bench', buttonId: 'tab-bench', panelId: 'bench-panel', onShow: onShowBench });
         window.API_ONGLETS.registerTab({ id: 'milankovitch', buttonId: 'tab-milankovitch', panelId: 'milankovitch-panel', onShow: onShowMilankovitch });

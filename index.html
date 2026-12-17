@@ -78,6 +78,7 @@
     <link rel="stylesheet" href="static/css/journal_calcul.css">
     <link rel="stylesheet" href="../API_BILAN/demo/css/jauges_vue.css">
     <link rel="stylesheet" href="static/css/tuning_fenetre.css">
+    <link rel="stylesheet" href="static/css/calculs_fenetre.css">
     <script>
         (function () {
             var host = window.location.hostname || '';
@@ -116,6 +117,9 @@
     <div id="scie-panel" class="tab-panel onglet-graphe"><p style="padding:20px;color:#888;">Chargement…</p></div>
     <!-- Tuning : les jauges du moteur, une par paramètre (static/ui/tuning_fenetre.js, API_BILAN/demo/js/jauges_vue.js). -->
     <div id="tuning-panel" class="tab-panel onglet-graphe"><div id="tuning-jauges"></div></div>
+    <!-- Calculs : compensation du réglage face à CERES, réglages gardés, résultats 🧮 / 📡 (static/ui/calculs_fenetre.js) ; à part,
+         ouverte avec les autres fenêtres. -->
+    <div id="calculs-panel"><div id="calculs-contenu"></div></div>
     <div id="bench-panel" class="tab-panel onglet-graphe"><p style="padding:20px;color:#888;">Chargement…</p></div>
     <!-- Onglet Hystérésis retiré du rendu le 2026-09-19 : le calage 1a/⛄/1b est figé, la page
          html/hysteresis_compute.html reste au dépôt comme filet en cas de régression. -->
@@ -139,6 +143,7 @@
          réservée) ; une seule dépliée, sous la rangée (static/ui/fenetres.js, static/css/index-shell.css). Hors des panneaux :
          par-dessus la fenêtre dépliée. -->
     <div id="fenetres-titres" class="fenetres-titres">
+        <div class="fenetre-tete" data-calculs onclick="window.CALCULS_FENETRE.basculer()"><span>Calculs</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="visu" onclick="window.FENETRES.basculer('visu')"><span>Spectrale</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="histoire" onclick="window.FENETRES.basculer('histoire')"><span>Histoire</span><button type="button"></button></div>
         <div class="fenetre-tete" data-fenetre="tuning" onclick="window.FENETRES.basculer('tuning')"><span>Tuning</span><button type="button"></button></div>
