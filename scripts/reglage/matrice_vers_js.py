@@ -31,7 +31,7 @@ open(out, 'w', encoding='utf-8').write(
     '// Desc: Matrice de sensibilité des jauges, ENGENDRÉE par CO2/scripts/reglage/matrice_vers_js.py depuis la sonde\n'
     '//       CO2/scripts/bench_headless/sondes/matrice_jauges.js : 📱 épinglé à la température mesurée de 2000, réfléchi (sw) et\n'
     '//       infrarouge (olr), tous ciels et ciel clair, par zone [W/m²] ; ref = jauges du dépôt, y0 / y100 = une jauge à 0 % / 100 %.\n'
-    '//       Lue par le calage 📡 de la fenêtre Tuning (demo/js/calage_ceres.js). Ne pas éditer à la main : relancer la sonde.\n'
+    '//       Lue par 📡 calage et 🧮 ACP (fenêtre Tuning). Ne pas éditer à la main. Recalcul (≈ 14 min) : vérification finale avant une publication, pas à chaque changement du moteur.\n'
     '// Version 1.0.0\n// Date: ' + M['date'] + '\n// Copyright 2026 DNAvatar.org - Arnaud Maignan\n'
     'window.MATRICE_SENSIBILITE = ' + json.dumps(M, ensure_ascii=False, indent=1) + ';\n')
 print(out, len(y0), 'jauges', len(grandeurs), 'grandeurs, moteur', moteur)
