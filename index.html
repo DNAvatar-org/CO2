@@ -120,9 +120,11 @@
     <!-- Calculs, à part des autres fenêtres : les étapes de chaque calcul en arbre (static/ui/journal_calcul.js), puis le réglage
          face à CERES, les réglages gardés et les résultats 🧮 / 📡 (static/ui/calculs_fenetre.js). -->
     <div id="calculs-panel">
-        <div class="calculs-tete"><span class="jv-titre">⏳ Étapes des calculs</span></div>
-        <div id="journal-calcul-liste" class="journal-calcul-liste">
-            <div class="journal-calcul-vide">Aucun calcul pour l'instant.</div>
+        <div id="calculs-etapes">
+            <div class="calculs-tete"><button type="button" class="calculs-plie" data-cible="calculs-etapes" title="Fermer / ouvrir les étapes">−</button><span class="jv-titre">⏳ Étapes des calculs</span></div>
+            <div id="journal-calcul-liste" class="journal-calcul-liste">
+                <div class="journal-calcul-vide">Aucun calcul pour l'instant.</div>
+            </div>
         </div>
         <div id="calculs-contenu"></div>
     </div>

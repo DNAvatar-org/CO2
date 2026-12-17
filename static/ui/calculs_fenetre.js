@@ -3,6 +3,7 @@
 //       des titres, son titre à gauche de Spectrale derrière un trait. En tête les étapes de chaque calcul (static/ui/journal_calcul.js,
 //       qui l'ouvre au début d'un calcul et la referme à sa fin, ou à un clic sur son titre), puis le réglage face à CERES, les
 //       réglages gardés et les résultats 🧮 / 📡 (API_BILAN/demo/js/calculs_vue.js).
+// Version 1.3.0 — étapes et réglage CERES fermables chacun par un bouton −/+.
 // Version 1.2.0 — les étapes du journal du moteur (la trace de Science retirée) ; ouverture par journal_calcul.js.
 // Date: 2026-12-17
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -30,6 +31,13 @@
             window.CALCULS_VUE.monter(contenu(), function (bary) {
                 window.applyTuningFromScie({ baryByGroup: bary, run: false });
                 window.JAUGES_VUE.rafraichir(document.getElementById('tuning-jauges'));
+            });
+            const tete = contenu().querySelector('.jv-tete');
+            tete.insertAdjacentHTML('afterbegin', '<button type="button" class="calculs-plie" data-cible="calculs-contenu" title="Fermer / ouvrir le réglage face à CERES">−</button>');
+            panneau().addEventListener('click', function (e) {
+                if (!e.target.classList.contains('calculs-plie')) return;
+                const ferme = document.getElementById(e.target.dataset.cible).classList.toggle('fermee');
+                e.target.textContent = ferme ? '+' : '−';
             });
             window.addEventListener('resize', function () { if (ouverte()) poser(); });
         },
