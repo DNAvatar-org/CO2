@@ -5,7 +5,7 @@
 //       calcul comme une progression gardée (progression.js), puis le clic d'arrivée de la chaîne est joué comme un clic
 //       d'événement (events.js jouerClic : tictime, passage animé dans l'époque). Sans ces fichiers (chaîne pas encore jouée),
 //       le clic ne fait qu'une erreur en console.
-// Version 1.0.0
+// Version 1.1.0 — le clic rejoué garde les jauges de l'écran.
 // Date: [December 18, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.ORANGE_REJOUER = (function () {
@@ -13,11 +13,14 @@ window.ORANGE_REJOUER = (function () {
     const O = window.ETATS_ORANGE;
     if (O.v !== window.EMBARQUE.etatVersion) console.error('[orange] static/etats_orange/ est de la version ' + O.v + ', le moteur de la ' + window.EMBARQUE.etatVersion + ' : relancer scripts/bench_headless/etats_chaine.py');
 
-    /** L'état d'avant l'arrivée dans ep remis, puis son clic d'arrivée joué. */
+    /** L'état d'avant l'arrivée dans ep remis, les jauges de l'écran gardées (celles de l'état sont celles de la chaîne qui l'a
+     *  engendré), puis son clic d'arrivée joué : la réponse de la chaîne au réglage en cours, sans la rejouer. */
     function jouer(ep) {
-        const G = O.etats[ep];
+        const G = O.etats[ep], jauges = window.DATA['🎚️'];
         console.info('[orange] ' + ep + ' : depuis ' + G.depuis + ', clic ' + G.cle + ' ; la chaîne y arrivait à ' + (G.T - 273.15).toFixed(2) + ' °C');
         window.PROGRESSION.reprendre(G);
+        window.DATA['🎚️'] = jauges;
+        window.TUNING.fillDataTuningFromBary();
         window.jouerClic(G.cle);
     }
 
