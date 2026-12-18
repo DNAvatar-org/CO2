@@ -590,6 +590,86 @@
       "dest": "pages/bilan_radiatif/CO2/static/etats_orange/index.js"
     },
     {
+      "src": "static/etats_orange/01.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/01.js"
+    },
+    {
+      "src": "static/etats_orange/02.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/02.js"
+    },
+    {
+      "src": "static/etats_orange/03.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/03.js"
+    },
+    {
+      "src": "static/etats_orange/04.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/04.js"
+    },
+    {
+      "src": "static/etats_orange/05.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/05.js"
+    },
+    {
+      "src": "static/etats_orange/06.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/06.js"
+    },
+    {
+      "src": "static/etats_orange/07.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/07.js"
+    },
+    {
+      "src": "static/etats_orange/08.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/08.js"
+    },
+    {
+      "src": "static/etats_orange/09.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/09.js"
+    },
+    {
+      "src": "static/etats_orange/10.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/10.js"
+    },
+    {
+      "src": "static/etats_orange/11.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/11.js"
+    },
+    {
+      "src": "static/etats_orange/12.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/12.js"
+    },
+    {
+      "src": "static/etats_orange/13.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/13.js"
+    },
+    {
+      "src": "static/etats_orange/14.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/14.js"
+    },
+    {
+      "src": "static/etats_orange/15.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/15.js"
+    },
+    {
+      "src": "static/etats_orange/16.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/16.js"
+    },
+    {
+      "src": "static/etats_orange/17.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/17.js"
+    },
+    {
+      "src": "static/etats_orange/18.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/18.js"
+    },
+    {
+      "src": "static/etats_orange/19.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/19.js"
+    },
+    {
+      "src": "static/etats_orange/20.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/20.js"
+    },
+    {
       "src": "static/ui/progression.js",
       "dest": "pages/bilan_radiatif/CO2/static/ui/progression.js"
     },
