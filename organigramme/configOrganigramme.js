@@ -1,6 +1,7 @@
 // File: configOrganigramme.js - Configuration du diagramme de flux énergétique
 // Desc: Données de configuration (nœuds et arcs) pour le diagramme de flux énergétique
-// Version 1.1.73
+// Version 1.1.74
+// - v1.1.74: DSCOVR en bas à droite de la Terre (1,07 rad), sans rotation : plus aucun satellite ne tourne.
 // - v1.1.73: l'éventail des gaz descend d'abord — il se rapproche de la Terre (jusqu'au cercle d'atmosphère), puis mord un peu
 //   sur les boutons du bas, avant de se resserrer.
 // - v1.1.72: CERES ne tourne plus (posé à la main) ; seul DSCOVR tourne vers le haut.
@@ -698,7 +699,7 @@ const nodes = [
     },
 
     {//espace2
-     id: 'espace2', bornesPar: [], logo: '', logoScale: 1.2, theta: -2.382, rayonPct: 147, radius: 20, fillColor: 'rgba(255, 255, 255, 0)', strokeColor: '', left: '', right: [], top: '', bottom: '', tooltip: 'DSCOVR au L1', radiation: null, zIndex: 14 
+     id: 'espace2', bornesPar: [], logo: '', logoScale: 1.2, theta: 1.07, rayonPct: 147, radius: 20, fillColor: 'rgba(255, 255, 255, 0)', strokeColor: '', left: '', right: [], top: '', bottom: '', tooltip: 'DSCOVR au L1', radiation: null, zIndex: 14 
     },
     // EDS : angleInit anime l’ouverture masquée 210→340 (secteur visible 150°→20°), pas la direction. Le faisceau vise la Terre (rotation : parametrerParLeRayon).
     {//📛 reemis
@@ -951,27 +952,6 @@ const baryEpochs = {
     // comme les boutons, tous à gauche de la Terre (la page ISS laisse cette place, iss:marges) ; glissés à la souris
     // (zoom_terre.js) ; le Soleil évite le titre, posé par-dessus (bornesPar).
     ['espace1', 'espace2', 'soleil'].forEach((id) => autourDeLaTerre(N[id]));
-    // DSCOVR tourne dans le sens horaire (vers le haut, à gauche de la Terre) de ce qu'il a de place : du plus grand angle
-    // (par demi-degré, 45° au plus) où, sans glisser, il tient dans le cadre et ne touche pas ses obstacles. CERES et le
-    // Soleil gardent leur place.
-    // theta lu = angle posé + rotation ; écrit (glisser, page hôte) = l'angle voulu à l'écran, la rotation retirée.
-    const tientA = (n, a) => {
-        const T = TERRE_ECRAN, c = T.cadre(), e = n.emprise, rho = T.distanceAutour(a, n.rayonPct);
-        const x = T.cx + rho * Math.cos(T.versEcran(a)), y = T.cy + rho * Math.sin(T.versEcran(a));
-        return y - e.h >= c.h && x - e.g >= c.g && x + e.d <= c.d
-            && n.obstacles.every((o) => x + e.d <= o.g || x - e.g >= o.d || y + e.b <= o.h || y - e.h >= o.b);
-    };
-    const PAS_ROTATION = Math.PI / 360, ROTATION_MAX = Math.PI / 4;
-    [['espace2']].forEach((groupe) => {
-        const pose = Object.fromEntries(groupe.map((id) => [id, N[id].theta]));
-        const rotation = () => {
-            let r = 0;
-            while (r + PAS_ROTATION <= ROTATION_MAX && groupe.every((id) => tientA(N[id], pose[id] + r + PAS_ROTATION))) r += PAS_ROTATION;
-            return r;
-        };
-        groupe.forEach((id) => Object.defineProperty(N[id], 'theta', { enumerable: true,
-            get: () => pose[id] + rotation(), set: (v) => { pose[id] = v - rotation(); } }));
-    });
     // L'albédo au pied de la flèche de CERES : son angle, plus l'écart qu'on lui donne (0 ; glissé ou placé par la page
     // hôte : l'angle voulu, CERES retiré).
     const albedoCeres = { ecart: 0 };
