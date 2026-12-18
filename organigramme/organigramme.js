@@ -1,5 +1,6 @@
 // File: organigramme/organigramme.js - Génération automatique du diagramme de flux énergétique
 // Desc: Module JavaScript pour créer automatiquement un diagramme de flux énergétique à partir d'un graphe (nœuds et arcs)
+// Logs: v1.0.137 petit 🎢 à droite de la date de chaque époque (sauf ⚫) : rejoue l'arrivée de l'orange (orange_rejouer.js).
 // Logs: v1.0.136 colonne d'ozone lue dans DATA['🫧']['🛡'].
 // Logs: v1.0.135 boutons CO₂ et CH₄ : leurs parts d'EDS par retrait (🧲📛🏭, 🧲📛🐄), plus le ΔF de Myhre.
 // Logs: v1.0.134 boutons N₂O (ppb) et O₃ (colonne en DU) : leurs parts d'EDS par retrait (🧲📛🍳, 🧲📛🛡).
@@ -4593,6 +4594,17 @@ function generateTimelineFromConfig() {
       const row = createVerticalDateItem(formatDateMa(debut));
       row.classList.add("epoch-row");
       row.appendChild(el);
+      // Le petit 🎢 (sauf ⚫, d'où part la chaîne) : rejoue l'arrivée de la courbe orange dans l'époque, depuis le point
+      // orange d'avant (static/ui/orange_rejouer.js).
+      if (epochId !== "⚫") {
+        const orange = document.createElement("button");
+        orange.type = "button";
+        orange.className = "epoch-orange";
+        orange.textContent = "🎢";
+        orange.addEventListener("click", () => window.ORANGE_REJOUER.rejouer(epochId));
+        addCustomTooltip(orange, "Rejouer l'orange : depuis le point orange d'avant, le clic qui arrive dans " + epochLabel);
+        row.appendChild(orange);
+      }
       epochsContainer.appendChild(row);
     } else {
       // Séparateur explicite (item sans 📅 avec .date)

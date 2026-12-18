@@ -10,10 +10,14 @@
 #       Usage (depuis CO2/scripts/bench_headless) : python3 -I etats_chaine.py [--hote m4]
 #               python3 -I etats_chaine.py --depuis <sortie.json d'un relevé déjà joué>   (réécrit le fichier sans rejouer)
 #       Le relevé brut est gardé dans _sondes/etats_chaine.json (bilan_radiatif/_sondes).
+#       Écrit aussi CO2/static/etats_orange/ : pour chaque époque (sauf ⚫), l'état entier du point orange d'avant son clic
+#       d'arrivée et ce clic (NN.js, chargé au clic), et leur index (index.js, ETAT_VERSION) — le 🎢 de la frise les rejoue
+#       (static/ui/orange_rejouer.js).
+# Version 1.2.0 — états des points orange d'avant chaque arrivée (CO2/static/etats_orange/)
 # Version 1.1.0 — 🚩.🌕 : l'intérieur où la chaîne arrive (le clic frise n'intègre plus l'océan de magma de 🔥)
 # Date: [December 16, 2026]
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
-import argparse, json, os, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.abspath(os.path.join(ICI, '..', '..', '..'))
 SORTIE = os.path.join(RACINE, 'API_BILAN', 'config', 'etats_chaine.js')
@@ -79,3 +83,21 @@ L.append("};")
 open(SORTIE, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 print('✅', os.path.relpath(SORTIE, RACINE), '—', len(R['arrivees']), 'époques, jauges', R['jauges'],
       '; océan profond porté :', ' '.join(E['ep'] for E in R['arrivees'] if E['oceanPorte']))
+
+# Points orange d'avant chaque arrivée : un fichier par époque (chargé à la demande, ~250 Ko chacun), et l'index
+ORANGE = os.path.join(RACINE, 'CO2', 'static', 'etats_orange')
+os.makedirs(ORANGE, exist_ok=True)
+version = int(re.search(r'ETAT_VERSION = (\d+);', open(os.path.join(RACINE, 'CO2', 'static', 'ui', 'embarque.js'), encoding='utf-8').read()).group(1))
+ENTETE = lambda f, d: ["// File: CO2/static/etats_orange/" + f, "// Desc: " + d, "//       Engendré par CO2/scripts/bench_headless/etats_chaine.py — ne pas éditer.",
+                        "// Copyright 2026 DNAvatar.org - Arnaud Maignan"]
+fichiers = {}
+for i, E in enumerate(R['departs']):
+    f = '%02d.js' % (i + 1)
+    fichiers[E['ep']] = f
+    G = {'v': version, 'ep': E['ep'], 'depuis': E['depuis'], 'cle': E['key'], 'T': E['T'],
+         'arrivee': E['etat'], 'calculs': [{'type': 'histoire:calcul', 'depart': True, 'point': E['point']}]}
+    open(os.path.join(ORANGE, f), 'w', encoding='utf-8').write('\n'.join(ENTETE(f, "Point orange d'avant l'arrivée de la chaîne dans " + E['ep'] + " (clic " + E['key'] + " depuis " + E['depuis'] + ").")
+        + ["window.ETATS_ORANGE.etats['%s'] = %s;" % (E['ep'], json.dumps(G, ensure_ascii=False, separators=(',', ':')))]) + '\n')
+open(os.path.join(ORANGE, 'index.js'), 'w', encoding='utf-8').write('\n'.join(ENTETE('index.js', "Index des points orange rejouables (époque → fichier), du moteur ETAT_VERSION " + str(version) + ".")
+    + ["window.ETATS_ORANGE = { v: %d, fichiers: %s, etats: {} };" % (version, json.dumps(fichiers, ensure_ascii=False))]) + '\n')
+print('✅ CO2/static/etats_orange/ —', len(fichiers), 'points orange, ETAT_VERSION', version)

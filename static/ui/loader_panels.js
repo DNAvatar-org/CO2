@@ -1,5 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
+// Version 1.12.0 — etats_orange/index.js et orange_rejouer.js (🎢 de la frise).
 // Version 1.11.0 — etat_2025.js : l'état de 2025 montré à la première visite.
 // Version 1.10.0 — sans calage_ceres.js (📡 CERES remet les jauges par défaut).
 // Version 1.9.0 — fenêtre Calculs.
@@ -106,6 +107,8 @@
             'static/ui/main.js',
             'static/ui/etat_2025.js',      // l'état de 2025 où arrive la chaîne : montré à la première visite, sans calcul
             'static/ui/progression.js',    // la progression gardée au F5 (IndexedDB : etats_gardes.js), et l'état remis sans calcul
+            'static/etats_orange/index.js', // les points orange d'avant chaque arrivée de la chaîne (fichiers chargés au clic)
+            'static/ui/orange_rejouer.js', // le 🎢 de la frise : rejoue l'arrivée de l'orange dans l'époque
             'static/ui/scenario_hote.js'   // page embarquée avec émissions (?emis) : aujourd'hui → 2300, sans frise
         ],
         cacheBust: '',

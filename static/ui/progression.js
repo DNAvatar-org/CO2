@@ -9,6 +9,7 @@
 //       Le curseur de la frise suit 📜 (organigramme/timeline.js updateTimeline). Sans progression gardée (première visite),
 //       c'est l'état de 2025 livré avec la page (etat_2025.js) qui est remis : on arrive en 2025, sans calcul. Page seule : embarquée, l'hôte a son état gardé (embarque.js garderEtat), remis
 //       par poser (scenario_hote.js).
+// Version 1.8.0 — reprendre : un état entier remis (le 🎢 de la frise).
 // Version 1.7.0 — première visite : l'état de 2025 livré avec la page (etat_2025.js), plus le calcul de ⚫ ; la frise ⚫ est
 //                 une progression comme une autre (gardée).
 // Version 1.6.0 — au F5, l'état d'arrivée du dernier calcul remis sans recalcul (plus l'état de départ refait).
@@ -90,6 +91,9 @@ window.PROGRESSION = (function () {
     }
 
     return {
+        /** Un état entier { arrivee: { DATA, puits }, calculs } remis sans calcul, sa courbe verte comprise : le point orange
+         *  d'avant une arrivée de la chaîne, que le 🎢 de la frise rejoue (orange_rejouer.js) */
+        reprendre: remettre,
         /** Un état gardé remis sans calcul, l'interface comme à la fin d'un calcul (afficherCalcul) : l'état de l'hôte
          *  (scenario_hote.js restaurer) */
         poser: function (E) {

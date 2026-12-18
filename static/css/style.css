@@ -1007,6 +1007,15 @@ h1 {
     flex-direction: column;
     gap: 0;
 }
+/* Petit 🎢 (rejouer l'arrivée de l'orange, static/ui/orange_rejouer.js) : à droite de la date, au haut du logo, un quart de
+   sa taille (28 px → 7 px). */
+.epoch-date-item-vertical.epoch-row { position: relative; }
+.epoch-row .epoch-orange {
+    position: absolute; left: calc(50% + 14px); top: 5px;
+    width: 7px; height: 7px; min-width: 0; padding: 0; border: none; background: none;
+    font-size: 7px; line-height: 7px; font-family: var(--font-emoji); opacity: 0.7; cursor: pointer;
+}
+.epoch-row .epoch-orange:hover { opacity: 1; filter: drop-shadow(0 0 2px #ff9f43); }
 .epoch-row .epoch-btn,
 .epoch-row .epoch-text {
     width: 28px;

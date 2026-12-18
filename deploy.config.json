@@ -578,6 +578,14 @@
       "dest": "pages/bilan_radiatif/CO2/static/ui/etat_2025.js"
     },
     {
+      "src": "static/ui/orange_rejouer.js",
+      "dest": "pages/bilan_radiatif/CO2/static/ui/orange_rejouer.js"
+    },
+    {
+      "src": "static/etats_orange/index.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/index.js"
+    },
+    {
       "src": "static/ui/progression.js",
       "dest": "pages/bilan_radiatif/CO2/static/ui/progression.js"
     },
