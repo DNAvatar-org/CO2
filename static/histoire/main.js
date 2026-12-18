@@ -1,5 +1,6 @@
 // File: CO2/static/histoire/main.js
 // Desc: Point d'entrée de CO2/histoire.html : canvas, époques du TIMELINE, redimensionnement, interactions.
+// Version 1.5.0 — histoire:reglage : réglage en cours (📡 / 📐 / null), dont les branches des scénarios sont montrées.
 // Version 1.4.1
 // - v1.4.1: départ au dézoom maximal (H.borner) : la marge vide à droite se voit, la molette y zoome sur 2025.
 // - v1.4.0: histoire:calcul seul message hors run — courbe verte (départ à la frise, prolongée par les tictimes).
@@ -15,6 +16,7 @@
     H.listeEpoques = H.epoques();
     H.scenario = { mode: 'clics', points: [] };   // tes calculs hors run (bench_pilote.js) : frise puis tictimes
     H.dernier = null;                              // le dernier calcul de l'interface (point vert), ou null avant le premier
+    H.reglage = null;                              // réglage en cours de Tuning : '📡', '📐' ou null (histoire:reglage)
     // Période visible (années calendaires) envoyée à la page hôte, qui la passe à la fenêtre Milankovitch
     // (onglets_graphe.js → milankovitch:periode) : au plus un envoi par quart de seconde, le dernier état d'un glisser.
     let vueEnvoyee = '', attente = null;
@@ -64,6 +66,7 @@
         // courbe verte de tes clics (H.scenario) — un clic sur la frise (depart) la fait repartir de lui ; un tictime la
         // prolonge et remplace les points de même date ou plus tardifs (t = années avant L.AN, il décroît vers le futur),
         // pour qu'un pas rejoué reparte de là. Les courbes des runs (orange, violette) n'en reçoivent rien.
+        else if (e.data.type === 'histoire:reglage') H.reglage = e.data.reglage;
         else if (e.data.type === 'histoire:calcul') {
             const p = e.data.point;
             H.dernier = p;
@@ -74,4 +77,5 @@
     });
     H.brancherInteractions(canvas, redessiner);
     resize();
+    window.parent.postMessage({ type: 'histoire:pret' }, '*');   // l'index répond par le réglage en cours (tuning_fenetre.js)
 })();

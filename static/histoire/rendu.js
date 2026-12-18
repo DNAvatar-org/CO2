@@ -4,6 +4,7 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.25.0 — branches des scénarios du réglage en cours (📡 CERES ou 📐 pente minimale), depuis son état de 2025.
 // Version 1.24.0 — bulles du CO₂ émis par clic sur les branches des scénarios après 2025.
 // Version 1.23.0 — légende : l'insolation sur la première ligne, les cinq scénarios sur la leur.
 // Version 1.22.0 — cinquième scénario, SSP4-6.0 (🏚️).
@@ -307,13 +308,14 @@
         // par-dessus les deux.
         H.dessinerCritere(ctx, px, py, zones);   // clics hors de la bande du critère (rendu_critere.js), sous l'orange : son survol reste au centre
         courbe(ctx, H.modele, COUL.mod, []);   // chaîne de clics : chaque calcul part de l'état du précédent
-        // Les cinq boutons de 📱 après 2025 : branches de l'état de 2025 (courbe_modele.py clics), raccordées au point de 2025.
-        const depart = H.modele.points.find(p => p.t === 0);
-        Object.keys(B).forEach((b) => courbe(ctx, { points: [depart].concat(H.modele.scenarios[b]) }, B[b].COULEUR, []));
+        // Les cinq boutons de 📱 après 2025 : branches du réglage en cours de Tuning (📐 pente minimale, sinon 📡 CERES : les
+        // jauges par défaut), chacune partie de l'état de 2025 de ce réglage (scenarios_reglages.js, branches_reglages.py).
+        const R = H.scenariosReglages[H.reglage === '📐' ? '📐' : '📡'], branches = R.scenarios, depart = R.depart;
+        Object.keys(B).forEach((b) => courbe(ctx, { points: [depart].concat(branches[b]) }, B[b].COULEUR, []));
         // Nom du scénario sous le bout de sa branche (2300), à sa couleur, aligné à droite sur ce bout.
         ctx.font = '11px Tahoma'; ctx.textAlign = 'right';
         Object.keys(B).forEach((b) => {
-            const fin = H.modele.scenarios[b][H.modele.scenarios[b].length - 1];
+            const fin = branches[b][branches[b].length - 1];
             ctx.fillStyle = B[b].COULEUR;
             ctx.fillText(B[b].NOM, px(fin.t), py(fin.T) + 14);
         });
@@ -332,7 +334,7 @@
         // dès 2000 : événement, CO₂ émis, T° — par-dessus le gros point ; puis les branches des scénarios, là où il reste de la place
         const posees = [];
         etiquettes(ctx, H.scenario, COUL.scen, posees, false);
-        Object.keys(B).forEach((b) => etiquettes(ctx, { points: [depart].concat(H.modele.scenarios[b]) }, B[b].COULEUR, posees, true));
+        Object.keys(B).forEach((b) => etiquettes(ctx, { points: [depart].concat(branches[b]) }, B[b].COULEUR, posees, true));
 
         // Logos : bandeau en haut, au DÉBUT de leur époque (▶ du TIMELINE).
         ctx.textAlign = 'center';

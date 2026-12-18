@@ -1,0 +1,40 @@
+// File: CO2/scripts/bench_headless/branches_reglages.js
+// Desc: Sonde de branches_reglages.py : les cinq branches des scénarios après 2025, à un réglage de jauges donné (📡 CERES ou
+//       📐 pente minimale). Jauges posées (__JAUGES__, null = défaut), clic frise 📱, ⛽ (2000 → 2025, mesuré), puis chaque
+//       bouton repris de cet état de 2025 jusqu'à la borne de la frise (2300), comme courbe_modele.js (mode clics).
+// Version 1.0.0
+// Copyright 2026 DNAvatar.org - Arnaud Maignan
+window.__PROG__='start'; window.__BRANCHES__=null; window.__ERR__=null;
+(async () => { try {
+  const api = window.getBilanRadiatifAPI(function(){}), D = window.DATA, J = __JAUGES__;
+  if (J !== null) window.TUNING.applyTuningPayload({ baryByGroup: J });
+  window.CLICS.frise('📱');
+  window.__PROG__ = 'frise 📱'; await api.run({ epochId: '📱', animEnabled: false, precisionK: 0 });
+  const t0 = D['📜']['⏳'];
+  window.CLICS.jouer('⛽');
+  window.__PROG__ = '⛽ 2000 → 2025'; await api.run({ epochId: '📱', animEnabled: true, precisionK: 0 });
+  const depart = window.HISTOIRE.pointModele('📱 ⛽ (' + (+D['📜']['⏳'].toFixed(4)) + ' Ma écoulés)', '⛽', D['📜']['⏳'] - t0, 'clic');
+  const enc=(v)=>JSON.stringify(v,(k,x)=>ArrayBuffer.isView(x)?{__ta:x.constructor.name,v:Array.from(x)}:(typeof x==='number'&&!Number.isFinite(x)?{__n:String(x)}:x));
+  const dec=(s)=>JSON.parse(s,(k,x)=>x&&typeof x==='object'&&x.__ta?new window[x.__ta](x.v):(x&&typeof x==='object'&&'__n' in x?Number(x.__n):x));
+  const etat = enc({ DATA: D, puits: { ocean: window.OCEAN_SINK.boxesKg(), terre: window.LAND_SINK.etat() } });
+  const scenarios = {};
+  for (const bouton of Object.keys(window.SCENARIOS_FUTUR.BOUTONS)) {
+    const E = dec(etat);
+    window.CLICS.frise(E.DATA['📜']['🗿']);
+    for (const k of Object.keys(E.DATA)) D[k] = E.DATA[k];
+    window.OCEAN_SINK.poserBoxesKg(E.puits.ocean); window.LAND_SINK.poser(E.puits.terre);
+    const pts = [];
+    while (window.CLICS.prochaineAction() !== null) {
+      const a = D['📜']['⏳']; window.CLICS.jouer(bouton);
+      const dt = D['📜']['⏳'] - a;
+      window.__PROG__ = 'scénario ' + bouton + ' ' + Math.round(D['📜']['⏳'] * 1e6 + 2000);
+      await api.run({ epochId: D['📜']['🗿'], animEnabled: true, precisionK: 0 });
+      const p = window.HISTOIRE.pointModele('📱 ' + bouton + ' (' + (+D['📜']['⏳'].toFixed(4)) + ' Ma écoulés)', bouton, dt, 'clic');
+      p.scenario = bouton;
+      pts.push(p);
+    }
+    scenarios[bouton] = pts;
+  }
+  window.__BRANCHES__ = { bary: JSON.parse(JSON.stringify(D['🎚️'].baryByGroup)), depart: depart, scenarios: scenarios };
+  window.__PROG__ = 'done';
+} catch (e) { window.__ERR__ = String(e && e.stack || e); window.__PROG__ = 'error'; } })(); 'x'
