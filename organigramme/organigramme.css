@@ -1403,7 +1403,7 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
     object-position: center bottom !important;
 }
 
-/* Cinq scénarios (🌐 🌈 🏚️ ⛽ 🛢) : deux rangées, trois puis deux, centrées sous EVENEMENT. Grille de six demi-cases :
+/* Cinq scénarios (🌐 🌈 🏚️ 🧱 🛢) : deux rangées, trois puis deux, centrées sous EVENEMENT. Grille de six demi-cases :
    chaque logo en prend deux, le 4ᵉ commence à la 2ᵉ, la seconde rangée est ainsi décalée d'un demi-logo. Logos de la
    taille de la rangée de quatre (37/65) et collés : la rangée de trois (111 px) tient dans la largeur que l'organigramme
    montre à gauche de son titre ; à 46/65 elle débordait du bord gauche du panneau et coupait 🌐. La grille prend sa

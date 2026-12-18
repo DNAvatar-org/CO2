@@ -7,7 +7,7 @@
 //         · 'clics' : UNE frise (⚫), puis que des clics — l'état arrive d'une époque à l'autre (graine t° continue) ;
 //         · 'frise' : le clic sur la frise de CHAQUE époque du TIMELINE, et rien d'autre (état initial de l'époque : l'arrivée de la chaîne, API_BILAN/config/etats_chaine.js).
 //       Écrit window.__COURBE__ (points dans l'ordre chronologique). Lancé par courbe_modele.py.
-// Version 2.4.0 — mode clics : après 2025, les quatre boutons de 📱 (quatre branches reprises de l'état de 2025, data.scenarios ; ⛽ = suite de l'orange).
+// Version 2.4.0 — mode clics : après 2025, les quatre boutons de 📱 (quatre branches reprises de l'état de 2025, data.scenarios).
 // Version 2.3.0
 // - v2.3.0 (2026-11-02): mode saut : chemin 🦘 au premier clic de 🦣, points depuis l'entrée dans 🦣.
 // - v2.2.1 (2026-10-30): l'avancement porte le numéro du clic dans l'époque (📿🕰) : les 159 clics 🐾 de 🦣 s'y distinguent.
@@ -34,7 +34,7 @@ window.__PROG__='start'; window.__COURBE__=null; window.__ERR__=null;
   } else {
     await frise('⚫');
     if (MODE === 'saut') window.__PASSAGES__.length = 0;   // saut : la courbe commence à l'entrée dans 🦣, pas à ⚫
-    // Que des clics (mécanique : CLICS, API_BILAN/convergence/clics.js) jusqu'au 🛢 2000 → 2025 de 📱.
+    // Que des clics (mécanique : CLICS, API_BILAN/convergence/clics.js) jusqu'au ⛽ 2000 → 2025 de 📱.
     while (!(D['📜']['🗿'] === '📱' && D['📜']['📿💫'] === 1)) {
       const depuis = D['📜']['🗿'];
       // Mode saut : chemin 🦘 au premier clic de 🦣 (le chemin se choisit à ce clic, CLICS : 🕰.🛤).
@@ -51,7 +51,7 @@ window.__PROG__='start'; window.__COURBE__=null; window.__ERR__=null;
     }
   }
   // Suite de 📱 après 2025 (mode clics) : les boutons de scénario, onze tranches de 25 ans jusqu'à 2300, chacun repris
-  // de l'état de 2025 (⛽ = la suite de l'orange) (DATA + puits, comme sauver_etats.js / reprendre_tpl.js).
+  // de l'état de 2025 (DATA + puits, comme sauver_etats.js / reprendre_tpl.js).
   const scenarios = {};
   if (MODE === 'clics') {
     const enc=(v)=>JSON.stringify(v,(k,x)=>ArrayBuffer.isView(x)?{__ta:x.constructor.name,v:Array.from(x)}:(typeof x==='number'&&!Number.isFinite(x)?{__n:String(x)}:x));

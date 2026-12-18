@@ -32,7 +32,7 @@
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
         [COUL.mod, '—', 'en continu'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.frise, '- -', 'par époque'],
         [COUL.scen, '—', 'mesures de la session'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)'],
-        [B['🌐'].COULEUR, '—', '🌐', null, true], [B['🌈'].COULEUR, '—', '🌈'], [B['🏚️'].COULEUR, '—', '🏚️'], [B['⛽'].COULEUR, '—', '⛽'], [B['🛢'].COULEUR, '—', '🛢']].map(
+        [B['🌐'].COULEUR, '—', '🌐', null, true], [B['🌈'].COULEUR, '—', '🌈'], [B['🏚️'].COULEUR, '—', '🏚️'], [B['🧱'].COULEUR, '—', '🧱'], [B['🛢'].COULEUR, '—', '🛢']].map(
         ([couleur, symbole, texte, fond, saut]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond, saut: saut === true }));   // saut : commence une ligne (les scénarios, sur la leur)
     const LEG_ECART = 24;   // px entre deux entrées de la légende
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel

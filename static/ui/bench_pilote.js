@@ -151,7 +151,7 @@
             window.setEpochFromEpochButton(window.TIMELINE[i]['📅']);
             return;
         }
-        // 'tictime' : jusqu'au 🛢 2000 → 2025 de 📱, comme le banc autonome (epoch_bench_chain.js).
+        // 'tictime' : jusqu'au ⛽ 2000 → 2025 de 📱, comme le banc autonome (epoch_bench_chain.js).
         if (H['🗿'] === '📱' && H['📿💫'] === 1) { BENCH.arreter(); return; }
         const cle = window.CLICS.prochaineAction();
         BENCH.clic = { depuis: H['🗿'], cle: cle, dt: window.CLICS.pas(cle) };

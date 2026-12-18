@@ -36,7 +36,7 @@ window.HISTOIRE.pointModele = function (etape, cle, dt, mode) {
         o3: Math.round(D['🫧']['🛡'] * 1000),
         // ppm d'air SEC (comme le banc, epoch_bench_format.js)
         ppm: +(D['🫧']['🍰🫧🏭'] / C.M_CO2 / (1 / D['🫧']['🧪'] - D['💧']['🍰🫧💧'] / C.M_H2O) * 1e6).toFixed(1),
-        // CO₂ injecté par les événements de l'époque, cumulé (📜🔺⚖️🏭, kg ; ⛽ 🛢 de 📱) : d'un point au suivant, ce qu'a émis le clic
+        // CO₂ injecté par les événements de l'époque, cumulé (📜🔺⚖️🏭, kg ; boutons de 📱) : d'un point au suivant, ce qu'a émis le clic
         emis: D['📜']['🔺⚖️🏭'],
         // Intérieur (geology/interieur.js) : T potentielle °C (null avant l'intérieur, ⚫), flux W/m², puissance TW
         Tint: N['🌡️🌕'] > 0 ? +(N['🌡️🌕'] - 273.15).toFixed(1) : null,

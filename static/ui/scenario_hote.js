@@ -1,7 +1,7 @@
 // File: CO2/static/ui/scenario_hote.js
 // Desc: Page embarquée avec les émissions de son hôte (?emis=<kg>, static/ui/embarque.js) : plus de balade dans les
 //       époques (ni frise ni ÉVÉNEMENT / SKIP, index-shell.css). On est aujourd'hui — 📱, plus les émissions MESURÉES
-//       2000–2025 (le 🛢 de sa tranche 2000) — puis jusqu'à la borne de la frise (TIMELINE_FUTUR ◀ = 2300, aujourd'hui
+//       2000–2025 (le ⛽ de sa tranche 2000) — puis jusqu'à la borne de la frise (TIMELINE_FUTUR ◀ = 2300, aujourd'hui
 //       + ~300 ans) avec, pour seul CO₂ ajouté, celui de l'hôte (CLICS.emettre, puits compris) : pour DNA Tamagoshi, les
 //       déplacements du joueur, qu'il calibre lui-même. Deux calculs : l'époque (sa graine de 2000), puis l'émission.
 //       Prête au bout du premier scénario (EMBARQUE.pret) ; de nouvelles émissions (message co2:emissions) le rejouent,
@@ -48,11 +48,11 @@ window.SCENARIO_HOTE = (function () {
             case 'epoque':
                 // un clic d'événement : la T° présente est gardée (events.js jouerClic)
                 window.DATA['🔘']['🔘🎞'] = true;
-                window.CLICS.jouer('🛢');   // 2000 → 2025 : les émissions mesurées (GCB), aujourd'hui
+                window.CLICS.jouer('⛽');   // 2000 → 2025 : les émissions mesurées (GCB), aujourd'hui
                 kgCalcul = kg;
                 window.CLICS.emettre(kgCalcul, window.TIMELINE_FUTUR['◀'] - window.CLICS.date());
                 etape = 'emission';
-                window.IO_LISTENER.emit('config:applyThenCompute', { button: '🛢' });
+                window.IO_LISTENER.emit('config:applyThenCompute', { button: '⛽' });
                 break;
             case 'emission':
                 etape = 'fait';
