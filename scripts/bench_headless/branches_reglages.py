@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # File: CO2/scripts/bench_headless/branches_reglages.py
 # Desc: Écrit dans CO2/static/histoire/scenarios_reglages.js les cinq branches des scénarios (2025 → 2300) d'un réglage :
-#       📡 (jauges par défaut, celles de 📡 CERES) ou 📐 (pente minimale : jauges lues dans un fichier JSON, { clé: % }).
+#       📐 (les jauges par défaut, data/initDATA.js) ou 📡 CERES (jauges lues dans un fichier JSON, { clé: % } :
+#       acp_jauges.js JAUGES_CERES).
 #       Chaque réglage garde sa clé ; relancer l'un ne touche pas l'autre. Histoire montre les branches du réglage en cours.
-#       Usage (depuis CO2/scripts/bench_headless) : python3 -I branches_reglages.py 📡 [--hote m4]
-#                                                   python3 -I branches_reglages.py 📐 --jauges jauges.json [--hote m4]
+#       Usage (depuis CO2/scripts/bench_headless) : python3 -I branches_reglages.py 📐 [--hote m4]
+#                                                   python3 -I branches_reglages.py 📡 --jauges ceres.json [--hote m4]
+# Version 1.1.0 — 📐 est le réglage par défaut ; 📡 lit ses jauges dans un fichier.
 # Version 1.0.0
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
 import argparse, json, os, re, subprocess, sys, tempfile, datetime
@@ -32,7 +34,7 @@ tous[A.reglage] = B
 with open(SORTIE, 'w', encoding='utf-8') as f:
     f.write('// File: CO2/static/histoire/scenarios_reglages.js\n'
             '// Desc: ENGENDRÉ par CO2/scripts/bench_headless/branches_reglages.py, ne pas éditer. Les cinq branches des scénarios\n'
-            '//       (2025 → 2300) de chaque réglage : 📡 CERES (jauges par défaut) et 📐 pente minimale ; depart = le point de 2025.\n'
+            '//       (2025 → 2300) de chaque réglage : 📐 (jauges par défaut) et 📡 CERES ; depart = le point de 2025.\n'
             '// Copyright 2026 DNAvatar.org - Arnaud Maignan\n'
             'window.HISTOIRE = window.HISTOIRE || {};\n' + TETE + json.dumps(tous, ensure_ascii=False, indent=1) + ';\n')
 print('✅', A.reglage, 'départ %.2f °C ;' % B['depart']['T'], ', '.join('%s %.2f' % (b, v[-1]['T']) for b, v in B['scenarios'].items()), '°C en 2300')
