@@ -225,6 +225,13 @@
     gap: 10px;
     white-space: nowrap;
 }
+.fiche-scenario > span {
+    width: 96px;
+    font-size: 64px;
+    line-height: 96px;
+    text-align: center;
+    flex-shrink: 0;
+}
 .fiche-scenario > img {
     width: 96px;
     height: 96px;
