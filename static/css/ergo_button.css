@@ -1,6 +1,6 @@
 /* File: ergo_button.css - Système de boutons ergonomiques réutilisables
  * Desc: Styles CSS pour des boutons circulaires avec états checked/selected/unselected
- * Version 1.3.0 — fiche d'un scénario dans sa bulle (.fiche-scenario) ; 1.2.0 : logo des boutons (.logo-scenario).
+ * Version 1.4.0 — titre d'un scénario dans sa bulle longue (.titre-scenario) ; 1.3.0 : fiche d'un scénario dans sa bulle (.fiche-scenario) ; 1.2.0 : logo des boutons (.logo-scenario).
  * Copyright 2025 DNAvatar.org - Arnaud Maignan
  * Licensed under Apache License 2.0 with Commons Clause.
  * See LICENSE_HEADER.txt for full terms.
@@ -230,6 +230,14 @@
     height: 96px;
     object-fit: contain;
     flex-shrink: 0;
+}
+
+/* Bulle longue (alt2sec) d'un scénario : titre à gauche, « Une hypothèse…, pas une prévision. » en italique à droite */
+.titre-scenario {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
 }
 
 /* Pulse coloré des boutons de scénario de 📱 (--pulse-rgb posée par organigramme.css selon [data-scenario]) */

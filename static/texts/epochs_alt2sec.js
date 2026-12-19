@@ -1,9 +1,10 @@
 // File: CO2/static/texts/epochs_alt2sec.js - Récits alt2sec des époques et des événements
 // Desc: En français, dans l'architecture, je suis le TEXTE (histoire de la Terre) affiché en bulle longue (~2 s)
 //       sur les boutons d'époque de la frise et sur les boutons d'événement.
-// Version 1.6.0
+// Version 1.7.0
 // Date: [December 16, 2026]
 // logs :
+//   - v1.7.0: scénario : titre et « Une hypothèse…, pas une prévision. » (italique, à droite) sur la même ligne.
 //   - v1.6.0: libellé des tranches de 📱 sur plusieurs lignes (titre, puis une ligne par gaz).
 //   - v1.5.0 (2026-12-16): gaz halogénés dans le libellé et le récit des tranches de 📱.
 //   - v1.4.0 (2026-12-15): boutons de 📱 : mesures de 2000 à 2025, puis scénarios d'émissions (récit 📝 de la tranche, nombres
@@ -604,11 +605,18 @@ function libelleTranche(key, cfg) {
         'gaz halogénés (CFC, HCFC, HFC, SF₆) : ' + halo(an0) + ' → ' + halo(an1) + ' kt/an'].join('\n');
 }
 
+/** Ce qu'est un scénario du futur, dit en tête de chacun (recitTranche). */
+const HYPOTHESE = 'Une hypothèse sur ce que nous émettrons, pas une prévision.';
+
 /** Texte alt2sec d'un bouton de tranche de 📱 : le récit du bouton (📝 de la tranche, config de l'API), ce qu'il pose
  *  (libelleTranche) et, pour un scénario, ce qui est calculé et ce qui reste à son état de 2025. */
 function recitTranche(eventKey) {
     const S = window.SCENARIOS_FUTUR, cfg = window.CLICS.trancheActive()[eventKey], an0 = Math.round(window.CLICS.date());
-    const blocks = [cfg['📝'], 'Ce que le bouton pose :\n' + libelleTranche(eventKey, cfg)];
+    // Scénario : son titre (1ʳᵉ ligne du 📝) à gauche et, sur la même ligne, à droite et en italique, ce qu'est un scénario.
+    const recit = eventKey in S.BOUTONS
+        ? cfg['📝'].replace(/^([^\n]*)\n/, function (l, titre) { return '<div class="titre-scenario"><span>' + titre + '</span><i>' + HYPOTHESE + '</i></div>'; })
+        : cfg['📝'];
+    const blocks = [recit, 'Ce que le bouton pose :\n' + libelleTranche(eventKey, cfg)];
     if (an0 >= S.AN) {
         if (an0 < window.EMISSIONS.AN_RETOUR) blocks.push('Le clic part des émissions mesurées de ' + S.AN + ' ; le scénario publié est rejoint en ' + window.EMISSIONS.AN_RETOUR + '.');
         if (an0 > S.AN && eventKey !== window.DATA['📜']['🔘🕰']) blocks.push('Vous changez de scénario en route : ce mélange n\'a été publié par personne.');
