@@ -1,6 +1,7 @@
 /* File: organigramme/organigramme.css - Styles pour le diagramme de flux énergétique
 // Desc: Feuille de style CSS pour l'organigramme de flux énergétique
-// Version 1.1.0 — cinq scénarios : logos de 34 px, deux rangées centrées sous EVENEMENT, au bas du cadre.
+// Version 1.2.0 — cinq scénarios sur une ligne ; ⚛ au-dessus d'EVENEMENT ; Précision collée aux logos, en bas.
+// - v1.1.0 — cinq scénarios : logos de 34 px, deux rangées centrées sous EVENEMENT, au bas du cadre.
 // - v1.0.99 — cinq scénarios : logos SSPn.png à 46/65, sans chevauchement, sous le titre EVENEMENT.
 // - v1.0.98 — crédits des images dans le pied de page, derrière le graphe FPS, texte seul et petit.
 // - v1.0.97 — cinq scénarios : logos à 37/65, collés, la rangée de trois ne sort plus du panneau à gauche.
@@ -275,24 +276,26 @@
     margin-left: 0;
 }
 /* EVENEMENT : son cercle (absolu, largeur fixe, organigramme.js createCell) revient dans la case centrale de la grille, à la
-   largeur de ses logos ; la colonne et la cellule suivent, SKIP se range après. */
-#bandeau-bas-ligne > .flux-cell--scenario-logos-shell {
+   largeur de ses logos ; la colonne et la cellule suivent, SKIP se range après. La cellule est dans sa colonne
+   #bandeau-bas-evenement (main.js poserBandeauBas), pas directement dans la rangée. */
+#bandeau-bas-evenement > .flux-cell--scenario-logos-shell {
     width: auto !important;
     grid-template-columns: 100px max-content 100px !important;
 }
-#bandeau-bas-ligne > .flux-cell--scenario-logos-shell .flux-circle-bg {
+#bandeau-bas-evenement > .flux-cell--scenario-logos-shell .flux-circle-bg {
     position: static;
     grid-area: 2 / 2;
     width: max-content !important;
     transform: none !important;
 }
 
-/* Précision (ui/precision.js) : un titre et une liste, à droite de SKIP, posée en bas de la rangée ; écartée des logos
-   d'EVENEMENT (sa cellule rentre de 90 px à droite, margin −90px) */
+/* Précision (ui/precision.js) : un titre et une liste, à droite de SKIP (ou des logos d'EVENEMENT quand SKIP est caché),
+   son bas au bas des logos (16 px : la rangée vide du bas de leur cellule, 40 px, n'est rentrée que de 40 − 16 − 2 × 6) ;
+   −10 px à gauche : la cellule d'avant garde 10 px de sa colonne de libellés vide (margin −90 px sur 100 px). */
 .bandeau-bas-precision {
     align-self: flex-end;
-    margin-left: 40px;
-    margin-bottom: 6px;
+    margin-left: -10px;
+    margin-bottom: 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -310,10 +313,12 @@
     cursor: pointer;
 }
 
-/* Colonne EVENEMENT */
+/* Colonne EVENEMENT : le bouton ⚛ des gaz au-dessus du titre, puis la cellule (main.js poserBandeauBas) */
 #bandeau-bas-evenement {
     position: relative;
     display: flex;
+    flex-direction: column;
+    align-items: center;
     pointer-events: none;
 }
 #bandeau-bas-evenement > .flux-cell {
@@ -1379,14 +1384,14 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
 #visu-panel #timeline-events-logos .organigram-logo,#visu-panel #timeline-events-logos .organigram-logo img,#visu-panel #plot-anim-toggle .organigram-logo,#visu-panel #plot-anim-toggle .organigram-logo img,#visu-panel .organigram-buttons .organigram-logo,#visu-panel .organigram-buttons .organigram-logo img{cursor:pointer!important;}
 
 
-/* Bouton provisoire (pictos_gaz.js) : gaz en molécules ou en images, dans le bandeau du bas à droite de Précision */
+/* Bouton provisoire (pictos_gaz.js) : gaz en molécules ou en images, au-dessus du titre EVENEMENT (main.js poserBandeauBas) */
 .pictos-gaz-btn {
     width: 44px !important;
     height: 44px !important;
     font-size: 30px !important;
     padding: 0 !important;
-    align-self: flex-end;
     margin-bottom: 6px;
+    pointer-events: auto;
 }
 
 /* Gaz du bandeau (CO₂, CH₄, H₂O, N₂O, O₃) : logo posé en BAS de sa case centrale (haute de 2 × rayon), et l'image en bas de
@@ -1405,33 +1410,20 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
     object-position: center bottom !important;
 }
 
-/* Cinq scénarios (🌐 🌈 🏚️ 🧱 🛢, logos SSPn.png) : deux rangées de logos de 34 px, trois puis deux, centrées sous le
-   titre EVENEMENT ; grille de six demi-cases, chaque logo en prend deux, le 4ᵉ commence à la 2ᵉ (seconde rangée décalée
-   d'un demi-logo). Le bloc est posé au bas du cadre de l'organigramme (#flux-diagram coupe ce qui en sort) : centré sur
-   le cercle de la cellule (celui du titre), 7 px sous son bas (cercle 644 → 710 px, cadre jusqu'à 721 px, fenêtre de
-   1024 × 768). En fin de feuille : passe devant les règles de la rangée. */
+/* Cinq scénarios (🌐 🌈 🏚️ 🧱 🛢, logos SSPn.png) : sur une ligne, logos de 34 px séparés de 2 px, sous le titre ; le
+   cercle de la cellule prend leur largeur (#bandeau-bas-evenement > .flux-cell--scenario-logos-shell). En fin de feuille :
+   passe devant les règles de la rangée. */
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) {
-    position: absolute;
-    left: 50%;
-    top: auto;
-    bottom: -7px;
-    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
     margin: 0;
-    display: grid;
-    grid-template-columns: repeat(6, 18px);
-    justify-items: center;
-    gap: 2px 0;
-    width: max-content;
-    min-width: 0 !important;   /* un min-width en ligne (500 px) est posé sur la rangée par le script de l'organigramme */
+    min-width: 0 !important;   /* un min-width en ligne (500 px, slotMinWidth de configOrganigramme.js) */
 }
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .organigram-logo.btn-year-indexed {
-    grid-column: span 2;
     width: 34px;
     height: 34px;
     min-width: 34px;
     min-height: 34px;
     margin: 0;
-}
-#flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .btn-year-indexed:nth-child(4) {
-    grid-column: 2 / span 2;
 }

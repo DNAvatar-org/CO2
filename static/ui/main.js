@@ -1,6 +1,7 @@
 // ============================================================================
 // File: main.js - Logique principale de la simulation
 // Desc: En français, dans l'architecture, je suis le module principal de simulation
+// Version 1.3.12 — bandeau du bas : ⚛ au-dessus d'EVENEMENT.
 // Version 1.3.11 — SYNC_STATE.hotePret posé par le premier clic sur ⚫ (plus de calcul de la scie avant lui).
 // - v1.3.10: 🗺 crédits PALEOMAP posés comme le 🌍
 // - v1.3.9: ZOOM_TERRE.commencer à l'initialisation (organigramme posé avant le premier calcul).
@@ -2622,10 +2623,10 @@ function runMainInit() {
                 window.poserBandeauBas = function () {
                     const colonne = document.createElement('div');
                     colonne.id = 'bandeau-bas-evenement';
-                    colonne.append(document.getElementById('cell-timeline-scenario-logos'));
+                    // ⚛ (bouton provisoire : gaz en molécules ou en images, pictos_gaz.js) au-dessus du titre EVENEMENT
+                    colonne.append(document.getElementById('pictos-gaz-btn'), document.getElementById('cell-timeline-scenario-logos'));
                     document.getElementById('bandeau-bas-ligne').append(colonne,
-                        document.getElementById('plot-anim-toggle'), window.PRECISION.cellule(),
-                        document.getElementById('pictos-gaz-btn'));   // bouton provisoire : gaz en molécules ou en images (pictos_gaz.js)
+                        document.getElementById('plot-anim-toggle'), window.PRECISION.cellule());
                     // 🗺 et 🌍 crédits des images : dans le pied de page, en bas à gauche, DERRIÈRE le graphe FPS (le pied de page
                     // n'a pas de plan propre ; l'enveloppe de l'organigramme, en z 950, les mettait devant) — jamais visibles ensemble
                     document.querySelector('.credits-footer').append(document.getElementById('cell-credits-paleomap-btn'),
