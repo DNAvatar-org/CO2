@@ -1,6 +1,6 @@
 /* File: organigramme/organigramme.css - Styles pour le diagramme de flux énergétique
 // Desc: Feuille de style CSS pour l'organigramme de flux énergétique
-// Version 1.3.0 — cinq scénarios : logos de 30 px liserés de leur couleur, sans pulse ; colonne calée à gauche et en bas.
+// Version 1.3.1 — cinq scénarios : logos de 30 px détourés de leur couleur (silhouette), sans pulse ; colonne calée à gauche et en bas.
 // - v1.2.0 — cinq scénarios sur une ligne ; ⚛ au-dessus d'EVENEMENT ; Précision collée aux logos, en bas.
 // - v1.1.0 — cinq scénarios : logos de 34 px, deux rangées centrées sous EVENEMENT, au bas du cadre.
 // - v1.0.99 — cinq scénarios : logos SSPn.png à 46/65, sans chevauchement, sous le titre EVENEMENT.
@@ -1428,10 +1428,14 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
     min-height: 30px;
     margin: 0;
     padding: 1px;
-    border: 1px solid rgb(var(--pulse-rgb)) !important;   /* couleur de la courbe du scénario (events.js) au lieu du glow ; passe .icon-button */
-    border-radius: 4px;
     animation: none;
     filter: none;
+}
+/* Contour du logo lui-même (sa silhouette transparente, pas le carré du bouton), à la couleur de la courbe du scénario
+   (--pulse-rgb, events.js) : quatre ombres nettes de 1 px */
+#flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .organigram-logo.btn-year-indexed > img {
+    filter: drop-shadow(1px 0 0 rgb(var(--pulse-rgb))) drop-shadow(-1px 0 0 rgb(var(--pulse-rgb)))
+            drop-shadow(0 1px 0 rgb(var(--pulse-rgb))) drop-shadow(0 -1px 0 rgb(var(--pulse-rgb)));
 }
 /* Cinq scénarios : la colonne ⚛ · titre · logos calée à gauche et au bas du cadre (la cellule rentre aussi les 10 px
    restants de sa colonne de libellés et les 16 px de sa rangée du bas) */
