@@ -767,10 +767,10 @@ window.HISTOIRE.scenariosReglages = {
      "scenario": "🌈"
     }
    ],
-   "🏚️": [
+   "🏡": [
     {
-     "etape": "📱 🏚️ (0.0001 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0001 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.5e-05,
      "mode": "clic",
      "ep": "📱",
@@ -798,11 +798,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -25,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0001 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0001 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.5000000000000005e-05,
      "mode": "clic",
      "ep": "📱",
@@ -830,11 +830,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -50,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0001 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0001 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.4999999999999998e-05,
      "mode": "clic",
      "ep": "📱",
@@ -862,11 +862,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -75,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0001 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0001 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.4999999999999998e-05,
      "mode": "clic",
      "ep": "📱",
@@ -894,11 +894,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -100,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0002 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0002 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -926,11 +926,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -125,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0002 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0002 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -958,11 +958,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -150,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0002 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0002 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -990,11 +990,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -175,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0002 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0002 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -1022,11 +1022,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -200,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0003 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0003 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -1054,11 +1054,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -225,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0003 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0003 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -1086,11 +1086,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -250,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0003 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0003 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -1118,7 +1118,7 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -275,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     }
    ],
    "🧱": [
@@ -2595,10 +2595,10 @@ window.HISTOIRE.scenariosReglages = {
      "scenario": "🌈"
     }
    ],
-   "🏚️": [
+   "🏡": [
     {
-     "etape": "📱 🏚️ (0.0001 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0001 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.5e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2626,11 +2626,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -25,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0001 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0001 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.5000000000000005e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2658,11 +2658,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -50,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0001 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0001 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.4999999999999998e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2690,11 +2690,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -75,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0001 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0001 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.4999999999999998e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2722,11 +2722,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -100,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0002 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0002 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2754,11 +2754,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -125,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0002 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0002 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2786,11 +2786,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -150,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0002 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0002 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2818,11 +2818,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -175,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0002 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0002 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2850,11 +2850,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -200,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0003 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0003 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2882,11 +2882,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -225,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0003 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0003 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2914,11 +2914,11 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -250,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     },
     {
-     "etape": "📱 🏚️ (0.0003 Ma écoulés)",
-     "cle": "🏚️",
+     "etape": "📱 🏡 (0.0003 Ma écoulés)",
+     "cle": "🏡",
      "dt": 2.500000000000001e-05,
      "mode": "clic",
      "ep": "📱",
@@ -2946,7 +2946,7 @@ window.HISTOIRE.scenariosReglages = {
      "solidif": 4509700000,
      "t": -275,
      "st": "converged",
-     "scenario": "🏚️"
+     "scenario": "🏡"
     }
    ],
    "🧱": [

@@ -1411,7 +1411,7 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
     object-position: center bottom !important;
 }
 
-/* Cinq scénarios (🌐 🌈 🏚️ 🧱 🛢, logos SSPn.png) : sur une ligne, logos de 34 px séparés de 2 px, sous le titre ; le
+/* Cinq scénarios (🌐 🌈 🏡 🧱 🛢, logos SSPn.png) : sur une ligne, logos de 34 px séparés de 2 px, sous le titre ; le
    cercle de la cellule prend leur largeur (#bandeau-bas-evenement > .flux-cell--scenario-logos-shell). En fin de feuille :
    passe devant les règles de la rangée. */
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) {

@@ -7,7 +7,7 @@
 // Version 1.25.0 — branches des scénarios du réglage en cours (📡 CERES ou 📐 pente minimale), depuis son état de 2025.
 // Version 1.24.0 — bulles du CO₂ émis par clic sur les branches des scénarios après 2025.
 // Version 1.23.0 — légende : l'insolation sur la première ligne, les cinq scénarios sur la leur.
-// Version 1.22.0 — cinquième scénario, SSP4-6.0 (🏚️).
+// Version 1.22.0 — cinquième scénario, SSP4-6.0 (🏡).
 // Version 1.21.0 — nom de chaque scénario (SSP1-2.6…) sous le bout de sa branche en 2300, à sa couleur.
 // Version 1.20.0 — suite de l'orange après 2025 par les quatre boutons (🌐 vert, 🌈 orange, ⛽ rouge, 🛢 violet) ; mesures de la session en cyan.
 // Version 1.19.0
@@ -33,7 +33,7 @@
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
         [COUL.mod, '—', 'en continu'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.frise, '- -', 'par époque'],
         [COUL.scen, '—', 'mesures de la session'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)'],
-        [B['🌐'].COULEUR, '—', '🌐', null, true], [B['🌈'].COULEUR, '—', '🌈'], [B['🏚️'].COULEUR, '—', '🏚️'], [B['🧱'].COULEUR, '—', '🧱'], [B['🛢'].COULEUR, '—', '🛢']].map(
+        [B['🌐'].COULEUR, '—', '🌐', null, true], [B['🌈'].COULEUR, '—', '🌈'], [B['🏡'].COULEUR, '—', '🏡'], [B['🧱'].COULEUR, '—', '🧱'], [B['🛢'].COULEUR, '—', '🛢']].map(
         ([couleur, symbole, texte, fond, saut]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond, saut: saut === true }));   // saut : commence une ligne (les scénarios, sur la leur)
     const LEG_ECART = 24;   // px entre deux entrées de la légende
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel
