@@ -150,7 +150,7 @@ function boutonAction(key, cfg) {
     return el;
 }
 
-/** Bouton d'une tranche de 📱 (⛽ mesuré de 2000 à 2025, puis 🌐 🌈 🏚️ 🧱 🛢) : ce que le clic pose, en une ligne
+/** Bouton d'une tranche de 📱 (⛽ mesuré de 2000 à 2025, puis 🌐 🌈 🏚️ 🧱 🛢) : ce que le clic pose, une ligne par grandeur
  *  (libelleTranche, texts/epochs_alt2sec.js). */
 function boutonTranche(key, cfg) {
     const el = document.createElement('button');

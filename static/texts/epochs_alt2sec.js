@@ -1,9 +1,10 @@
 // File: CO2/static/texts/epochs_alt2sec.js - Récits alt2sec des époques et des événements
 // Desc: En français, dans l'architecture, je suis le TEXTE (histoire de la Terre) affiché en bulle longue (~2 s)
 //       sur les boutons d'époque de la frise et sur les boutons d'événement.
-// Version 1.5.0
+// Version 1.6.0
 // Date: [December 16, 2026]
 // logs :
+//   - v1.6.0: libellé des tranches de 📱 sur plusieurs lignes (titre, puis une ligne par gaz).
 //   - v1.5.0 (2026-12-16): gaz halogénés dans le libellé et le récit des tranches de 📱.
 //   - v1.4.0 (2026-12-15): boutons de 📱 : mesures de 2000 à 2025, puis scénarios d'émissions (récit 📝 de la tranche, nombres
 //     composés depuis EMISSIONS) ; libelleTranche, recitTranche.
@@ -573,7 +574,7 @@ function nextOrderEntry(epochId, eventKey) {
     return sequenceOrder(epochId, eventKey)[window.DATA['📜']['📿🕰']];
 }
 
-/** Ce que POSE le bouton `key` de la tranche active de 📱 (cfg = CLICS.trancheActive()[key]), en une ligne. Tranche mesurée
+/** Ce que POSE le bouton `key` de la tranche active de 📱 (cfg = CLICS.trancheActive()[key]), une ligne par grandeur. Tranche mesurée
  *  (avant l'année de départ des scénarios) : ce qui est mesuré. Scénario : les ÉMISSIONS du bouton, rien d'autre — CO₂ de la
  *  tranche, et pour le méthane, le protoxyde d'azote, le soufre et les gaz halogénés (somme des treize gaz) l'émission au
  *  départ et à l'arrivée du clic (EMISSIONS, API_BILAN/chimie/emissions.js). */
@@ -585,24 +586,29 @@ function libelleTranche(key, cfg) {
     const halogenes = function (x) { return Object.values(x).reduce(function (s, v) { return s + v; }, 0); };
     if (an0 < S.AN) {
         const ppm = cfg['🔺⚖️🐄'] / window.DATA['⚖️']['⚖️🫧'] * window.DATA['🫧']['🧪'] / window.CONST.M_CH4 * 1e6;
-        return 'de ' + an0 + ' à ' + an1 + ', mesuré : CO₂ ' + fr(gt, 0) + ' Gt émis · méthane ' + signe(ppm, 2) + ' ppm · protoxyde d\'azote '
-            + signe(cfg['🔺🍰🧪🍳'] * 1e9, 0) + ' ppb · sulfate ' + signe(cfg['🔺⚖️✈'] / 1e9, 2) + ' Tg · gaz halogénés '
-            + signe((halogenes(window.HALOGENES.fractionsEn(an1)) - halogenes(window.HALOGENES.fractionsEn(an0))) * 1e12, 0) + ' ppt';
+        return [an0 + ' → ' + an1 + ', mesuré',
+            'CO₂ : ' + fr(gt, 0) + ' Gt émis',
+            'méthane : ' + signe(ppm, 2) + ' ppm',
+            'protoxyde d\'azote : ' + signe(cfg['🔺🍰🧪🍳'] * 1e9, 0) + ' ppb',
+            'sulfate : ' + signe(cfg['🔺⚖️✈'] / 1e9, 2) + ' Tg',
+            'gaz halogénés : ' + signe((halogenes(window.HALOGENES.fractionsEn(an1)) - halogenes(window.HALOGENES.fractionsEn(an0))) * 1e12, 0) + ' ppt'].join('\n');
     }
     const E = window.EMISSIONS;
     const halo = function (an) { return fr(Object.keys(window.HALOGENES_DATA.GAZ).reduce(function (s, g) { return s + E.posee(key, g, an); }, 0), 0); };
-    const de = function (grandeur, k, d) { return 'de ' + fr(E.posee(key, grandeur, an0) * k, d) + ' à ' + fr(E.posee(key, grandeur, an1) * k, d); };
-    return S.BOUTONS[key].NOM + ' — de ' + an0 + ' à ' + an1 + ', émissions : CO₂ '
-        + (gt < 0 ? '−' + fr(-gt, 0) + ' Gt (plus de CO₂ retiré de l\'air qu\'émis)' : fr(gt, 0) + ' Gt')
-        + ' ; méthane ' + de('CH4_MT', 1, 0) + ' Mt/an ; protoxyde d\'azote ' + de('N2O_KT', 1e-3, 1) + ' Mt/an ; soufre (SO₂) ' + de('SO2_MT', 1, 0) + ' Mt/an'
-        + ' ; gaz halogénés (CFC, HCFC, HFC, SF₆) de ' + halo(an0) + ' à ' + halo(an1) + ' kt/an';
+    const de = function (grandeur, k, d) { return fr(E.posee(key, grandeur, an0) * k, d) + ' → ' + fr(E.posee(key, grandeur, an1) * k, d); };
+    return [S.BOUTONS[key].NOM + ' · ' + an0 + ' → ' + an1 + ', émissions',
+        'CO₂ : ' + (gt < 0 ? '−' + fr(-gt, 0) + ' Gt (plus retiré de l\'air qu\'émis)' : fr(gt, 0) + ' Gt'),
+        'méthane : ' + de('CH4_MT', 1, 0) + ' Mt/an',
+        'protoxyde d\'azote : ' + de('N2O_KT', 1e-3, 1) + ' Mt/an',
+        'soufre (SO₂) : ' + de('SO2_MT', 1, 0) + ' Mt/an',
+        'gaz halogénés (CFC, HCFC, HFC, SF₆) : ' + halo(an0) + ' → ' + halo(an1) + ' kt/an'].join('\n');
 }
 
 /** Texte alt2sec d'un bouton de tranche de 📱 : le récit du bouton (📝 de la tranche, config de l'API), ce qu'il pose
  *  (libelleTranche) et, pour un scénario, ce qui est calculé et ce qui reste à son état de 2025. */
 function recitTranche(eventKey) {
     const S = window.SCENARIOS_FUTUR, cfg = window.CLICS.trancheActive()[eventKey], an0 = Math.round(window.CLICS.date());
-    const blocks = [cfg['📝'], 'Ce que le bouton pose : ' + libelleTranche(eventKey, cfg) + '.'];
+    const blocks = [cfg['📝'], 'Ce que le bouton pose :\n' + libelleTranche(eventKey, cfg)];
     if (an0 >= S.AN) {
         if (an0 < window.EMISSIONS.AN_RETOUR) blocks.push('Le clic part des émissions mesurées de ' + S.AN + ' ; le scénario publié est rejoint en ' + window.EMISSIONS.AN_RETOUR + '.');
         if (an0 > S.AN && eventKey !== window.DATA['📜']['🔘🕰']) blocks.push('Vous changez de scénario en route : ce mélange n\'a été publié par personne.');
