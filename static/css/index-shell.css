@@ -1,6 +1,7 @@
 /* File: index-shell.css - Coque index (tabs, panels visu/scie, footer, loader)
    Desc: Styles propres à index.html : barre d’onglets, conteneurs #visu-panel / #scie-panel, credits-footer, app-loader.
-   Version 1.5.5
+   Version 1.5.6
+   - v1.5.6: liste du chargement sur 4 colonnes (3, 2 puis 1 sur écran plus étroit).
    - v1.5.5: signature du pied de page sur toute sa largeur (elle se mesurait à sa propre largeur compacte et y restait).
    - v1.5.4: embarquée, plus de date au-dessus de la t° (#date-synthese : « retirer la date 2300 »).
    - v1.5.3: plus de cercle d'atmosphère en pointillés autour de l'organigramme.
@@ -529,14 +530,15 @@ html:fullscreen .credits-footer {
     list-style: none;
     margin: 0;
     padding: 0;
-    max-width: 960px;
+    max-width: 1280px;
     width: 100%;
     font-family: monospace;
     font-size: 11px;
     color: #888;
-    column-count: 3;
+    column-count: 4;
     column-gap: 24px;
 }
+@media (max-width: 1000px) { .app-loader-list { column-count: 3; } }
 @media (max-width: 720px) { .app-loader-list { column-count: 2; } }
 @media (max-width: 440px) { .app-loader-list { column-count: 1; } }
 .app-loader-list li {
