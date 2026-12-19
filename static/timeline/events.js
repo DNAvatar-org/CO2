@@ -1,6 +1,7 @@
 /* File: events.js - Gestion des événements de la timeline
  * Desc: Logique pour créer et gérer les boutons d'événements selon l'époque géologique
- * Version 1.6.1
+ * Version 1.6.2
+ *   - v1.6.2: après 2025, titre « CHOIX POLITIQUE » au lieu de « EVENEMENT ».
  *   - v1.6.1: logo d'un scénario sans alt (il prenait la place de la bulle) ; la bulle courte le montre en grand.
  *   - v1.6.0: bouton de scénario de 📱 : son logo SSPn.png à la place de l'emoji.
  *   - v1.5.0: le bouton d'une tranche de 📱 annonce ce qu'il POSE (texts/epochs_alt2sec.js libelleTranche) : mesures de 2000 à
@@ -196,7 +197,8 @@ window.updateEpochActions = function () {
 
     eventsLogos.innerHTML = '';
     eventsLogos.classList.toggle('year-indexed', parTranche);
-    setEventsHeading('EVENEMENT');
+    // Après 2025 (scénarios d'émissions) : les boutons sont des choix, pas des événements.
+    setEventsHeading(parTranche && window.CLICS.date() >= window.SCENARIOS_FUTUR.AN ? 'CHOIX POLITIQUE' : 'EVENEMENT');
 
     if (parTranche) {
         const tranche = window.CLICS.trancheActive();
