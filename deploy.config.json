@@ -206,6 +206,26 @@
       "dest": "pages/bilan_radiatif/CO2/fonts/pics/CO2.png"
     },
     {
+      "src": "fonts/pics/SSP1.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/SSP1.png"
+    },
+    {
+      "src": "fonts/pics/SSP2.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/SSP2.png"
+    },
+    {
+      "src": "fonts/pics/SSP3.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/SSP3.png"
+    },
+    {
+      "src": "fonts/pics/SSP4.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/SSP4.png"
+    },
+    {
+      "src": "fonts/pics/SSP5.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/SSP5.png"
+    },
+    {
       "src": "fonts/pics/H2O.png",
       "dest": "pages/bilan_radiatif/CO2/fonts/pics/H2O.png"
     },
