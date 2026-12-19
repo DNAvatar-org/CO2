@@ -1,6 +1,7 @@
 /* File: organigramme/organigramme.css - Styles pour le diagramme de flux énergétique
 // Desc: Feuille de style CSS pour l'organigramme de flux énergétique
-// Version 1.2.0 — cinq scénarios sur une ligne ; ⚛ au-dessus d'EVENEMENT ; Précision collée aux logos, en bas.
+// Version 1.3.0 — cinq scénarios : logos de 30 px liserés de leur couleur, sans pulse ; colonne calée à gauche et en bas.
+// - v1.2.0 — cinq scénarios sur une ligne ; ⚛ au-dessus d'EVENEMENT ; Précision collée aux logos, en bas.
 // - v1.1.0 — cinq scénarios : logos de 34 px, deux rangées centrées sous EVENEMENT, au bas du cadre.
 // - v1.0.99 — cinq scénarios : logos SSPn.png à 46/65, sans chevauchement, sous le titre EVENEMENT.
 // - v1.0.98 — crédits des images dans le pied de page, derrière le graphe FPS, texte seul et petit.
@@ -1421,9 +1422,32 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
     min-width: 0 !important;   /* un min-width en ligne (500 px, slotMinWidth de configOrganigramme.js) */
 }
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .organigram-logo.btn-year-indexed {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
     margin: 0;
+    padding: 1px;
+    border: 1px solid rgb(var(--pulse-rgb)) !important;   /* couleur de la courbe du scénario (events.js) au lieu du glow ; passe .icon-button */
+    border-radius: 4px;
+    animation: none;
+    filter: none;
+}
+/* Cinq scénarios : la colonne ⚛ · titre · logos calée à gauche et au bas du cadre (la cellule rentre aussi les 10 px
+   restants de sa colonne de libellés et les 16 px de sa rangée du bas) */
+#bandeau-bas-evenement:has(#timeline-events-logos > :nth-child(5)) {
+    align-items: flex-start;
+}
+#bandeau-bas-evenement:has(#timeline-events-logos > :nth-child(5)) .flux-label-container,
+#bandeau-bas-evenement:has(#timeline-events-logos > :nth-child(5)) .organigram-config-heading {
+    justify-content: flex-start;
+    align-items: flex-start;
+    align-self: flex-start !important;
+    text-align: left;
+}
+#bandeau-bas-evenement:has(#timeline-events-logos > :nth-child(5)) > .flux-cell {
+    margin: 0 -90px -56px -100px;
+}
+#bandeau-bas-ligne:has(#timeline-events-logos > :nth-child(5)) > .bandeau-bas-precision {
+    margin-bottom: 0;
 }
