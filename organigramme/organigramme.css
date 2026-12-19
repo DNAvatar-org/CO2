@@ -1,6 +1,6 @@
 /* File: organigramme/organigramme.css - Styles pour le diagramme de flux énergétique
 // Desc: Feuille de style CSS pour l'organigramme de flux énergétique
-// Version 1.3.1 — cinq scénarios : logos de 30 px détourés de leur couleur (silhouette), sans pulse ; colonne calée à gauche et en bas.
+// Version 1.4.0 — cinq scénarios : deux rangées (3 + 2 centrés), logos de 34 px, halo fixe de leur couleur ; colonne calée à gauche et en bas.
 // - v1.2.0 — cinq scénarios sur une ligne ; ⚛ au-dessus d'EVENEMENT ; Précision collée aux logos, en bas.
 // - v1.1.0 — cinq scénarios : logos de 34 px, deux rangées centrées sous EVENEMENT, au bas du cadre.
 // - v1.0.99 — cinq scénarios : logos SSPn.png à 46/65, sans chevauchement, sous le titre EVENEMENT.
@@ -1416,26 +1416,27 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
    passe devant les règles de la rangée. */
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) {
     display: flex;
-    flex-wrap: nowrap;
-    gap: 2px;
+    flex-wrap: wrap;            /* deux rangées : trois logos, puis deux centrés dessous */
+    justify-content: center;
+    width: 110px;               /* trois logos de 34 px et deux écarts de 4 px */
+    gap: 4px;
     margin: 0;
     min-width: 0 !important;   /* un min-width en ligne (500 px, slotMinWidth de configOrganigramme.js) */
 }
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .organigram-logo.btn-year-indexed {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-    min-height: 30px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
     margin: 0;
     padding: 1px;
     animation: none;
     filter: none;
 }
-/* Contour du logo lui-même (sa silhouette transparente, pas le carré du bouton), à la couleur de la courbe du scénario
-   (--pulse-rgb, events.js) : quatre ombres nettes de 1 px */
+/* Halo fixe autour de la silhouette du logo, à la couleur de la courbe du scénario (--pulse-rgb, events.js) : l'état
+   moyen du pulse des autres événements, sans l'animation */
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .organigram-logo.btn-year-indexed > img {
-    filter: drop-shadow(1px 0 0 rgb(var(--pulse-rgb))) drop-shadow(-1px 0 0 rgb(var(--pulse-rgb)))
-            drop-shadow(0 1px 0 rgb(var(--pulse-rgb))) drop-shadow(0 -1px 0 rgb(var(--pulse-rgb)));
+    filter: drop-shadow(0 0 2px rgba(var(--pulse-rgb), 0.9)) drop-shadow(0 0 4px rgba(var(--pulse-rgb), 0.6));
 }
 /* Cinq scénarios : la colonne ⚛ · titre · logos calée à gauche et au bas du cadre (la cellule rentre aussi les 10 px
    restants de sa colonne de libellés et les 16 px de sa rangée du bas) */
@@ -1450,7 +1451,7 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
     text-align: left;
 }
 #bandeau-bas-evenement:has(#timeline-events-logos > :nth-child(5)) > .flux-cell {
-    margin: 0 -90px -56px -100px;
+    margin: 0 -90px -35px -100px;   /* la 2ᵉ rangée de logos tient la place de la rangée vide du bas */
 }
 #bandeau-bas-ligne:has(#timeline-events-logos > :nth-child(5)) > .bandeau-bas-precision {
     margin-bottom: 0;
