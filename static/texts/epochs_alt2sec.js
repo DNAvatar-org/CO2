@@ -181,7 +181,7 @@ const EPOCH_STORY = {
     '📱':
         'Aujourd\'hui — de 2000 à 2300 (à vous de jouer)\n\n' +
         'Point de départ : l\'an 2000, mesuré à 369 ppm. Le premier clic, ⛽, rejoue ce qui est mesuré de 2000 à 2025. Ensuite ' +
-        'chaque bouton est un scénario publié d\'émissions (SSP, CMIP6) — 🌐 voie durable, 🌈 milieu de route, 🏡 inégalités, 🧱 rivalités ' +
+        'chaque bouton est un scénario publié d\'émissions (SSP, CMIP6) — 🌐 voie durable, 🌈 milieu de route, 🏡 inégalités, ⛽ rivalités ' +
         'régionales, 🛢 tout fossile : une hypothèse sur ce que nous émettrons, pas une prévision. ' +
         'Chaque clic avance de 25 ans et calcule ce que ça donne — c\'est tout l\'objet de l\'application.\n\n' +
         'Les boutons ne posent que des émissions : CO₂, méthane, protoxyde d\'azote, soufre de l\'industrie. Ce qui reste dans ' +
@@ -613,7 +613,7 @@ const HYPOTHESE = 'Une hypothèse sur ce que nous émettrons, pas une prévision
 function recitTranche(eventKey) {
     const S = window.SCENARIOS_FUTUR, cfg = window.CLICS.trancheActive()[eventKey], an0 = Math.round(window.CLICS.date());
     // Scénario : son titre (1ʳᵉ ligne du 📝) à gauche et, sur la même ligne, à droite et en italique, ce qu'est un scénario.
-    const recit = eventKey in S.BOUTONS
+    const recit = an0 >= S.AN   // ⛽ est aussi le bouton mesuré de 2000 : le scénario se reconnaît à la date
         ? cfg['📝'].replace(/^([^\n]*)\n/, function (l, titre) { return '<div class="titre-scenario"><span>' + titre + '</span><i>' + HYPOTHESE + '</i></div>'; })
         : cfg['📝'];
     const blocks = [recit, 'Ce que le bouton pose :\n' + libelleTranche(eventKey, cfg)];
