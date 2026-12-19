@@ -1,6 +1,7 @@
 /* File: events.js - Gestion des événements de la timeline
  * Desc: Logique pour créer et gérer les boutons d'événements selon l'époque géologique
- * Version 1.5.0
+ * Version 1.6.0
+ *   - v1.6.0: bouton de scénario de 📱 : son logo SSPn.png à la place de l'emoji.
  *   - v1.5.0: le bouton d'une tranche de 📱 annonce ce qu'il POSE (texts/epochs_alt2sec.js libelleTranche) : mesures de 2000 à
  *             2025, puis les émissions de son scénario.
  *   - v1.4.1: « FIN DE SIMULATION » sur deux lignes : sur une, le bord de #flux-diagram en coupait le F.
@@ -157,9 +158,15 @@ function boutonTranche(key, cfg) {
     el.type = 'button';
     el.className = 'icon-button btn-events organigram-logo btn-year-indexed organigram-action-logo';
     el.textContent = key;
-    // Scénario (après 2025) : son glow pulse à la couleur de sa courbe d'Histoire (css/ergo_button.css, [data-scenario]).
+    // Scénario (après 2025) : son logo (fonts/pics/SSPn.png, n lu dans le NOM du scénario) ; son glow pulse à la couleur de
+    // sa courbe d'Histoire (css/ergo_button.css, [data-scenario]).
     if (window.CLICS.date() >= window.SCENARIOS_FUTUR.AN) {
         el.dataset.scenario = key;
+        const img = document.createElement('img');
+        img.src = 'fonts/pics/' + window.SCENARIOS_FUTUR.BOUTONS[key].NOM.slice(0, 4) + '.png';
+        img.alt = key;
+        img.className = 'logo-scenario';
+        el.replaceChildren(img);
         const c = window.SCENARIOS_FUTUR.BOUTONS[key].COULEUR;   // '#rrggbb' → « r, g, b »
         el.style.setProperty('--pulse-rgb', [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }).join(', '));
     }

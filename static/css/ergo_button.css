@@ -1,6 +1,6 @@
 /* File: ergo_button.css - Système de boutons ergonomiques réutilisables
  * Desc: Styles CSS pour des boutons circulaires avec états checked/selected/unselected
- * Version 1.1.0
+ * Version 1.2.0 — logo des boutons de scénario de 📱 (.logo-scenario).
  * Copyright 2025 DNAvatar.org - Arnaud Maignan
  * Licensed under Apache License 2.0 with Commons Clause.
  * See LICENSE_HEADER.txt for full terms.
@@ -209,6 +209,14 @@
     }
 }
 
+
+/* Logo d'un bouton de scénario de 📱 (fonts/pics/SSPn.png, timeline/events.js boutonTranche) : il remplit le bouton */
+.logo-scenario {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
 
 /* Pulse coloré des boutons de scénario de 📱 (--pulse-rgb posée par organigramme.css selon [data-scenario]) */
 @keyframes event-logo-pulse-couleur {
