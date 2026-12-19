@@ -1,6 +1,7 @@
 /* File: organigramme/organigramme.css - Styles pour le diagramme de flux énergétique
 // Desc: Feuille de style CSS pour l'organigramme de flux énergétique
-// Version 1.0.99 — cinq scénarios : logos SSPn.png à 46/65, sans chevauchement, sous le titre EVENEMENT.
+// Version 1.1.0 — cinq scénarios : logos de 34 px, deux rangées centrées sous EVENEMENT, au bas du cadre.
+// - v1.0.99 — cinq scénarios : logos SSPn.png à 46/65, sans chevauchement, sous le titre EVENEMENT.
 // - v1.0.98 — crédits des images dans le pied de page, derrière le graphe FPS, texte seul et petit.
 // - v1.0.97 — cinq scénarios : logos à 37/65, collés, la rangée de trois ne sort plus du panneau à gauche.
 // - v1.0.96 — cinq scénarios : rangées centrées sous EVENEMENT, interligne resserré.
@@ -1404,30 +1405,32 @@ Peut être réactivé plus tard avec une autre couleur ou pour d'autres époques
     object-position: center bottom !important;
 }
 
-/* Cinq scénarios (🌐 🌈 🏚️ 🧱 🛢, logos SSPn.png) : deux rangées, trois puis deux, sous EVENEMENT. Grille de six
-   demi-cases : chaque logo en prend deux, le 4ᵉ commence à la 2ᵉ, la seconde rangée est ainsi décalée d'un demi-logo.
-   Logos à 46/65, séparés de 2 px ; la grille descend de 30 px pour passer sous le titre (le cercle la centre sinon sur
-   lui). La grille prend sa propre largeur (max-content). En fin de feuille : passe devant les règles de la rangée. */
+/* Cinq scénarios (🌐 🌈 🏚️ 🧱 🛢, logos SSPn.png) : deux rangées de logos de 34 px, trois puis deux, centrées sous le
+   titre EVENEMENT ; grille de six demi-cases, chaque logo en prend deux, le 4ᵉ commence à la 2ᵉ (seconde rangée décalée
+   d'un demi-logo). Le bloc est posé au bas du cadre de l'organigramme (#flux-diagram coupe ce qui en sort) : centré sur
+   le cercle de la cellule (celui du titre), 7 px sous son bas (cercle 644 → 710 px, cadre jusqu'à 721 px, fenêtre de
+   1024 × 768). En fin de feuille : passe devant les règles de la rangée. */
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) {
+    position: absolute;
+    left: 50%;
+    top: auto;
+    bottom: -7px;
+    transform: translateX(-50%);
+    margin: 0;
     display: grid;
-    grid-template-columns: repeat(6, calc(var(--slot-event-logo-px, 65px) * 24 / 65));
-    justify-content: center;
+    grid-template-columns: repeat(6, 18px);
     justify-items: center;
-    column-gap: 0;
-    row-gap: 2px;
-    margin-left: 0;
-    margin-top: 30px;
+    gap: 2px 0;
     width: max-content;
-    flex-shrink: 0;
+    min-width: 0 !important;   /* un min-width en ligne (500 px) est posé sur la rangée par le script de l'organigramme */
 }
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .organigram-logo.btn-year-indexed {
     grid-column: span 2;
-    margin-left: 0;
-    width: calc(var(--_slot-logo) * 46 / 65);
-    height: calc(var(--_slot-logo) * 46 / 65);
-    min-width: calc(var(--_slot-logo) * 46 / 65);
-    min-height: calc(var(--_slot-logo) * 46 / 65);
-    font-size: calc(var(--_slot-logo) * 24 / 65);
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    margin: 0;
 }
 #flux-diagram #timeline-events-logos:has(> :nth-child(5)) > .btn-year-indexed:nth-child(4) {
     grid-column: 2 / span 2;

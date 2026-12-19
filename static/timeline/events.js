@@ -1,6 +1,7 @@
 /* File: events.js - Gestion des événements de la timeline
  * Desc: Logique pour créer et gérer les boutons d'événements selon l'époque géologique
- * Version 1.6.0
+ * Version 1.6.1
+ *   - v1.6.1: logo d'un scénario sans alt (il prenait la place de la bulle) ; la bulle courte le montre en grand.
  *   - v1.6.0: bouton de scénario de 📱 : son logo SSPn.png à la place de l'emoji.
  *   - v1.5.0: le bouton d'une tranche de 📱 annonce ce qu'il POSE (texts/epochs_alt2sec.js libelleTranche) : mesures de 2000 à
  *             2025, puis les émissions de son scénario.
@@ -164,14 +165,17 @@ function boutonTranche(key, cfg) {
         el.dataset.scenario = key;
         const img = document.createElement('img');
         img.src = 'fonts/pics/' + window.SCENARIOS_FUTUR.BOUTONS[key].NOM.slice(0, 4) + '.png';
-        img.alt = key;
+        img.alt = '';   // un alt non vide prenait la place de la bulle du bouton
         img.className = 'logo-scenario';
         el.replaceChildren(img);
         const c = window.SCENARIOS_FUTUR.BOUTONS[key].COULEUR;   // '#rrggbb' → « r, g, b »
         el.style.setProperty('--pulse-rgb', [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }).join(', '));
     }
     el.alt = window.libelleTranche(key, cfg);
-    addEventTooltip(el, key, key + ' ' + el.alt);
+    // Bulle courte : la fiche du scénario, son logo en grand à gauche du libellé.
+    const texte = key + ' ' + el.alt;
+    addEventTooltip(el, key, el.dataset.scenario
+        ? '<div class="fiche-scenario"><img src="' + el.firstChild.src + '" alt=""><div>' + texte + '</div></div>' : texte);
     el.addEventListener('click', function () { jouerClic(key); });
     return el;
 }
