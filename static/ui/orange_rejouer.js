@@ -5,7 +5,7 @@
 //       calcul comme une progression gardée (progression.js), puis le clic d'arrivée de la chaîne est joué comme un clic
 //       d'événement (events.js jouerClic : tictime, passage animé dans l'époque). Sans ces fichiers (chaîne pas encore jouée),
 //       le clic ne fait qu'une erreur en console.
-// Version 1.1.0 — le clic rejoué garde les jauges de l'écran.
+// Version 1.3.0 — le clic attend le dessin de l'état remis (bandeau de calcul gardé) ; 1.2.0 : état copié, fichier hors cache. 1.1.0 : jauges de l'écran gardées.
 // Date: [December 18, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.ORANGE_REJOUER = (function () {
@@ -18,10 +18,19 @@ window.ORANGE_REJOUER = (function () {
     function jouer(ep) {
         const G = O.etats[ep], jauges = window.DATA['🎚️'];
         console.info('[orange] ' + ep + ' : depuis ' + G.depuis + ', clic ' + G.cle + ' ; la chaîne y arrivait à ' + (G.T - 273.15).toFixed(2) + ' °C');
-        window.PROGRESSION.reprendre(G);
-        window.DATA['🎚️'] = jauges;
-        window.TUNING.fillDataTuningFromBary();
-        window.jouerClic(G.cle);
+        // Le clic attend la fin du dessin de l'état remis (flux:lastDrawn, émis par reprendre, tout de suite ou après le
+        // spectre) : sinon ce dessin finit pendant le calcul et en cache le bandeau (loader_panels.js).
+        const IO = window.IO_LISTENER;
+        const cliquer = function () {
+            IO.off('flux:lastDrawn', cliquer);
+            window.DATA['🎚️'] = jauges;
+            window.TUNING.fillDataTuningFromBary();
+            window.jouerClic(G.cle);
+        };
+        IO.on('flux:lastDrawn', cliquer, 'orange_rejouer');
+        // Une COPIE de l'état : reprendre pose ses objets dans DATA, que le calcul réécrit ; l'état gardé doit rester celui du
+        // point orange pour le 🎢 suivant.
+        window.PROGRESSION.reprendre(structuredClone(G));
     }
 
     return {
@@ -30,7 +39,8 @@ window.ORANGE_REJOUER = (function () {
             if (!(ep in O.fichiers)) console.error('[orange] aucun point orange gardé pour ' + ep + ' : relancer scripts/bench_headless/etats_chaine.py');
             if (ep in O.etats) { jouer(ep); return; }
             const s = document.createElement('script');
-            s.src = 'static/etats_orange/' + O.fichiers[ep];
+            // Hors cache : le fichier garde son nom d'une chaîne à l'autre (etats_chaine.py) ; ~250 Ko, une fois par page et par époque.
+            s.src = 'static/etats_orange/' + O.fichiers[ep] + '?' + Date.now();
             s.onload = function () { jouer(ep); };
             document.head.appendChild(s);
         }

@@ -1,6 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
-// Version 1.12.0 — etats_orange/index.js et orange_rejouer.js (🎢 de la frise).
+// Version 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
 // Version 1.11.0 — etat_2025.js : l'état de 2025 montré à la première visite.
 // Version 1.10.0 — sans calage_ceres.js (📡 CERES remet les jauges par défaut).
 // Version 1.9.0 — fenêtre Calculs.
@@ -437,8 +437,10 @@
         IO_LISTENER.on('flux:lastDrawn', function () {
                 window.COMPUTE_LOADER.hide();
             }, 'loader_panels');
+        // Terre redessinée : le bandeau tombe, sauf pendant un calcul (un passage d'époque au milieu du calcul, le 🎢 de la
+        // frise) : flux:lastDrawn le cache à sa fin.
         IO_LISTENER.on('three:runStart', function () {
-                window.COMPUTE_LOADER.hide();
+                if (!window.SYNC_STATE.calculationInProgress) window.COMPUTE_LOADER.hide();
             }, 'loader_panels');
         // Mettre à jour les actions 🕰 (météorite, impact, etc.) après injection du contenu visu
         if (typeof window.updateEpochActions === 'function') {
