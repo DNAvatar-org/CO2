@@ -1,6 +1,6 @@
 /* File: events.js - Gestion des événements de la timeline
  * Desc: Logique pour créer et gérer les boutons d'événements selon l'époque géologique
- * Version 1.7.0 — logo d'un scénario lu dans charsImages (getLogoImageSrc) ; sans image, l'emoji du bouton.
+ * Version 1.8.0 — les images des boutons (☄️ 🎇, scénarios) suivent le bouton ⚛️/💈 : dessins = png, molécules = emoji.
  *   - v1.6.2: après 2025, titre « CHOIX POLITIQUE » au lieu de « EVENEMENT ».
  *   - v1.6.1: logo d'un scénario sans alt (il prenait la place de la bulle) ; la bulle courte le montre en grand.
  *   - v1.6.0: bouton de scénario de 📱 : son logo SSPn.png à la place de l'emoji.
@@ -115,39 +115,41 @@ function jouerClic(key) {
     window.updateEpochActions();
 }
 
-/** Un bouton d'action (rendu seul ; le clic va à jouerClic). */
+/** Un bouton d'action (rendu seul ; le clic va à jouerClic). ☄️ et 🎇 ont une image (charsImages), montrée en mode dessins
+ *  (bouton ⚛️/💈, organigramme/pictos_gaz.js) ; en mode molécules, leur emoji. */
 function boutonAction(key, cfg) {
-    let el;
     let court;
-    if (key === '☄️' || key === '🎇') {
+    let alt;
+    if (key === '☄️') {
+        const m = window.CLICS.eauDuClic();
+        court = 'Météorite de glace<br>' + (m >= 1e12 ? formatMassGT(m) : formatMass(m)) + '<br>' + formatStepLabel(window.CLICS.pas(key)) + ' pour ce clic';
+        alt = 'Météorite de glace ' + formatStepLabel(window.CLICS.pas(key));
+    } else if (key === '🎇') {
+        court = 'Impact majeur — crée la Lune';
+        alt = '';
+    } else if (window.CLICS.TICS.includes(key)) {
+        alt = formatStepLabel(window.CLICS.pas(key));
+        court = alt + ' pour ce clic';
+        // Chemin d'une époque qui en offre (🐾, 🦘) : son nom d'abord (Alphabet), puis la durée de ce clic.
+        const W = window.TIMELINE[window.DATA['📜']['👉']]['🕰'];
+        if ('🛤' in W && key in W['🛤']) court = window.CHARS_DESC[key] + '<br>' + court;
+    } else {
+        // 🗻 / 🌋 : bulle = DESC du logo dans l'Alphabet (source unique), pas de texte par action.
+        alt = window.CHARS_DESC[key];
+        court = alt;
+    }
+    let el;
+    if ((key === '☄️' || key === '🎇') && !window.pictosMolecules()) {
         el = document.createElement('img');
         el.src = window.getLogoImageSrc(key);
         el.className = 'btn-events organigram-logo organigram-action-logo';
-        if (key === '☄️') {
-            const m = window.CLICS.eauDuClic();
-            court = 'Météorite de glace<br>' + (m >= 1e12 ? formatMassGT(m) : formatMass(m)) + '<br>' + formatStepLabel(window.CLICS.pas(key)) + ' pour ce clic';
-            el.alt = 'Météorite de glace ' + formatStepLabel(window.CLICS.pas(key));
-        } else {
-            court = 'Impact majeur — crée la Lune';
-            el.alt = '';
-        }
     } else {
         el = document.createElement('button');
         el.type = 'button';
         el.className = 'icon-button btn-events organigram-logo organigram-action-logo';
         el.textContent = key;
-        if (window.CLICS.TICS.includes(key)) {
-            el.alt = formatStepLabel(window.CLICS.pas(key));
-            court = el.alt + ' pour ce clic';
-            // Chemin d'une époque qui en offre (🐾, 🦘) : son nom d'abord (Alphabet), puis la durée de ce clic.
-            const W = window.TIMELINE[window.DATA['📜']['👉']]['🕰'];
-            if ('🛤' in W && key in W['🛤']) court = window.CHARS_DESC[key] + '<br>' + court;
-        } else {
-            // 🗻 / 🌋 : bulle = DESC du logo dans l'Alphabet (source unique), pas de texte par action.
-            el.alt = window.CHARS_DESC[key];
-            court = el.alt;
-        }
     }
+    el.alt = alt;
     addEventTooltip(el, key, court);
     el.addEventListener('click', function () { jouerClic(key); });
     return el;
@@ -162,7 +164,8 @@ function boutonTranche(key, cfg) {
     el.textContent = key;
     // Scénario (après 2025) : son image s'il en a une (charsImages, alphabet_render.js), sinon son emoji ; son halo à la
     // couleur de sa courbe d'Histoire (organigramme.css, [data-scenario]).
-    const logo = window.getLogoImageSrc(key);
+    // Image en mode dessins seulement (bouton ⚛️/💈, organigramme/pictos_gaz.js) ; en mode molécules, l'emoji.
+    const logo = window.pictosMolecules() ? null : window.getLogoImageSrc(key);
     if (window.CLICS.date() >= window.SCENARIOS_FUTUR.AN) {
         el.dataset.scenario = key;
         if (logo) {

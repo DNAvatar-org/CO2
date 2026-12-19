@@ -218,6 +218,10 @@
       "dest": "pages/bilan_radiatif/CO2/fonts/pics/SSP3.png"
     },
     {
+      "src": "fonts/pics/SSP4.png",
+      "dest": "pages/bilan_radiatif/CO2/fonts/pics/SSP4.png"
+    },
+    {
       "src": "fonts/pics/SSP5.png",
       "dest": "pages/bilan_radiatif/CO2/fonts/pics/SSP5.png"
     },
