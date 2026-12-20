@@ -1,5 +1,6 @@
 // File: organigramme/organigramme.js - Génération automatique du diagramme de flux énergétique
 // Desc: Module JavaScript pour créer automatiquement un diagramme de flux énergétique à partir d'un graphe (nœuds et arcs)
+// Logs: v1.0.138 flux solaire absorbé lu dans l'état (S/4 × (1 − 🍰🪩📿)) au lieu de recalculer l'albédo à chaque affichage.
 // Logs: v1.0.137 petit 🎢 à droite de la date de chaque époque (sauf ⚫) : rejoue l'arrivée de l'orange (orange_rejouer.js).
 // Logs: v1.0.136 colonne d'ozone lue dans DATA['🫧']['🛡'].
 // Logs: v1.0.135 boutons CO₂ et CH₄ : leurs parts d'EDS par retrait (🧲📛🏭, 🧲📛🐄), plus le ΔF de Myhre.
@@ -5229,24 +5230,9 @@ ORG.updateFluxLabels = function (eventId) {
   // 🔒 FORMULE TOUJOURS UTILISÉE : solar_flux_absorbed_wm = solar_flux_average_wm - solar_flux_reflected_wm
   // Pas de cas particulier, même en corps noir (albedo = 0, donc solar_flux_reflected_wm = 0)
   // Entrer dans la formule avec des paramètres à 0 est plus propre que de zapper des étapes
-  let solar_flux_absorbed;
-  // Récupérer le flux géothermique pour calculateSolarFluxAbsorbed
-  let geo_flux = null;
-  if (
-    window.RUNTIME_STATE.currentEpochName &&
-    window.GEOLOGY && window.GEOLOGY.getGeologicalPeriodByName
-  ) {
-    const currentEpoch = window.GEOLOGY.getGeologicalPeriodByName(
-      window.RUNTIME_STATE.currentEpochName,
-    );
-    if (currentEpoch && typeof currentEpoch.geothermal_flux === "number") {
-      geo_flux = currentEpoch.geothermal_flux;
-    }
-  }
-  // 🔒 TOUJOURS utiliser calculateSolarFluxAbsorbed (même en corps noir)
-  // La fonction utilise la formule : solar_flux_absorbed_wm = solar_flux_average_wm - solar_flux_reflected_wm
-  // En corps noir, albedo = 0, donc solar_flux_reflected_wm = 0, donc solar_flux_absorbed_wm = solar_flux_average_wm
-  solar_flux_absorbed = window.ALBEDO.calculateSolarFluxAbsorbed(T0_num, h2o_enabled, geo_flux);
+  // Flux solaire absorbé : celui de l'état, S/4 × (1 − 🍰🪩📿), l'albédo que le moteur a posé à son dernier pas. Plus de
+  // calculateSolarFluxAbsorbed ici : il refaisait calculateAlbedo (≈ 1,8 s à 📱, deux à trois fois par affichage) pour la même valeur.
+  const solar_flux_absorbed = DATA['☀️']['🧲☀️🎱'] * (1 - DATA['🪩']['🍰🪩📿']);
 
   // Calculer le flux réfléchi avec l'albedo (venant de data.albedo ou recalculé)
   const flux_reflected = SOLAR_FLUX_AVERAGE * albedo_num;
