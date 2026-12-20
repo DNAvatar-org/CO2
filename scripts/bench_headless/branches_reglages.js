@@ -2,14 +2,26 @@
 // Desc: Sonde de branches_reglages.py : les cinq branches des scénarios après 2025, à un réglage de jauges donné (📡 CERES ou
 //       📐 pente minimale). Jauges posées (__JAUGES__, null = défaut), clic frise 📱, ⛽ (2000 → 2025, mesuré), puis chaque
 //       bouton repris de cet état de 2025 jusqu'à la borne de la frise (2300), comme courbe_modele.js (mode clics).
+// Version 1.1.0 — __DEPART__ : partir de la fin de l'orange du réglage (arrivée dans 📱 rejouée depuis son 🎢) au lieu du clic frise.
 // Version 1.0.0
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__='start'; window.__BRANCHES__=null; window.__ERR__=null;
 (async () => { try {
-  const api = window.getBilanRadiatifAPI(function(){}), D = window.DATA, J = __JAUGES__;
-  if (J !== null) window.TUNING.applyTuningPayload({ baryByGroup: J });
-  window.CLICS.frise('📱');
-  window.__PROG__ = 'frise 📱'; await api.run({ epochId: '📱', animEnabled: false, precisionK: 0 });
+  const api = window.getBilanRadiatifAPI(function(){}), D = window.DATA, J = __JAUGES__, G = __DEPART__;
+  if (G === null) {
+    if (J !== null) window.TUNING.applyTuningPayload({ baryByGroup: J });
+    window.CLICS.frise('📱');
+    window.__PROG__ = 'frise 📱'; await api.run({ epochId: '📱', animEnabled: false, precisionK: 0 });
+  } else {
+    // Fin de l'orange du réglage (fin_chaine.js) : l'état d'avant l'arrivée dans 📱, puis le clic d'arrivée (1975 → 2000).
+    window.CLICS.frise(G.etat.DATA['📜']['🗿']);
+    for (const k of Object.keys(G.etat.DATA)) D[k] = G.etat.DATA[k];
+    window.OCEAN_SINK.poserBoxesKg(G.etat.puits.ocean); window.LAND_SINK.poser(G.etat.puits.terre);
+    window.TUNING.applyTuningPayload({ baryByGroup: J });
+    const r = window.CLICS.jouer(G.key);
+    window.CLICS.passer(r.passage);
+    window.__PROG__ = 'arrivée 📱'; await api.run({ epochId: D['📜']['🗿'], animEnabled: true, precisionK: 0 });
+  }
   const t0 = D['📜']['⏳'];
   window.CLICS.jouer('⛽');
   window.__PROG__ = '⛽ 2000 → 2025'; await api.run({ epochId: '📱', animEnabled: true, precisionK: 0 });

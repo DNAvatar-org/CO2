@@ -5,7 +5,8 @@
 #       acp_jauges.js JAUGES_CERES).
 #       Chaque réglage garde sa clé ; relancer l'un ne touche pas l'autre. Histoire montre les branches du réglage en cours.
 #       Usage (depuis CO2/scripts/bench_headless) : python3 -I branches_reglages.py 📐 [--hote m4]
-#                                                   python3 -I branches_reglages.py 📡 --jauges ceres.json [--hote m4]
+#                                                   python3 -I branches_reglages.py 📡 --jauges ceres.json [--fin fin.json] [--hote m4]
+# Version 1.2.0 — --fin : branches parties de la fin de l'orange du réglage.
 # Version 1.1.0 — 📐 est le réglage par défaut ; 📡 lit ses jauges dans un fichier.
 # Version 1.0.0
 # Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -13,9 +14,16 @@ import argparse, json, os, re, subprocess, sys, tempfile, datetime
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.abspath(os.path.join(ICI, '..', '..', 'static', 'histoire', 'scenarios_reglages.js'))
 ap = argparse.ArgumentParser(); ap.add_argument('reglage', choices=['📡', '📐']); ap.add_argument('--jauges'); ap.add_argument('--hote')
+ap.add_argument('--fin', help='sortie de fin_chaine.py de ce réglage : les branches partent de la fin de son orange (exige --jauges)')
 A = ap.parse_args()
 J = json.load(open(A.jauges, encoding='utf-8')) if A.jauges else None
-tpl = open(os.path.join(ICI, 'branches_reglages.js'), encoding='utf-8').read().replace('__JAUGES__', json.dumps(J, ensure_ascii=False))
+G = None
+if A.fin:
+    (G,) = [d for d in json.load(open(A.fin, encoding='utf-8'))['departs'] if d['ep'] == '📱']
+    # Gaz de l'EESC (ETAT_VERSION 82) absents d'un état plus ancien : leur écart est nul avant 2025.
+    for nom in ('Halon-1211', 'Halon-1301', 'Halon-2402', 'CH3Br', 'CH3Cl', 'CH3CCl3'):
+        G['etat']['DATA']['📜']['🔺🍰🧯'].setdefault(nom, 0)
+tpl = open(os.path.join(ICI, 'branches_reglages.js'), encoding='utf-8').read().replace('__JAUGES__', json.dumps(J, ensure_ascii=False)).replace('__DEPART__', json.dumps(G, ensure_ascii=False))
 with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8', dir=ICI) as t:
     t.write(tpl); tmp = t.name
 p = subprocess.run([sys.executable, '-I', 'run.py', tmp, '--var', '__BRANCHES__', '--timeout', '7200'] + (['--hote', A.hote] if A.hote else []),

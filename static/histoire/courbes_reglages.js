@@ -2667,7 +2667,132 @@ window.HISTOIRE.courbesReglages = {
     "st": "converged"
    }
   ],
-  "frise": []
+  "frise": [
+   {
+    "etape": "frise 🦣",
+    "cle": null,
+    "dt": null,
+    "mode": "frise",
+    "ep": "🦣",
+    "T": 13.34,
+    "albedo": 0.303,
+    "eds": 0.3785,
+    "nuages": [
+     0.656,
+     0.39
+    ],
+    "glace": [
+     0.108,
+     0.7
+    ],
+    "h2o": 10980,
+    "ch4": 0.6921,
+    "n2o": 271.2,
+    "o3": 298,
+    "ppm": 281.7,
+    "emis": 0,
+    "Tint": 1259.6,
+    "geo": 0.05313,
+    "ocean": 0,
+    "TW": 27.07,
+    "solidif": 4509700000,
+    "t": 2580000,
+    "st": "converged"
+   },
+   {
+    "etape": "frise 🛖",
+    "cle": null,
+    "dt": null,
+    "mode": "frise",
+    "ep": "🛖",
+    "T": 12.45,
+    "albedo": 0.3067,
+    "eds": 0.3741,
+    "nuages": [
+     0.657,
+     0.39
+    ],
+    "glace": [
+     0.117,
+     0.7
+    ],
+    "h2o": 10360,
+    "ch4": 0.5818,
+    "n2o": 246.8,
+    "o3": 298,
+    "ppm": 256.3,
+    "emis": 0,
+    "Tint": 1259.6,
+    "geo": 0.05311,
+    "ocean": 0,
+    "TW": 27.06,
+    "solidif": 4509700000,
+    "t": 11725,
+    "st": "converged"
+   },
+   {
+    "etape": "frise 🚂",
+    "cle": null,
+    "dt": null,
+    "mode": "frise",
+    "ep": "🚂",
+    "T": 12.99,
+    "albedo": 0.3048,
+    "eds": 0.3771,
+    "nuages": [
+     0.657,
+     0.39
+    ],
+    "glace": [
+     0.114,
+     0.7
+    ],
+    "h2o": 10730,
+    "ch4": 0.7025,
+    "n2o": 271.2,
+    "o3": 298,
+    "ppm": 276.8,
+    "emis": 0,
+    "Tint": 1259.6,
+    "geo": 0.05311,
+    "ocean": 0,
+    "TW": 27.06,
+    "solidif": 4509700000,
+    "t": 275,
+    "st": "converged"
+   },
+   {
+    "etape": "frise 📱",
+    "cle": null,
+    "dt": null,
+    "mode": "frise",
+    "ep": "📱",
+    "T": 14.19,
+    "albedo": 0.3044,
+    "eds": 0.3883,
+    "nuages": [
+     0.655,
+     0.39
+    ],
+    "glace": [
+     0.102,
+     0.7
+    ],
+    "h2o": 11600,
+    "ch4": 1.734,
+    "n2o": 316,
+    "o3": 291,
+    "ppm": 369.9,
+    "emis": 0,
+    "Tint": 1259.6,
+    "geo": 0.05311,
+    "ocean": -0.4449,
+    "TW": 27.06,
+    "solidif": 4509700000,
+    "t": 25,
+    "st": "converged"
+   }
+  ]
  },
  "📡": {
   "bary": {
@@ -5330,6 +5455,131 @@ window.HISTOIRE.courbesReglages = {
     "st": "converged"
    }
   ],
-  "frise": []
+  "frise": [
+   {
+    "etape": "frise 🦣",
+    "cle": null,
+    "dt": null,
+    "mode": "frise",
+    "ep": "🦣",
+    "T": 13.39,
+    "albedo": 0.299,
+    "eds": 0.3754,
+    "nuages": [
+     0.656,
+     0.38
+    ],
+    "glace": [
+     0.109,
+     0.7
+    ],
+    "h2o": 10970,
+    "ch4": 0.6921,
+    "n2o": 271.2,
+    "o3": 298,
+    "ppm": 281.7,
+    "emis": 0,
+    "Tint": 1259.6,
+    "geo": 0.05313,
+    "ocean": 0,
+    "TW": 27.07,
+    "solidif": 4509700000,
+    "t": 2580000,
+    "st": "converged"
+   },
+   {
+    "etape": "frise 🛖",
+    "cle": null,
+    "dt": null,
+    "mode": "frise",
+    "ep": "🛖",
+    "T": 12.48,
+    "albedo": 0.3029,
+    "eds": 0.371,
+    "nuages": [
+     0.658,
+     0.38
+    ],
+    "glace": [
+     0.118,
+     0.7
+    ],
+    "h2o": 10340,
+    "ch4": 0.5818,
+    "n2o": 246.8,
+    "o3": 298,
+    "ppm": 256.3,
+    "emis": 0,
+    "Tint": 1259.6,
+    "geo": 0.05311,
+    "ocean": 0,
+    "TW": 27.06,
+    "solidif": 4509700000,
+    "t": 11725,
+    "st": "converged"
+   },
+   {
+    "etape": "frise 🚂",
+    "cle": null,
+    "dt": null,
+    "mode": "frise",
+    "ep": "🚂",
+    "T": 13.02,
+    "albedo": 0.3009,
+    "eds": 0.374,
+    "nuages": [
+     0.657,
+     0.38
+    ],
+    "glace": [
+     0.115,
+     0.7
+    ],
+    "h2o": 10710,
+    "ch4": 0.7025,
+    "n2o": 271.2,
+    "o3": 298,
+    "ppm": 276.8,
+    "emis": 0,
+    "Tint": 1259.6,
+    "geo": 0.05311,
+    "ocean": 0,
+    "TW": 27.06,
+    "solidif": 4509700000,
+    "t": 275,
+    "st": "converged"
+   },
+   {
+    "etape": "frise 📱",
+    "cle": null,
+    "dt": null,
+    "mode": "frise",
+    "ep": "📱",
+    "T": 14.25,
+    "albedo": 0.3005,
+    "eds": 0.3855,
+    "nuages": [
+     0.655,
+     0.38
+    ],
+    "glace": [
+     0.103,
+     0.7
+    ],
+    "h2o": 11590,
+    "ch4": 1.734,
+    "n2o": 316,
+    "o3": 291,
+    "ppm": 369.9,
+    "emis": 0,
+    "Tint": 1259.6,
+    "geo": 0.05311,
+    "ocean": -0.4879,
+    "TW": 27.06,
+    "solidif": 4509700000,
+    "t": 25,
+    "st": "converged"
+   }
+  ]
  }
 };
