@@ -1,7 +1,7 @@
 # File: CO2/scripts/futur/scenarios_futur.py
 # Desc: Écrit API_BILAN/config/scenarios_futur.js : les ÉMISSIONS anthropiques publiées des cinq scénarios que posent les boutons
 #       de 📱 après 2025 (🌐 SSP1-2.6, 🌈 SSP2-4.5, 🏡 SSP4-6.0, ⛽ SSP3-7.0, 🛢 SSP5-8.5), en unités publiées, aux années publiées — CO₂,
-#       CH₄, N₂O, SO₂ et les treize gaz halogénés du moteur —, et l'inventaire de 2025 du CH₄ et du N₂O. Ne lit rien du moteur et n'écrit aucune concentration : les concentrations
+#       CH₄, N₂O, SO₂, les treize gaz halogénés du transfert et les cinq autres gaz de l'EESC (data/eesc.js) —, et l'inventaire de 2025 du CH₄ et du N₂O. Ne lit rien du moteur et n'écrit aucune concentration : les concentrations
 #       sortent des équations du moteur (API_BILAN/chimie/, puits de carbone), le raccord à l'inventaire est fait à
 #       l'exécution par API_BILAN/chimie/emissions.js.
 #         · rcmip-emissions-annual-means-v5-1-0.csv — RCMIP v5.1.0 (Nicholls & Lewis 2021, Zenodo 10.5281/zenodo.4589756 ;
@@ -15,6 +15,7 @@
 #       moyenne 2005–2014.
 #       Usage (depuis CO2/) : python3 -I scripts/futur/scenarios_futur.py ../_donnees_brutes/rcmip_v5_1_0/rcmip-emissions-annual-means-v5-1-0.csv
 #                             ../_donnees_brutes/ceds_v2024_07_08/CEDS_v_2024_07_08_aggregate.zip ../API_BILAN/config/scenarios_futur.js
+# Version 1.3.0 — émissions du CH₃CCl₃, des halons, du CH₃Br et du CH₃Cl (EESC, ozone stratosphérique).
 # Version 1.2.0 — cinquième scénario, SSP4-6.0 (🏡).
 # Version 1.1.0 — émissions des gaz halogénés (kt/an par gaz).
 # Date: [December 16, 2026]
@@ -38,7 +39,11 @@ HALOGENES = [('CFC-12', 'Emissions|Montreal Gases|CFC|CFC12', 'kt CFC12/yr'), ('
              ('HFC-125', 'Emissions|F-Gases|HFC|HFC125', 'kt HFC125/yr'), ('HFC-23', 'Emissions|F-Gases|HFC|HFC23', 'kt HFC23/yr'),
              ('SF6', 'Emissions|F-Gases|SF6', 'kt SF6/yr'), ('HFC-143a', 'Emissions|F-Gases|HFC|HFC143a', 'kt HFC143a/yr'),
              ('HFC-32', 'Emissions|F-Gases|HFC|HFC32', 'kt HFC32/yr'), ('HCFC-141b', 'Emissions|Montreal Gases|HCFC141b', 'kt HCFC141b/yr'),
-             ('HCFC-142b', 'Emissions|Montreal Gases|HCFC142b', 'kt HCFC142b/yr')]
+             ('HCFC-142b', 'Emissions|Montreal Gases|HCFC142b', 'kt HCFC142b/yr'),
+             # gaz de l'EESC absents du transfert (data/eesc.js) : leur bilan de masse fait remonter l'ozone stratosphérique
+             ('CH3CCl3', 'Emissions|Montreal Gases|CH3CCl3', 'kt CH3CCl3/yr'), ('Halon-1211', 'Emissions|Montreal Gases|Halon1211', 'kt Halon1211/yr'), ('Halon-1301', 'Emissions|Montreal Gases|Halon1301', 'kt Halon1301/yr'),
+             ('Halon-2402', 'Emissions|Montreal Gases|Halon2402', 'kt Halon2402/yr'), ('CH3Br', 'Emissions|Montreal Gases|CH3Br', 'kt CH3Br/yr'),
+             ('CH3Cl', 'Emissions|Montreal Gases|CH3Cl', 'kt CH3Cl/yr')]
 CLES_HALOGENES = {"'%s'" % nom for nom, _, _ in HALOGENES}   # telles qu'écrites : entre apostrophes (un tiret n'est pas un identifiant)
 GRANDEURS += [("'%s'" % nom, var, unite, 1.0) for nom, var, unite in HALOGENES]
 AN = 2025                                  # année de l'inventaire (CEDS 2022 tenu) : départ des scénarios
