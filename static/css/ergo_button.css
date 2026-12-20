@@ -1,6 +1,6 @@
 /* File: ergo_button.css - Système de boutons ergonomiques réutilisables
  * Desc: Styles CSS pour des boutons circulaires avec états checked/selected/unselected
- * Version 1.4.0 — titre d'un scénario dans sa bulle longue (.titre-scenario) ; 1.3.0 : fiche d'un scénario dans sa bulle (.fiche-scenario) ; 1.2.0 : logo des boutons (.logo-scenario).
+ * Version 1.5.0 — plus de logo dans les boutons de scénario (.logo-scenario retiré) ; 1.4.0 : titre d'un scénario dans sa bulle longue (.titre-scenario) ; 1.3.0 : fiche d'un scénario dans sa bulle (.fiche-scenario) ; 1.2.0 : logo des boutons (.logo-scenario).
  * Copyright 2025 DNAvatar.org - Arnaud Maignan
  * Licensed under Apache License 2.0 with Commons Clause.
  * See LICENSE_HEADER.txt for full terms.
@@ -209,14 +209,6 @@
     }
 }
 
-
-/* Logo d'un bouton de scénario de 📱 (fonts/pics/SSPn.png, timeline/events.js boutonTranche) : il remplit le bouton */
-.logo-scenario {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none;
-}
 
 /* Fiche d'un scénario dans la bulle courte (alt0sec) : son logo en grand, à gauche du libellé (une ligne par gaz) */
 .fiche-scenario {

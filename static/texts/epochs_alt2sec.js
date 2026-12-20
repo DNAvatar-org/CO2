@@ -1,7 +1,7 @@
 // File: CO2/static/texts/epochs_alt2sec.js - Récits alt2sec des époques et des événements
 // Desc: En français, dans l'architecture, je suis le TEXTE (histoire de la Terre) affiché en bulle longue (~2 s)
 //       sur les boutons d'époque de la frise et sur les boutons d'événement.
-// Version 1.7.0
+// Version 1.8.0 — scénario : ni « le clic part des émissions de 2025… » ni « le bouton pose des émissions, rien d'autre ».
 // Date: [December 16, 2026]
 // logs :
 //   - v1.7.0: scénario : titre et « Une hypothèse…, pas une prévision. » (italique, à droite) sur la même ligne.
@@ -618,9 +618,8 @@ function recitTranche(eventKey) {
         : cfg['📝'];
     const blocks = [recit, 'Ce que le bouton pose :\n' + libelleTranche(eventKey, cfg)];
     if (an0 >= S.AN) {
-        if (an0 < window.EMISSIONS.AN_RETOUR) blocks.push('Le clic part des émissions mesurées de ' + S.AN + ' ; le scénario publié est rejoint en ' + window.EMISSIONS.AN_RETOUR + '.');
         if (an0 > S.AN && eventKey !== window.DATA['📜']['🔘🕰']) blocks.push('Vous changez de scénario en route : ce mélange n\'a été publié par personne.');
-        blocks.push('Le bouton pose des émissions, rien d\'autre. Les concentrations sont calculées : le CO₂ par l\'océan et les forêts, '
+        blocks.push('Les concentrations sont calculées : le CO₂ par l\'océan et les forêts, '
             + 'le méthane, le protoxyde d\'azote et les gaz halogénés par leur durée de vie dans l\'air, le sulfate par sa retombée (quelques jours), '
             + 'l\'ozone de la basse atmosphère par le méthane. Restent à leur état de ' + S.AN + ' : l\'ozone de la haute atmosphère, '
             + 'l\'effet direct des oxydes d\'azote sur l\'ozone, les durées de vie du méthane et des gaz halogénés.');
