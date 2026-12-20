@@ -4,6 +4,7 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.26.0 — orange et magenta du réglage en cours (courbes_reglages.js) : fin de chaîne et clics frise refaits à ses jauges.
 // Version 1.25.0 — branches des scénarios du réglage en cours (📡 CERES ou 📐 pente minimale), depuis son état de 2025.
 // Version 1.24.0 — bulles du CO₂ émis par clic sur les branches des scénarios après 2025.
 // Version 1.23.0 — légende : l'insolation sur la première ligne, les cinq scénarios sur la leur.
@@ -189,6 +190,21 @@
 
     /** Valeur à t (années avant L.AN) d'une courbe du modèle, en segments de point à point comme courbe() ; sur un saut
      *  vertical (deux points à la même date), la valeur d'après. */
+    /** Réglage dont Histoire montre les courbes : 📐 s'il est en cours de Tuning, sinon 📡 CERES. */
+    const reglageMontre = () => H.reglage === '📐' ? '📐' : '📡';
+    /** L'orange du réglage : la chaîne d'origine jusqu'à l'arrivée dans l'époque d'où sa fin a été refaite, puis cette fin. */
+    function orangeDuReglage() {
+        if (!(reglageMontre() in H.courbesReglages)) return H.modele;   // réglage dont la fin n'est pas encore refaite : l'orange d'origine
+        const R = H.courbesReglages[reglageMontre()], t0 = R.orange[0].t;
+        return { mode: 'clics', points: H.modele.points.filter((p) => p.t > t0).concat(R.orange) };
+    }
+    /** La magenta du réglage : les clics frise d'origine, sauf ceux des époques refaites à ses jauges. */
+    function magentaDuReglage() {
+        if (!(reglageMontre() in H.courbesReglages)) return H.modeleFrise;
+        const R = H.courbesReglages[reglageMontre()], refaites = R.frise.map((p) => p.ep);
+        return { mode: 'frise', points: H.modeleFrise.points.filter((p) => !refaites.includes(p.ep)).concat(R.frise) };
+    }
+
     function valeurModele(M, t) {
         const pts = M.points;   // ordre chronologique : t décroissant
         let i = 0;
@@ -212,7 +228,7 @@
         if (debut >= fin) return;
         if (INSOL === null) INSOL = tableInsol();
         let somme = 0;
-        for (let k = 0; k <= 32; k++) somme += valeurModele(H.modele, AN - (debut + (fin - debut) * k / 32));   // centrée sur l'orange
+        for (let k = 0; k <= 32; k++) somme += valeurModele(orangeDuReglage(), AN - (debut + (fin - debut) * k / 32));   // centrée sur l'orange
         // Échelle propre (sans rapport avec les °C) : l'écart min–max de l'insolation occupe au plus le tiers de la hauteur.
         const yc = py(somme / 33), k = Math.min(bas - haut, v.height / 3) / (INSOL.max - INSOL.min);
         const y = (w) => yc - (w - INSOL.moyenne) * k;
@@ -307,10 +323,10 @@
         // violette en tirets : l'orange se voit entre les tirets). Le centre de la cyan, en pointillés, passe
         // par-dessus les deux.
         H.dessinerCritere(ctx, px, py, zones);   // clics hors de la bande du critère (rendu_critere.js), sous l'orange : son survol reste au centre
-        courbe(ctx, H.modele, COUL.mod, []);   // chaîne de clics : chaque calcul part de l'état du précédent
+        courbe(ctx, orangeDuReglage(), COUL.mod, []);   // chaîne de clics : chaque calcul part de l'état du précédent
         // Les cinq boutons de 📱 après 2025 : branches du réglage en cours de Tuning (📐 pente minimale, sinon 📡 CERES : les
         // jauges par défaut), chacune partie de l'état de 2025 de ce réglage (scenarios_reglages.js, branches_reglages.py).
-        const R = H.scenariosReglages[H.reglage === '📐' ? '📐' : '📡'], branches = R.scenarios, depart = R.depart;
+        const R = H.scenariosReglages[reglageMontre()], branches = R.scenarios, depart = R.depart;
         Object.keys(B).forEach((b) => courbe(ctx, { points: [depart].concat(branches[b]) }, B[b].COULEUR, []));
         // Nom du scénario sous le bout de sa branche (2300), à sa couleur, aligné à droite sur ce bout.
         ctx.font = '11px Tahoma'; ctx.textAlign = 'right';
@@ -319,7 +335,7 @@
             ctx.fillStyle = B[b].COULEUR;
             ctx.fillText(B[b].NOM, px(fin.t), py(fin.T) + 14);
         });
-        courbe(ctx, H.modeleFrise, COUL.frise, [8, 6]);   // clic frise de chaque époque, depuis l'état où la chaîne y arrive
+        courbe(ctx, magentaDuReglage(), COUL.frise, [8, 6]);   // clic frise de chaque époque, depuis l'état où la chaîne y arrive
         courbe(ctx, H.scenario, COUL.scen, []);   // mesures de la session
         H.dessinerCyanCentre(ctx, px, py, COUL.lit);
         H.dessinerCauses(ctx, px, py, zones);   // causes du CO₂ et des écarts de température (rendu_causes.js), par-dessus les courbes

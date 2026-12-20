@@ -2,7 +2,9 @@
 // Desc: Fin de la chaîne de l'orange sous d'autres jauges, sans rejouer son début : l'état 🎢 d'avant l'arrivée dans une
 //       époque (static/etats_orange/NN.js, préfixé par fin_chaine.py) est remis, les jauges posées (window.__JAUGES__, null =
 //       le défaut de initDATA.js), puis le clic d'arrivée et tous les clics suivants jusqu'au ⛽ 2000 → 2025 de 📱.
-//       Écrit window.__FIN__ : un point par clic (époque, années avant 2025, T °C).
+//       Écrit window.__FIN__ : un point d'Histoire par clic, et pour chaque époque atteinte l'état entier du point d'avant son
+//       clic d'arrivée (le 🎢 du réglage) et la température où la chaîne y arrive (graine du clic frise du réglage).
+// Version 1.1.0 — points d'Histoire complets, départs du 🎢 et arrivées
 // Version 1.0.0
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__='start'; window.__FIN__=null; window.__ERR__=null;
@@ -13,17 +15,24 @@ window.__PROG__='start'; window.__FIN__=null; window.__ERR__=null;
   for (const k of Object.keys(E.DATA)) D[k] = E.DATA[k];
   window.OCEAN_SINK.poserBoxesKg(E.puits.ocean); window.LAND_SINK.poser(E.puits.terre);
   window.TUNING.applyTuningPayload({ baryByGroup: window.__JAUGES__ === null ? window.DEFAULT.TUNING.baryByGroup : window.__JAUGES__ });
-  const pts = [];
-  let key = G.cle;
+  const pts = [], departs = [], arrivees = [];
+  const etatEntier = () => JSON.stringify({ DATA: D, puits: { ocean: window.OCEAN_SINK.boxesKg(), terre: window.LAND_SINK.etat() } });
+  let key = G.cle, point = G.calculs[0].point;
   while (true) {
-    const depuis = D['📜']['🗿'], r = window.CLICS.jouer(key);
+    const depuis = D['📜']['🗿'], avant = etatEntier(), pointAvant = point, r = window.CLICS.jouer(key);
     if (r.passage !== null) window.CLICS.passer(r.passage);
     window.__PROG__ = 'clic ' + depuis + ' ' + key + (r.passage !== null ? ' → ' + r.passage : ' ' + D['📜']['📿🕰']);
     await api.run({ epochId: D['📜']['🗿'], animEnabled: true, precisionK: 0 });
-    pts.push({ ep: D['📜']['🗿'], t: window.HISTOIRE.pointModele('', key, 0, 'clic').t, T: +(D['🧮']['🧮🌡️'] - K).toFixed(3) });
+    const H = D['📜'];
+    point = window.HISTOIRE.pointModele(H['🗿'] + ' ' + H['🔘🕰'], H['🔘🕰'], H['🔺⏳'], 'clic');
+    pts.push(point);
+    if (r.passage !== null) {
+      arrivees.push({ ep: r.passage, T: D['🧮']['🧮🌡️'] });
+      departs.push({ ep: r.passage, depuis, key, T: D['🧮']['🧮🌡️'], etat: JSON.parse(avant), point: pointAvant });
+    }
     if (D['📜']['🗿'] === '📱' && D['📜']['📿💫'] === 1) break;
     key = window.CLICS.prochaineAction();
   }
-  window.__FIN__ = { depuis: window.__EP__, bary: JSON.parse(JSON.stringify(D['🎚️'].baryByGroup)), points: pts };
+  window.__FIN__ = { depuis: window.__EP__, bary: JSON.parse(JSON.stringify(D['🎚️'].baryByGroup)), points: pts, arrivees, departs };
   window.__PROG__ = 'done';
 } catch (e) { window.__ERR__ = String(e && e.stack || e); window.__PROG__ = 'error'; } })(); 'x'
