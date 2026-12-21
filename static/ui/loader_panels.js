@@ -1,6 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
-// Version 1.14.0 — etats_orange/reglages.js et ui/etats_reglage.js (🎢 et clic frise par réglage) ; 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
+// Version 1.15.0 — influence_jauges.js ; 1.14.0 — etats_orange/reglages.js et ui/etats_reglage.js (🎢 et clic frise par réglage) ; 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
 // Version 1.11.0 — etat_2025.js : l'état de 2025 montré à la première visite.
 // Version 1.10.0 — sans calage_ceres.js (📡 CERES remet les jauges par défaut).
 // Version 1.9.0 — fenêtre Calculs.
@@ -73,6 +73,7 @@
             '../API_BILAN/config/matrice_sensibilite.js',   // matrice de sensibilité des jauges (engendrée, scripts/reglage)
             '../API_BILAN/demo/js/acp_jauges.js',   // ACP 🧮 des essais de jauges
             '../API_BILAN/demo/js/calculs_vue.js',  // vue des calculs (fenêtre Calculs)
+            '../API_BILAN/demo/js/influence_jauges.js',   // effet de chaque jauge sur 📡 CERES et 📐 Équerre (logos avant 🔺)
             '../API_BILAN/demo/js/jauges_vue.js',   // vue des jauges (fenêtre Tuning)
             'organigramme/configOrganigramme.js',
             'static/event_bus.js',
