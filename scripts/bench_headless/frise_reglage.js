@@ -1,15 +1,16 @@
 // File: CO2/scripts/bench_headless/frise_reglage.js
 // Desc: Sonde de frise_reglage.py : le clic frise (point magenta) de quelques époques sous les jauges d'un réglage
-//       (window.__JAUGES__), comme courbe_modele.js en mode frise. window.__GRAINES__ : { époque: T [K] } remplace la graine de
-//       l'époque (EPOCH.🌡️🧮, lue dans ETATS_CHAINE) par l'arrivée de la chaîne de ce réglage ; {} : les graines du fichier.
+//       (window.__JAUGES__), comme courbe_modele.js en mode frise. window.__GRAINES__ : { époque: entrée d'ETATS_CHAINE } remplace l'état
+//       initial de l'époque (graine 🌡️🧮 et 🚩) par l'arrivée de la chaîne de ce réglage ; {} : ceux du fichier.
 //       Écrit window.__FRISE__ : un point d'Histoire par époque.
+// Version 1.1.0 — l'arrivée entière (graine et 🚩), plus seulement la graine
 // Version 1.0.0
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__='start'; window.__FRISE__=null; window.__ERR__=null;
 (async () => { try {
   const api = window.getBilanRadiatifAPI(function(){}), G = window.__GRAINES__, pts = [];
   for (const ep of window.__EPOQUES__) {
-    if (ep in G) window.ETATS_CHAINE[ep]['🌡️🧮'] = G[ep];
+    if (ep in G) window.ETATS_CHAINE[ep] = G[ep];
     window.CLICS.frise(ep);
     window.TUNING.applyTuningPayload({ baryByGroup: window.__JAUGES__ });
     window.__PROG__ = 'frise ' + ep;

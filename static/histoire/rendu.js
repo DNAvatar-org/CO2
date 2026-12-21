@@ -4,7 +4,7 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
-// Version 1.27.0 — légende « en continu » : le nom du réglage montré (📐 Équerre ou 📡 CERES).
+// Version 1.28.0 — légende « en continu » suivie du seul logo du réglage montré (📐 ou 📡).
 // Version 1.26.0 — orange et magenta du réglage en cours (courbes_reglages.js) : fin de chaîne et clics frise refaits à ses jauges.
 // Version 1.25.0 — branches des scénarios du réglage en cours (📡 CERES ou 📐 pente minimale), depuis son état de 2025.
 // Version 1.24.0 — bulles du CO₂ émis par clic sur les branches des scénarios après 2025.
@@ -37,9 +37,7 @@
         [COUL.scen, '—', 'mesures de la session'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)'],
         [B['🌐'].COULEUR, '—', '🌐', null, true], [B['🌈'].COULEUR, '—', '🌈'], [B['🏡'].COULEUR, '—', '🏡'], [B['⛽'].COULEUR, '—', '⛽'], [B['🛢'].COULEUR, '—', '🛢']].map(
         ([couleur, symbole, texte, fond, saut]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond, saut: saut === true }));   // saut : commence une ligne (les scénarios, sur la leur)
-    // Nom du réglage dont l'orange est montrée, dans la légende de « en continu » : 📐 Équerre vise les pentes les plus douces
-    // (un réchauffement plus faible pour le même effet de serre ajouté) ; 📡 CERES, les flux mesurés au sommet.
-    const NOMS_REGLAGE = { '📐': '📐 Équerre, pentes minimales', '📡': '📡 CERES' };
+    // « en continu » suivi du logo du réglage dont l'orange est montrée (📐 Équerre ou 📡 CERES), sans texte.
     const LEG_ECART = 24;   // px entre deux entrées de la légende
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel
     // (≈ 40 µs la paire, ≈ 20 ms par image pour les ≈ 500 zones d'une vue large ; ≈ 1 µs ainsi).
@@ -298,7 +296,7 @@
 
     H.render = function (ctx) {
         const v = H.vue, L = H.litterature;
-        LEGENDE[2].texte = '— en continu (' + NOMS_REGLAGE[reglageMontre()] + ')';
+        LEGENDE[2].texte = '— en continu ' + reglageMontre();
         zones = [];
         cibles = [];
         ctx.clearRect(0, 0, v.width, v.height);

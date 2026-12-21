@@ -1,6 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
-// Version 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
+// Version 1.14.0 — etats_orange/reglages.js et ui/etats_reglage.js (🎢 et clic frise par réglage) ; 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
 // Version 1.11.0 — etat_2025.js : l'état de 2025 montré à la première visite.
 // Version 1.10.0 — sans calage_ceres.js (📡 CERES remet les jauges par défaut).
 // Version 1.9.0 — fenêtre Calculs.
@@ -108,6 +108,8 @@
             'static/ui/etat_2025.js',      // l'état de 2025 où arrive la chaîne : montré à la première visite, sans calcul
             'static/ui/progression.js',    // la progression gardée au F5 (IndexedDB : etats_gardes.js), et l'état remis sans calcul
             'static/etats_orange/index.js', // les points orange d'avant chaque arrivée de la chaîne (fichiers chargés au clic)
+            'static/etats_orange/reglages.js', // ceux des fins de chaîne de 📐 et 📡 (🛖, 🚂, 📱), et leurs arrivées (graines)
+            'static/ui/etats_reglage.js',  // le réglage proche des jauges : graines du clic frise et départ du 🎢
             'static/ui/orange_rejouer.js', // le 🎢 de la frise : rejoue l'arrivée de l'orange dans l'époque
             'static/ui/scenario_hote.js'   // page embarquée avec émissions (?emis) : aujourd'hui → 2300, sans frise
         ],

@@ -4,12 +4,14 @@
 //       le défaut de initDATA.js), puis le clic d'arrivée et tous les clics suivants jusqu'au ⛽ 2000 → 2025 de 📱.
 //       Écrit window.__FIN__ : un point d'Histoire par clic, et pour chaque époque atteinte l'état entier du point d'avant son
 //       clic d'arrivée (le 🎢 du réglage) et la température où la chaîne y arrive (graine du clic frise du réglage).
+// Version 1.2.0 — arrivées complètes comme etats_chaine.js (océan profond, calottes, intérieur) : graines du clic frise du réglage
 // Version 1.1.0 — points d'Histoire complets, départs du 🎢 et arrivées
 // Version 1.0.0
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.__PROG__='start'; window.__FIN__=null; window.__ERR__=null;
 (async () => { try {
-  const api = window.getBilanRadiatifAPI(function(){}), D = window.DATA, K = window.CONST.T0_WATER;
+  const api = window.getBilanRadiatifAPI(function(){}), D = window.DATA, K = window.CONST.T0_WATER, O = window.EARTH.OCEAN_PROFOND;
+  const CALOTTES = ['🍰🗻🧊','🔺📏🗻🧊','📿🗻🧊','⚖️🗻🧊','🌡️🗻🧊'];
   const G = window.ETATS_ORANGE.etats[window.__EP__], E = G.arrivee;
   window.CLICS.frise(E.DATA['📜']['🗿']);
   for (const k of Object.keys(E.DATA)) D[k] = E.DATA[k];
@@ -27,7 +29,11 @@ window.__PROG__='start'; window.__FIN__=null; window.__ERR__=null;
     point = window.HISTOIRE.pointModele(H['🗿'] + ' ' + H['🔘🕰'], H['🔘🕰'], H['🔺⏳'], 'clic');
     pts.push(point);
     if (r.passage !== null) {
-      arrivees.push({ ep: r.passage, T: D['🧮']['🧮🌡️'] });
+      const A = { ep: r.passage, T: D['🧮']['🧮🌡️'], duree_a: D['📜']['🔺⏳'] * 1e6, ocean: D['🧮']['🌡️🌊'], calottes: {},
+        interieur: { '🌡️🌕': D['🌕']['🌡️🌕'], '📅🌕': D['🌕']['📅🌕'], '📅🧊🌕': D['🌕']['📅🧊🌕'] } };
+      A.oceanPorte = window.H2O.mondeOcean() && A.duree_a < 10 * O.C0_W_AN / O.GAMMA;
+      for (const k of CALOTTES) A.calottes[k] = structuredClone(D['🗻'][k]);
+      arrivees.push(A);
       departs.push({ ep: r.passage, depuis, key, T: D['🧮']['🧮🌡️'], etat: JSON.parse(avant), point: pointAvant });
     }
     if (D['📜']['🗿'] === '📱' && D['📜']['📿💫'] === 1) break;

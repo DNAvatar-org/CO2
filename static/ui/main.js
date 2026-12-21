@@ -1,6 +1,7 @@
 // ============================================================================
 // File: main.js - Logique principale de la simulation
 // Desc: En français, dans l'architecture, je suis le module principal de simulation
+// Version 1.3.13 — clic frise : graines de la chaîne du réglage proche (ui/etats_reglage.js).
 // Version 1.3.12 — bandeau du bas : ⚛ au-dessus d'EVENEMENT.
 // Version 1.3.11 — SYNC_STATE.hotePret posé par le premier clic sur ⚫ (plus de calcul de la scie avant lui).
 // - v1.3.10: 🗺 crédits PALEOMAP posés comme le 🌍
@@ -1914,7 +1915,7 @@ function setEpoch(epochName, options) {
     // Poser l'époque : CLICS, la mécanique que joue aussi le banc. En animation (🔘🎞, passage par SKIP ou fin
     // d'époque) l'état est conservé (T°, glace, voile) ; sinon c'est un clic sur la frise : on repart de la graine.
     if (DATA['🔘']['🔘🎞']) window.CLICS.passer(epoch.id);
-    else window.CLICS.frise(epoch.id);
+    else { window.ETATS_REGLAGE.poserGraines(); window.CLICS.frise(epoch.id); }   // graines de la chaîne du réglage proche (etats_reglage.js)
     window.syncEpochFromTimelinePointer();
     
     // Anticiper la couleur avec 🌡️🧮 dès le clic sur l'époque (AVANT les calculs)

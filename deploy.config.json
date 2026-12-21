@@ -614,6 +614,38 @@
       "dest": "pages/bilan_radiatif/CO2/static/etats_orange/index.js"
     },
     {
+      "src": "static/ui/etats_reglage.js",
+      "dest": "pages/bilan_radiatif/CO2/static/ui/etats_reglage.js"
+    },
+    {
+      "src": "static/etats_orange/reglages.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/reglages.js"
+    },
+    {
+      "src": "static/etats_orange/equerre/18.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/equerre/18.js"
+    },
+    {
+      "src": "static/etats_orange/equerre/19.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/equerre/19.js"
+    },
+    {
+      "src": "static/etats_orange/equerre/20.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/equerre/20.js"
+    },
+    {
+      "src": "static/etats_orange/ceres/18.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/ceres/18.js"
+    },
+    {
+      "src": "static/etats_orange/ceres/19.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/ceres/19.js"
+    },
+    {
+      "src": "static/etats_orange/ceres/20.js",
+      "dest": "pages/bilan_radiatif/CO2/static/etats_orange/ceres/20.js"
+    },
+    {
       "src": "static/etats_orange/01.js",
       "dest": "pages/bilan_radiatif/CO2/static/etats_orange/01.js"
     },
