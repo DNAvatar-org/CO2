@@ -1,6 +1,7 @@
 /* File: CO2/static/histoire/histoire.css
  * Desc: Styles de la page « Histoire thermique de la Terre » (CO2/histoire.html).
- * Version 1.1.0
+ * Version 1.2.0
+ * - v1.2.0: boutons du réglage (#reglage : 📡 📐 ✋).
  * Date: 2026-12-09
  * - v1.1.0: panneau dépliable « accord à la cyan » (#critere).
  * - v1.0.1: fond transparent (étoiles de l'index visibles, comme Milankovitch).
@@ -32,3 +33,11 @@ p { margin: 0; font-size: 13px; color: #45a29e; }
 #critere tr.entete td { color: #45a29e; }
 #critere p { margin: 6px 0 0 0; font-size: 12px; color: #c5c6c7; }
 #critere p.note { color: #45a29e; }
+/* Réglage des jauges (reglage_boutons.js) : sous le titre, comme les boutons de la fenêtre Tuning. */
+#reglage { position: absolute; top: 62px; left: 15px; display: flex; gap: 6px; align-items: center; }
+#reglage button { font: inherit; font-size: 12px; padding: 2px 8px; color: #c5c6c7; background: #1f2833; border: 1px solid #45a29e;
+                  border-radius: 3px; cursor: pointer; }
+#reglage button:hover { background: #1e3a1e; }
+#reglage button.allume { color: #eaffef; border-color: #3cff7a; background: #1e3a1e; }
+#reglage .perso { font-size: 14px; opacity: 0.25; }
+#reglage .perso.allume { opacity: 1; }

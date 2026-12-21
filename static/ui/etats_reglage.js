@@ -4,6 +4,7 @@
 //       chaîne y arrive (graine, océan profond, calottes, intérieur : static/etats_orange/reglages.js) au lieu de celui de la
 //       chaîne complète (config/etats_chaine.js) ; le point magenta tombe ainsi sur l'orange du réglage. Le 🎢 part de même de
 //       son orange (orange_rejouer.js).
+// Version 1.1.0 — exact() et logo() : 📐, 📡, ou ✋ pour des jauges modifiées à la main (Calculs, Histoire).
 // Version 1.0.0 — fiche : API_BILAN/doc/WIP/r213_tropopause_zones.md § Étape 29
 // Date: [December 21, 2026]
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
@@ -28,5 +29,16 @@ window.ETATS_REGLAGE = (function () {
         for (const ep of Object.keys(ORIGINE)) window.ETATS_CHAINE[ep] = ep in G ? G[ep] : ORIGINE[ep];
     }
 
-    return { proche: proche, poserGraines: poserGraines };
+    /** 📡 ou 📐 quand les jauges en cours sont ce réglage (à 0,05 point près, comme les boutons de Tuning), sinon null. */
+    function exact() {
+        const bg = window.DATA['🎚️'].baryByGroup, A = window.ACP_JAUGES;
+        const egal = (j) => Object.keys(j).every((k) => Math.abs(bg[k] - j[k]) < 0.05);
+        return egal(A.JAUGES_CERES) ? '📡' : (egal(A.JAUGES_PENTE) ? '📐' : null);
+    }
+
+    /** Le logo du réglage en cours : 📡, 📐, ou ✋ pour des jauges modifiées à la main. */
+    function logo() { const r = exact(); return r === null ? LOGO_PERSO : r; }
+    const LOGO_PERSO = '✋';
+
+    return { proche: proche, exact: exact, logo: logo, LOGO_PERSO: LOGO_PERSO, poserGraines: poserGraines };
 })();

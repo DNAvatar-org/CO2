@@ -1,5 +1,6 @@
 // File: CO2/static/histoire/main.js
 // Desc: Point d'entrée de CO2/histoire.html : canvas, époques du TIMELINE, redimensionnement, interactions.
+// Version 1.6.0 — histoire:reglage porte aussi le réglage proche (orange montrée) ; boutons 📡 📐 ✋ (reglage_boutons.js).
 // Version 1.5.0 — histoire:reglage : réglage en cours (📡 / 📐 / null), dont les branches des scénarios sont montrées.
 // Version 1.4.1
 // - v1.4.1: départ au dézoom maximal (H.borner) : la marge vide à droite se voit, la molette y zoome sur 2025.
@@ -16,7 +17,8 @@
     H.listeEpoques = H.epoques();
     H.scenario = { mode: 'clics', points: [] };   // tes calculs hors run (bench_pilote.js) : frise puis tictimes
     H.dernier = null;                              // le dernier calcul de l'interface (point vert), ou null avant le premier
-    H.reglage = null;                              // réglage en cours de Tuning : '📡', '📐' ou null (histoire:reglage)
+    H.reglage = '📐';                              // réglage en cours de Tuning : '📡', '📐' ou null, ✋ (histoire:reglage) ; 📐 : défaut
+    H.reglageProche = '📐';                        // le réglage le plus proche des jauges, dont l'orange est montrée (📐 : défaut)
     // Période visible (années calendaires) envoyée à la page hôte, qui la passe à la fenêtre Milankovitch
     // (onglets_graphe.js → milankovitch:periode) : au plus un envoi par quart de seconde, le dernier état d'un glisser.
     let vueEnvoyee = '', attente = null;
@@ -66,7 +68,7 @@
         // courbe verte de tes clics (H.scenario) — un clic sur la frise (depart) la fait repartir de lui ; un tictime la
         // prolonge et remplace les points de même date ou plus tardifs (t = années avant L.AN, il décroît vers le futur),
         // pour qu'un pas rejoué reparte de là. Les courbes des runs (orange, violette) n'en reçoivent rien.
-        else if (e.data.type === 'histoire:reglage') H.reglage = e.data.reglage;
+        else if (e.data.type === 'histoire:reglage') { H.reglage = e.data.reglage; H.reglageProche = e.data.proche; H.LOGO_PERSO = e.data.logoPerso; H.afficherReglage(); }
         else if (e.data.type === 'histoire:calcul') {
             const p = e.data.point;
             H.dernier = p;

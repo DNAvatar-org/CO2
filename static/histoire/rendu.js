@@ -4,6 +4,7 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.29.0 — orange du réglage le plus proche des jauges ; ✋ devant son logo quand elles sont modifiées à la main.
 // Version 1.28.0 — légende « en continu » suivie du seul logo du réglage montré (📐 ou 📡).
 // Version 1.26.0 — orange et magenta du réglage en cours (courbes_reglages.js) : fin de chaîne et clics frise refaits à ses jauges.
 // Version 1.25.0 — branches des scénarios du réglage en cours (📡 CERES ou 📐 pente minimale), depuis son état de 2025.
@@ -193,7 +194,7 @@
     /** Valeur à t (années avant L.AN) d'une courbe du modèle, en segments de point à point comme courbe() ; sur un saut
      *  vertical (deux points à la même date), la valeur d'après. */
     /** Réglage dont Histoire montre les courbes : 📐 s'il est en cours de Tuning, sinon 📡 CERES. */
-    const reglageMontre = () => H.reglage === '📐' ? '📐' : '📡';
+    const reglageMontre = () => H.reglageProche;   // le réglage le plus proche des jauges (✋ : celui d'où elles viennent)
     /** L'orange du réglage : la chaîne d'origine jusqu'à l'arrivée dans l'époque d'où sa fin a été refaite, puis cette fin. */
     function orangeDuReglage() {
         if (!(reglageMontre() in H.courbesReglages)) return H.modele;   // réglage dont la fin n'est pas encore refaite : l'orange d'origine
@@ -296,7 +297,7 @@
 
     H.render = function (ctx) {
         const v = H.vue, L = H.litterature;
-        LEGENDE[2].texte = '— en continu ' + reglageMontre();
+        LEGENDE[2].texte = '— en continu ' + (H.reglage === null ? H.LOGO_PERSO + ' ' : '') + reglageMontre();
         zones = [];
         cibles = [];
         ctx.clearRect(0, 0, v.width, v.height);

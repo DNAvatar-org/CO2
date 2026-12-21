@@ -3,6 +3,7 @@
 //       (window.JOURNAL, API_BILAN/convergence/journal.js), en arbre — le calcul, ses phases, leurs étapes, chacune avec son
 //       résultat en cellules et sa durée. La fenêtre s'ouvre au début de chaque calcul et se referme à sa fin ; ouverte à la main par son titre (à gauche de Spectrale), elle reste. Les derniers calculs sont
 //       gardés, repliés, le plus récent en bas. DOM : index.html (#calculs-panel) ; style : css/journal_calcul.css.
+// Version 1.3.0 — chaque calcul porte le logo du réglage de ses jauges (📐, 📡, ✋).
 // Version 1.2.0 — ouverte au début de CHAQUE calcul (la case « à chaque calcul » retirée).
 // Version 1.1.0 — dans la fenêtre Calculs (la popup et « Calculs » sous Energies / Atmosphère retirés).
 // Version 1.0.0
@@ -56,7 +57,9 @@ window.JOURNAL_CALCUL = (function () {
             resume: el('div', 'jc-resume', ''),
             enfants: el('div', 'jc-enfants', '')
         };
-        ligne.append(n.marque, el('span', 'jc-titre', etape.titre), n.duree, n.resume);
+        // un calcul (niveau 0) porte le logo du réglage de ses jauges : 📐, 📡, ou ✋ modifiées à la main (ui/etats_reglage.js)
+        const titre = etape.niveau === 0 ? window.ETATS_REGLAGE.logo() + ' ' + etape.titre : etape.titre;
+        ligne.append(n.marque, el('span', 'jc-titre', titre), n.duree, n.resume);
         ligne.addEventListener('click', function () { racine.classList.toggle('replie'); });
         racine.append(ligne, n.enfants);
         parent.append(racine);

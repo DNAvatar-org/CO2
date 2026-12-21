@@ -502,6 +502,10 @@
       "dest": "pages/bilan_radiatif/CO2/static/histoire/rendu.js"
     },
     {
+      "src": "static/histoire/reglage_boutons.js",
+      "dest": "pages/bilan_radiatif/CO2/static/histoire/reglage_boutons.js"
+    },
+    {
       "src": "static/histoire/vue.js",
       "dest": "pages/bilan_radiatif/CO2/static/histoire/vue.js"
     },
