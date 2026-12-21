@@ -3,6 +3,7 @@
 //       des titres, son titre à gauche de Spectrale derrière un trait. En tête les étapes de chaque calcul (static/ui/journal_calcul.js,
 //       qui l'ouvre au début d'un calcul et la referme à sa fin, ou à un clic sur son titre), puis le réglage face à CERES, les
 //       réglages gardés et les résultats 🧮 / 📡 (API_BILAN/demo/js/calculs_vue.js).
+// Version 1.5.0 — plus de réglage rappelé (« 📌 garder » retiré de calculs_vue.js).
 // Version 1.4.0 — le réglage CERES (compensation et calculs des jauges) fermé au départ.
 // Version 1.3.0 — étapes et réglage CERES fermables chacun par un bouton −/+.
 // Version 1.2.0 — les étapes du journal du moteur (la trace de Science retirée) ; ouverture par journal_calcul.js.
@@ -27,12 +28,9 @@
     }
 
     window.CALCULS_FENETRE = {
-        /** Construit la vue (initAfterLoad, loader_panels.js). Un réglage rappelé passe par sync_panels, et Tuning le relit. */
+        /** Construit la vue (initAfterLoad, loader_panels.js). */
         monter() {
-            window.CALCULS_VUE.monter(contenu(), function (bary) {
-                window.applyTuningFromScie({ baryByGroup: bary, run: false });
-                window.JAUGES_VUE.rafraichir(document.getElementById('tuning-jauges'));
-            });
+            window.CALCULS_VUE.monter(contenu());
             const tete = contenu().querySelector('.jv-tete');
             tete.insertAdjacentHTML('afterbegin', '<button type="button" class="calculs-plie" data-cible="calculs-contenu" title="Fermer / ouvrir le réglage face à CERES">+</button>');
             contenu().classList.add('fermee');   // fermé au départ : les étapes prennent la fenêtre
