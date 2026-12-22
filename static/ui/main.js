@@ -1,6 +1,7 @@
 // ============================================================================
 // File: main.js - Logique principale de la simulation
 // Desc: En français, dans l'architecture, je suis le module principal de simulation
+// Version 1.3.14 — calculateInitialData : la grille λ du spectre posé (affichage gardé) au lieu d'une grille uniforme de même longueur, que RANGS_MELANGE ne regroupait pas (topFlux 1997 < lambda_range 2327 au rechargement).
 // Version 1.3.13 — clic frise : graines de la chaîne du réglage proche (ui/etats_reglage.js).
 // Version 1.3.12 — bandeau du bas : ⚛ au-dessus d'EVENEMENT.
 // Version 1.3.11 — SYNC_STATE.hotePret posé par le premier clic sur ⚫ (plus de calcul de la scie avant lui).
@@ -707,28 +708,19 @@ function calculateInitialData() {
     initPlot();
     document.getElementById('status').textContent = 'Initialisation...';
 
-    // Créer une grille lambda cohérente avec le compute. Si plotData.current a déjà un flux (ex. après runComputeInParent), garder sa résolution pour éviter topFlux/lambda incohérents.
-    const lambda_min = 0.1e-6;
-    const lambda_max = 100e-6;
-    plotData.lambda_range = [];
-    plotData.lambda_weights = []; // ⚡ Nécessaire pour updatePlot
-    const initBins = (CONFIG_COMPUTE.initSpectralBinsConvergence != null && Number.isFinite(CONFIG_COMPUTE.initSpectralBinsConvergence))
-        ? CONFIG_COMPUTE.initSpectralBinsConvergence
-        : CONFIG_COMPUTE.maxSpectralBinsConvergence;
-    const currentTopFluxLen = (plotData.current && plotData.current.upward_flux && plotData.current.upward_flux.length > 0)
-        ? plotData.current.upward_flux[plotData.current.upward_flux.length - 1].length
-        : 0;
-    const expected_points = Math.max(2, Math.min(currentTopFluxLen > 0 ? currentTopFluxLen : initBins, 10000));
-    const effective_delta = expected_points > 1 ? (lambda_max - lambda_min) / (expected_points - 1) : (lambda_max - lambda_min);
-    for (let i = 0; i < expected_points; i++) {
-        const lambda = (i === expected_points - 1) ? lambda_max : lambda_min + i * effective_delta;
-        plotData.lambda_range.push(lambda);
-        plotData.lambda_weights.push(1.0);
-    }
-    // Vérification
-    if (plotData.lambda_range.length !== expected_points) {
-        console.error(`[calculateInitialData] ❌ ERREUR CRITIQUE: lambda_range.length (${plotData.lambda_range.length}) != expected (${expected_points})`);
-        throw new Error(`lambda_range.length (${plotData.lambda_range.length}) != expected (${expected_points})`);
+    // La grille λ : celle du spectre déjà posé (affichage gardé remis par demarrage.js, ou calcul fait) — la même grille,
+    // donc regroupée par RANGS_MELANGE comme lui dans updatePlot ; sans spectre, une grille uniforme de départ.
+    if (plotData.current) {
+        plotData.lambda_range = plotData.current.lambda_range;
+        plotData.lambda_weights = plotData.current.lambda_weights;
+    } else {
+        const n = CONFIG_COMPUTE.initSpectralBinsConvergence, lambda_min = 0.1e-6, lambda_max = 100e-6;
+        plotData.lambda_range = [];
+        plotData.lambda_weights = [];
+        for (let i = 0; i < n; i++) {
+            plotData.lambda_range.push(i === n - 1 ? lambda_max : lambda_min + i * (lambda_max - lambda_min) / (n - 1));
+            plotData.lambda_weights.push(1.0);
+        }
     }
 
     // Afficher les courbes Planck de référence avant les calculs
