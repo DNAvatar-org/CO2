@@ -1,6 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
-// Version 1.16.0 — DEMARRAGE.onglets() après l'enregistrement des onglets (le démarrage partait avant, en ligne) ; 1.15.0 — influence_jauges.js ; 1.14.0 — etats_orange/reglages.js et ui/etats_reglage.js (🎢 et clic frise par réglage) ; 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
+// Version 1.17.0 — scripts et panneaux lus sous ?v=VERSION_FICHIERS (index.html) ; 1.16.0 — DEMARRAGE.onglets() après l'enregistrement des onglets (le démarrage partait avant, en ligne) ; 1.15.0 — influence_jauges.js ; 1.14.0 — etats_orange/reglages.js et ui/etats_reglage.js (🎢 et clic frise par réglage) ; 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
 // Version 1.11.0 — etat_2025.js : l'état de 2025 montré à la première visite.
 // Version 1.10.0 — sans calage_ceres.js (📡 CERES remet les jauges par défaut).
 // Version 1.9.0 — fenêtre Calculs.
@@ -114,7 +114,7 @@
             'static/ui/orange_rejouer.js', // le 🎢 de la frise : rejoue l'arrivée de l'orange dans l'époque
             'static/ui/scenario_hote.js'   // page embarquée avec émissions (?emis) : aujourd'hui → 2300, sans frise
         ],
-        cacheBust: '',
+        cacheBust: '?v=' + window.VERSION_FICHIERS,   // index.html : relu à chaque version, malgré les 4 h de cache du serveur
         onLoaded: function (src, i) { setLoaded(i + 1); }   // 0 = phase HTML
     };
     const SCRIPTS = window.BILAN_LOADER.list(LOAD);
@@ -167,9 +167,9 @@
     }, LOADER_TIMEOUT_MS);
 
     Promise.all([
-        fetch('html/visu_radiatif.html').then(function (r) { return r.text(); }),
-        fetch('html/scie_radiatif.html').then(function (r) { return r.text(); }),
-        fetch('html/bench_panel.html').then(function (r) { return r.text(); }),
+        fetch('html/visu_radiatif.html?v=' + window.VERSION_FICHIERS).then(function (r) { return r.text(); }),
+        fetch('html/scie_radiatif.html?v=' + window.VERSION_FICHIERS).then(function (r) { return r.text(); }),
+        fetch('html/bench_panel.html?v=' + window.VERSION_FICHIERS).then(function (r) { return r.text(); }),
         window.ETATS_GARDES.lire()   // les états gardés (IndexedDB : asynchrone), lus avec les panneaux
     ]).then(function (results) {
         setLoaded(0);
