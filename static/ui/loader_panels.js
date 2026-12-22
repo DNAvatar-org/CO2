@@ -1,6 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
-// Version 1.15.0 — influence_jauges.js ; 1.14.0 — etats_orange/reglages.js et ui/etats_reglage.js (🎢 et clic frise par réglage) ; 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
+// Version 1.16.0 — DEMARRAGE.onglets() après l'enregistrement des onglets (le démarrage partait avant, en ligne) ; 1.15.0 — influence_jauges.js ; 1.14.0 — etats_orange/reglages.js et ui/etats_reglage.js (🎢 et clic frise par réglage) ; 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
 // Version 1.11.0 — etat_2025.js : l'état de 2025 montré à la première visite.
 // Version 1.10.0 — sans calage_ceres.js (📡 CERES remet les jauges par défaut).
 // Version 1.9.0 — fenêtre Calculs.
@@ -303,6 +303,7 @@
         window.API_ONGLETS.registerTab({ id: 'histoire', buttonId: 'tab-histoire', panelId: 'histoire-panel', onShow: onShowHistoire, onHide: onHideHistoire });
         // Onglet ISS : dnavatar.org/pages/ISS en iframe, même zone et même effet (spectre caché) que Milankovitch.
         window.API_ONGLETS.registerTab({ id: 'iss', buttonId: 'tab-iss', panelId: 'iss-panel', onShow: onShowISS, onHide: onHideISS });
+        window.DEMARRAGE.onglets();   // le démarrage (page seule) attendait les onglets
         // Onglet ISS par défaut. Page seule : ouvert AVANT le premier calcul, avec sa fenêtre Spectrale (demarrage.js).
         // Embarquée (static/ui/embarque.js) : au premier calcul — pas de fenêtre, Atmosphère dépliée (Energies : onShowISS),
         // l'hôte prévenu.
