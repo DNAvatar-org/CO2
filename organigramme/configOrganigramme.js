@@ -1,6 +1,7 @@
 // File: configOrganigramme.js - Configuration du diagramme de flux énergétique
 // Desc: Données de configuration (nœuds et arcs) pour le diagramme de flux énergétique
-// Version 1.1.74
+// Version 1.1.75
+// - v1.1.75: timeline posée ici (epochIndex), plus à la fin du chargement : le premier spectre de main.js la lisait avant.
 // - v1.1.74: DSCOVR en bas à droite de la Terre (1,07 rad), sans rotation : plus aucun satellite ne tourne.
 // - v1.1.73: l'éventail des gaz descend d'abord — il se rapproche de la Terre (jusqu'au cercle d'atmosphère), puis mord un peu
 //   sur les boutons du bas, avant de se resserrer.
@@ -1156,11 +1157,11 @@ function getEffectiveNodesConfig(epochName, bary) {
 }
 
 // Exposer la configuration globalement pour accès depuis main.js
-// Note: timeline est chargée depuis API_BILAN/config/configTimeline.js
+// timeline : les époques de API_BILAN/config/configTimeline.js (epochIndex rend TIMELINE elle-même), chargé avant ce fichier ;
+// posée ici et non à la fin du chargement : main.js trace le premier spectre dès qu'il est lu (plot.js resolvePlotTimelineEpoch).
 window.configOrganigramme = {
-    nodes, arcs, TEXTURES_THREEJS, baryEpochs, getEffectiveNodesConfig
+    nodes, arcs, TEXTURES_THREEJS, baryEpochs, getEffectiveNodesConfig, timeline: window.epochIndex()
 };
-// La timeline sera ajoutée par loader_panels initAfterLoad (configOrganigramme.timeline = TIMELINE.map(...))
 // [0] organigramme : init DATA['📜'] / currentEpochName AVANT build (setEpoch ouvre seul le groupe [1] config)
 if (window.DATA && window.TIMELINE && window.TIMELINE.length) {
     var firstEpoch = window.TIMELINE[0];

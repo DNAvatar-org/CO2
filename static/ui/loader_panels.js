@@ -1,6 +1,6 @@
 // File: static/ui/loader_panels.js - Charge html/visu_radiatif.html et html/scie_radiatif.html dans les panels
 // Desc: Fetch + injection avant chargement des scripts ; loader graphique listing modules (vert = chargé)
-// Version 1.17.0 — scripts et panneaux lus sous ?v=VERSION_FICHIERS (index.html) ; 1.16.0 — DEMARRAGE.onglets() après l'enregistrement des onglets (le démarrage partait avant, en ligne) ; 1.15.0 — influence_jauges.js ; 1.14.0 — etats_orange/reglages.js et ui/etats_reglage.js (🎢 et clic frise par réglage) ; 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
+// Version 1.17.1 — configOrganigramme.timeline posée par configOrganigramme.js (plus à la fin du chargement) ; 1.17.0 — scripts et panneaux lus sous ?v=VERSION_FICHIERS (index.html) ; 1.16.0 — DEMARRAGE.onglets() après l'enregistrement des onglets (le démarrage partait avant, en ligne) ; 1.15.0 — influence_jauges.js ; 1.14.0 — etats_orange/reglages.js et ui/etats_reglage.js (🎢 et clic frise par réglage) ; 1.13.0 — le bandeau de calcul reste pendant un passage d'époque en cours de calcul ; 1.12.0 : etats_orange (🎢).
 // Version 1.11.0 — etat_2025.js : l'état de 2025 montré à la première visite.
 // Version 1.10.0 — sans calage_ceres.js (📡 CERES remet les jauges par défaut).
 // Version 1.9.0 — fenêtre Calculs.
@@ -317,21 +317,6 @@
                 else window.SCENARIO_HOTE.demarrer();   // aujourd'hui → 2300, ses émissions (prête au bout)
             };
             window.IO_LISTENER.on('compute:done', ouvrirISSAuDepart, 'loader_panels:issParDefaut');
-        }
-        if (typeof window.configOrganigramme !== 'undefined' && typeof window.TIMELINE !== 'undefined') {
-            if (window.DEBUG_TIMELINE_HIDDEN) {
-                try {
-                    var dbg = window.TIMELINE
-                        .filter(function (it) { return it && it['📅']; })
-                        .map(function (it) { return it['📅'] + ':' + (it.hidden ? 'hidden' : 'show'); })
-                        .join(', ');
-                    if (typeof window.pdTrace === 'function') window.pdTrace('initAfterLoad', 'loader_panels.js', 'TIMELINE epochs=' + dbg);
-                } catch (e) {}
-            }
-            // L'index des époques est construit par l'API (configTimeline.js v1.4.89, window.epochIndex).
-            // Il était fabriqué ici, ce qui obligeait API_BILAN/geology à lire configOrganigramme.timeline.
-            // On garde la propriété : le rendu (main.js, events.js) la lit encore.
-            window.configOrganigramme.timeline = window.epochIndex();
         }
         var lastComputePayload = null;
         var COMPUTE_TIC_SEGMENTS = 12;
