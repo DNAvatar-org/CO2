@@ -1,5 +1,5 @@
 // File: CO2/static/ui/etats_reglage.js
-// Desc: Le réglage (📐 Équerre ou 📡 CERES) dont les jauges en cours sont les plus proches, et ce qu'il change au départ des
+// Desc: Le réglage (📐 min∂ ou 📡 CERES) dont les jauges en cours sont les plus proches, et ce qu'il change au départ des
 //       clics : un clic frise sur une époque que la fin de chaîne du réglage traverse (🦣, 🛖, 🚂, 📱) part de l'état où CETTE
 //       chaîne y arrive (graine, océan profond, calottes, intérieur : static/etats_orange/reglages.js) au lieu de celui de la
 //       chaîne complète (config/etats_chaine.js) ; le point magenta tombe ainsi sur l'orange du réglage. Le 🎢 part de même de

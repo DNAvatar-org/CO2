@@ -38,7 +38,7 @@
         [COUL.scen, '—', 'mesures de la session'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)'],
         [B['🌐'].COULEUR, '—', '🌐', null, true], [B['🌈'].COULEUR, '—', '🌈'], [B['🏡'].COULEUR, '—', '🏡'], [B['⛽'].COULEUR, '—', '⛽'], [B['🛢'].COULEUR, '—', '🛢']].map(
         ([couleur, symbole, texte, fond, saut]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond, saut: saut === true }));   // saut : commence une ligne (les scénarios, sur la leur)
-    // « en continu » suivi du logo du réglage dont l'orange est montrée (📐 Équerre ou 📡 CERES), sans texte.
+    // « en continu » suivi du logo du réglage dont l'orange est montrée (📐 min∂ ou 📡 CERES), sans texte.
     const LEG_ECART = 24;   // px entre deux entrées de la légende
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel
     // (≈ 40 µs la paire, ≈ 20 ms par image pour les ≈ 500 zones d'une vue large ; ≈ 1 µs ainsi).

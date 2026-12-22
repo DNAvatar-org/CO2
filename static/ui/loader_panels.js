@@ -73,7 +73,7 @@
             '../API_BILAN/config/matrice_sensibilite.js',   // matrice de sensibilité des jauges (engendrée, scripts/reglage)
             '../API_BILAN/demo/js/acp_jauges.js',   // ACP 🧮 des essais de jauges
             '../API_BILAN/demo/js/calculs_vue.js',  // vue des calculs (fenêtre Calculs)
-            '../API_BILAN/demo/js/influence_jauges.js',   // effet de chaque jauge sur 📡 CERES et 📐 Équerre (logos avant 🔺)
+            '../API_BILAN/demo/js/influence_jauges.js',   // effet de chaque jauge sur 📡 CERES et 📐 min∂ (logos avant 🔺)
             '../API_BILAN/demo/js/jauges_vue.js',   // vue des jauges (fenêtre Tuning)
             'organigramme/configOrganigramme.js',
             'static/event_bus.js',
