@@ -3,6 +3,7 @@
 //       sa droite (le futur, la marge vide : au départ dézoomé, la molette y mène à la dernière année) ; Shift + molette =
 //       zoom de la température (Y). Chaque geste est suivi de H.borner() : on ne voit jamais avant −5000 Ma ni après 2300
 //       et sa marge.
+// Version 1.5.0 — survol d'un point de la verte ou d'une branche : ses étiquettes (H.courbeSurvolee).
 // Version 1.4.0
 // Date: 2026-11-03
 // logs :
@@ -29,6 +30,8 @@
         canvas.addEventListener('mousemove', e => {
             if (isDragging || !bulle) return;
             canvas.style.cursor = H.cible(e.clientX, e.clientY) === null && !H.surBoutonInsolation(e.clientX, e.clientY) ? '' : 'pointer';
+            const c = H.courbeSous(e.clientX, e.clientY);   // étiquettes de la courbe survolée (rendu.js)
+            if (c !== H.courbeSurvolee) { H.courbeSurvolee = c; redessiner(); }
             const t = H.survol(e.clientX, e.clientY);
             bulle.hidden = !t;
             if (t) {
@@ -40,7 +43,7 @@
                 bulle.style.top = (e.clientY + 14 + h > window.innerHeight ? e.clientY - 14 - h : e.clientY + 14) + 'px';
             }
         });
-        canvas.addEventListener('mouseleave', () => { if (bulle) bulle.hidden = true; });
+        canvas.addEventListener('mouseleave', () => { if (bulle) bulle.hidden = true; if (H.courbeSurvolee !== null) { H.courbeSurvolee = null; redessiner(); } });
         window.addEventListener('mousemove', e => {
             if (!isDragging) return;
             v.xOffset += (e.clientX - lastX) / v.xScale;

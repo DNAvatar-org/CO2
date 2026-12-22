@@ -1,5 +1,6 @@
 /* File: organigramme/organigramme.css - Styles pour le diagramme de flux énergétique
 // Desc: Feuille de style CSS pour l'organigramme de flux énergétique
+// Version 1.5.0 — ⚗ SSP0 dans la police de la page utf8 (Noto Color Emoji).
 // Version 1.4.0 — cinq scénarios : deux rangées (3 + 2 centrés), logos de 34 px, halo fixe de leur couleur ; colonne calée à gauche et en bas.
 // - v1.2.0 — cinq scénarios sur une ligne ; ⚛ au-dessus d'EVENEMENT ; Précision collée aux logos, en bas.
 // - v1.1.0 — cinq scénarios : logos de 34 px, deux rangées centrées sous EVENEMENT, au bas du cadre.
@@ -163,6 +164,12 @@
 /* Boutons de scénario de 📱 : le glow pulse à la couleur de la courbe d'Histoire (--pulse-rgb posée par events.js depuis SCENARIOS_FUTUR.BOUTONS[…].COULEUR). */
 #flux-diagram #timeline-events-logos .organigram-logo[data-scenario]:not(img) {
     animation-name: event-logo-pulse-couleur;
+}
+/* ⚗ SSP0 : pas d'image, son emoji dans la police de la page des logos (pages/utf8/_utf8-display.html : Noto Color Emoji d'abord),
+   sinon ⚗ (U+2697) sort en glyphe de texte monochrome. */
+#flux-diagram #timeline-events-logos .organigram-logo[data-scenario="⚗"],
+.fiche-scenario > span.emoji-utf8 {
+    font-family: 'Noto Color Emoji', 'EmojiFont', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
 }
 #flux-diagram #timeline-events-logos img.organigram-logo,
 #flux-diagram #plot-anim-toggle img.organigram-logo,

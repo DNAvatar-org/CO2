@@ -1,5 +1,6 @@
 // File: CO2/static/histoire/main.js
 // Desc: Point d'entrée de CO2/histoire.html : canvas, époques du TIMELINE, redimensionnement, interactions.
+// Version 1.7.0 — redessine quand la police des logos de la légende est chargée.
 // Version 1.6.0 — histoire:reglage porte aussi le réglage proche (orange montrée) ; boutons 📡 📐 ✋ (reglage_boutons.js).
 // Version 1.5.0 — histoire:reglage : réglage en cours (📡 / 📐 / null), dont les branches des scénarios sont montrées.
 // Version 1.4.1
@@ -79,5 +80,7 @@
     });
     H.brancherInteractions(canvas, redessiner);
     resize();
+    // La police des logos de la légende (rendu.js FONTE_LEGENDE) se charge à la demande : redessiner quand elle est là.
+    document.fonts.load("12px 'Noto Color Emoji'", Object.keys(window.SCENARIOS_FUTUR.BOUTONS).join('')).then(() => { if (v.width > 0) redessiner(); });
     window.parent.postMessage({ type: 'histoire:pret' }, '*');   // l'index répond par le réglage en cours (tuning_fenetre.js)
 })();

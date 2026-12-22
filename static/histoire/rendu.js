@@ -4,6 +4,10 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.33.0 — étiquettes de la verte et des branches au survol d'un de leurs points seulement (la cyan garde les siennes).
+// Version 1.32.0 — étiquettes : ⚗ suivi du bouton qu'il recopie à ce clic (⚗⛽ … ⚗🌐) ; logos en Noto Color Emoji.
+// Version 1.31.0 — légende : plus de fond derrière les traits des scénarios (fond null, pris pour une couleur) ; logos en Noto Color Emoji.
+// Version 1.30.0 — légende des scénarios lue dans SCENARIOS_FUTUR.BOUTONS (⚗ SSP0 compris) ; une branche pas encore calculée n'est pas tracée.
 // Version 1.29.0 — orange du réglage le plus proche des jauges ; ✋ devant son logo quand elles sont modifiées à la main.
 // Version 1.28.0 — légende « en continu » suivie du seul logo du réglage montré (📐 ou 📡).
 // Version 1.26.0 — orange et magenta du réglage en cours (courbes_reglages.js) : fin de chaîne et clics frise refaits à ses jauges.
@@ -30,16 +34,22 @@
     const px = t => (H.vue.xOffset - t) * H.vue.xScale;
     const py = T => H.vue.height / 2 - (T - H.vue.yOffset) * H.vue.yScale;
     let zones = [];   // zones survolables : { x0, x1, y0, y1, texte }
+    let pointsCourbes = [];   // points des courbes à étiquettes (verte, branches) : { id, x, y } — leur survol montre leurs étiquettes
+    H.courbeSurvolee = null;  // 'scen', une clé de bouton, ou null : la courbe dont les étiquettes sont montrées
     const A = window.astronomie;   // insolation d'été à 65° N (table INSOL, courbe insolation65N)
     let cibles = [];  // logos cliquables : { x0, x1, y0, y1, id } — l'époque à lancer, comme la frise
     // [couleur, symbole, texte, fond] : fond = la bande d'incertitude sous le symbole, comme sous le centre de la cyan
     const LEGENDE = [[COUL.lit, '···', 'Littérature', COUL.litBande], [COUL.litBandeTexte, '      ', 'incertitude', COUL.litBande],
         [COUL.mod, '—', 'en continu'], ['#ff5252', '◯', 'hors de la bande du critère'], [COUL.frise, '- -', 'par époque'],
         [COUL.scen, '—', 'mesures de la session'], [COUL.insolAxe, '- -', 'insolation d\'été 65° N (W/m², à droite)'],
-        [B['🌐'].COULEUR, '—', '🌐', null, true], [B['🌈'].COULEUR, '—', '🌈'], [B['🏡'].COULEUR, '—', '🏡'], [B['⛽'].COULEUR, '—', '⛽'], [B['🛢'].COULEUR, '—', '🛢']].map(
+        ...Object.keys(B).map((b, i) => [B[b].COULEUR, '—', b, undefined, i === 0])].map(
         ([couleur, symbole, texte, fond, saut]) => ({ couleur, symbole, texte: symbole + ' ' + texte, fond, saut: saut === true }));   // saut : commence une ligne (les scénarios, sur la leur)
     // « en continu » suivi du logo du réglage dont l'orange est montrée (📐 min∂ ou 📡 CERES), sans texte.
     const LEG_ECART = 24;   // px entre deux entrées de la légende
+    // Logos des scénarios en couleur, dans la police de la page des logos (pages/utf8/_utf8-display.html) : ⚗, absent de Tahoma,
+    // sortait en glyphe de texte. Noto Color Emoji : static/css/emoji-fonts.css (histoire.html), attendue par main.js.
+    const FONTE_LEGENDE = "12px Tahoma, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji'";
+    const FONTE_ETIQUETTE = "10px Tahoma, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji'";   // étiquettes des clics de 📱
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel
     // (≈ 40 µs la paire, ≈ 20 ms par image pour les ≈ 500 zones d'une vue large ; ≈ 1 µs ainsi).
     const FMT_W = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -157,16 +167,27 @@
     const FMT_DEG = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const FMT_PPM = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
     const BULLE = { ligne: 13, marge: 4, pointe: 6, ecart: 4 };   // px : hauteur d'une ligne, marge intérieure, pointe, écart entre bulles
-    function etiquettes(ctx, M, couleur, posees, sansDepart) {
+    /** Logo d'un clic dans son étiquette : sa clé ; pour un bouton à CHEMIN (⚗ SSP0, config/scenarios_futur.js), suivie du bouton
+     *  qu'il recopie pendant ce clic (⚗⛽, ⚗🏡…), seule à son dernier pas (la science en boucle). Pas = le dernier commencé au début du clic. */
+    function logoClic(p) {
+        if (!(p.cle in B) || !('CHEMIN' in B[p.cle])) return p.cle;
+        const debut = H.litterature.AN - p.t - p.dt * 1e6, C = B[p.cle].CHEMIN;
+        let i = 0;
+        while (i + 1 < C.length && C[i + 1][0] <= debut + 0.5) i++;
+        return C[i][1] === p.cle ? p.cle : p.cle + C[i][1];
+    }
+    function etiquettes(ctx, M, couleur, posees, sansDepart, id) {
         const v = H.vue, AN = H.litterature.AN, MODERNE = window.CHARS.MODERN, B = BULLE;
         const pts = M.points.slice().sort((a, b) => b.t - a.t);
-        ctx.font = '10px Tahoma'; ctx.textAlign = 'left'; ctx.lineWidth = 1;
+        pts.forEach((p) => pointsCourbes.push({ id: id, x: px(p.t), y: py(p.T) }));   // survolables, étiquettes montrées ou non
+        if (id !== H.courbeSurvolee) return;   // une courbe montre ses étiquettes au survol d'un de ses points (la cyan, les siennes toujours)
+        ctx.font = FONTE_ETIQUETTE; ctx.textAlign = 'left'; ctx.lineWidth = 1;
         let xLibre = -Infinity;   // bord droit de la dernière bulle posée
         pts.forEach((p, i) => {
             if (p.ep !== MODERNE || (sansDepart && i === 0)) return;
             const clic = p.cle !== null && p.cle !== '';   // null : frise ; '' : arrivée dans l'époque (passage)
             const gt = clic ? (p.emis - pts[i - 1].emis) / 1e12 : null;
-            const lignes = [(clic ? p.cle : p.ep) + ' ' + (AN - p.t)];
+            const lignes = [(clic ? logoClic(p) : p.ep) + ' ' + (AN - p.t)];
             if (clic) lignes.push('🏭 ' + FMT_GT.format(gt) + ' Gt CO₂');
             lignes.push('🫧 ' + FMT_PPM.format(p.ppm) + ' ppm CO₂');
             lignes.push('🌡️ ' + FMT_DEG.format(p.T) + ' °C');
@@ -185,7 +206,7 @@
             ctx.fillStyle = couleur;
             lignes.forEach((t, k) => ctx.fillText(t, x0 + B.marge, y0 + B.marge / 2 + (k + 1) * B.ligne - 3));
             zones.push({ x0, x1: x0 + l, y0, y1: yPointe,
-                texte: (AN - p.t) + ' — ' + (clic ? p.cle + ' : ' + FMT_GT.format(gt) + ' Gt de CO₂ émis par ce clic, ' : p.etape + ' : ')
+                texte: (AN - p.t) + ' — ' + (clic ? logoClic(p) + ' : ' + FMT_GT.format(gt) + ' Gt de CO₂ émis par ce clic, ' : p.etape + ' : ')
                     + FMT_GT.format(p.emis / 1e12) + ' Gt émis depuis 2000, ' + FMT_PPM.format(p.ppm) + ' ppm de CO₂ dans l\'air sec, T calculée '
                     + FMT_DEG.format(p.T) + ' °C' });
         });
@@ -281,7 +302,7 @@
 
     /** Légende rangée en autant de lignes qu'il faut pour tenir dans la largeur : { lignes: [[indices de LEGENDE]], largeurs }. */
     function rangerLegende(ctx) {
-        ctx.font = '12px Tahoma';
+        ctx.font = FONTE_LEGENDE;
         const largeurs = LEGENDE.map((l) => ctx.measureText(l.texte).width), place = H.vue.width - 2 * LEG_ECART;
         const lignes = [[]];
         LEGENDE.forEach((l, i) => {
@@ -331,10 +352,13 @@
         // Les cinq boutons de 📱 après 2025 : branches du réglage en cours de Tuning (📐 pente minimale, sinon 📡 CERES : les
         // jauges par défaut), chacune partie de l'état de 2025 de ce réglage (scenarios_reglages.js, branches_reglages.py).
         const R = H.scenariosReglages[reglageMontre()], branches = R.scenarios, depart = R.depart;
-        Object.keys(B).forEach((b) => courbe(ctx, { points: [depart].concat(branches[b]) }, B[b].COULEUR, []));
+        // Un bouton dont la branche n'est pas encore calculée (scénario ajouté, branches_reglages.py à relancer) : pas de courbe,
+        // le reste se dessine (demande de l'utilisateur : Histoire ne s'arrête pas pour une branche manquante).
+        const calcules = Object.keys(B).filter((b) => b in branches);
+        calcules.forEach((b) => courbe(ctx, { points: [depart].concat(branches[b]) }, B[b].COULEUR, []));
         // Nom du scénario sous le bout de sa branche (2300), à sa couleur, aligné à droite sur ce bout.
         ctx.font = '11px Tahoma'; ctx.textAlign = 'right';
-        Object.keys(B).forEach((b) => {
+        calcules.forEach((b) => {
             const fin = branches[b][branches[b].length - 1];
             ctx.fillStyle = B[b].COULEUR;
             ctx.fillText(B[b].NOM, px(fin.t), py(fin.T) + 14);
@@ -353,8 +377,9 @@
         }
         // dès 2000 : événement, CO₂ émis, T° — par-dessus le gros point ; puis les branches des scénarios, là où il reste de la place
         const posees = [];
-        etiquettes(ctx, H.scenario, COUL.scen, posees, false);
-        Object.keys(B).forEach((b) => etiquettes(ctx, { points: [depart].concat(branches[b]) }, B[b].COULEUR, posees, true));
+        pointsCourbes = [];
+        etiquettes(ctx, H.scenario, COUL.scen, posees, false, 'scen');
+        calcules.forEach((b) => etiquettes(ctx, { points: [depart].concat(branches[b]) }, B[b].COULEUR, posees, true, b));
 
         // Logos : bandeau en haut, au DÉBUT de leur époque (▶ du TIMELINE).
         ctx.textAlign = 'center';
@@ -371,7 +396,7 @@
 
         // Légende (rangerLegende) : centrée en X, en bas (au-dessus des dates de l'axe, à v.height − 20), la dernière ligne
         // juste au-dessus des dates, les autres au-dessus d'elle.
-        ctx.textAlign = 'left'; ctx.font = '12px Tahoma';
+        ctx.textAlign = 'left'; ctx.font = FONTE_LEGENDE;
         leg.lignes.forEach((ligne, r) => {
             let xLeg = (v.width - ligne.reduce((a, k) => a + leg.largeurs[k], 0) - LEG_ECART * (ligne.length - 1)) / 2;
             const yLeg = yLegende(r, leg.lignes.length);
@@ -388,6 +413,13 @@
     H.cible = function (x, y) {
         const c = cibles.find((z) => x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1);
         return c === undefined ? null : c.id;
+    };
+
+    /** Courbe à étiquettes dont un point est à moins de 8 px de (x, y) — la plus proche —, ou null. */
+    H.courbeSous = function (x, y) {
+        let id = null, d2 = 64;
+        pointsCourbes.forEach((p) => { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d <= d2) { d2 = d; id = p.id; } });
+        return id;
     };
 
     /** Texte de la zone sous (x, y), ou null. */

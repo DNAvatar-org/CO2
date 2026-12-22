@@ -1,5 +1,6 @@
 /* File: events.js - Gestion des événements de la timeline
  * Desc: Logique pour créer et gérer les boutons d'événements selon l'époque géologique
+ * Version 1.10.0 — bulle d'un scénario sans image (⚗ SSP0) : son emoji dans la police de la page utf8 (.emoji-utf8).
  * Version 1.9.0 — bouton de scénario : toujours son emoji (le logo en petit est illisible) ; la bulle courte garde le logo en grand.
  *   - v1.8.0: les images des boutons (☄️ 🎇, scénarios) suivent le bouton ⚛️/💈 : dessins = png, molécules = emoji.
  *   - v1.6.2: après 2025, titre « CHOIX POLITIQUE » au lieu de « EVENEMENT ».
@@ -175,7 +176,7 @@ function boutonTranche(key, cfg) {
     el.alt = window.libelleTranche(key, cfg);
     // Bulle courte : la fiche du scénario, son logo (ou son emoji) en grand à gauche du libellé.
     const texte = key + ' ' + el.alt;
-    const grand = logo ? '<img src="' + logo + '" alt="">' : '<span>' + key + '</span>';
+    const grand = logo ? '<img src="' + logo + '" alt="">' : '<span class="emoji-utf8">' + key + '</span>';
     addEventTooltip(el, key, el.dataset.scenario
         ? '<div class="fiche-scenario">' + grand + '<div>' + texte + '</div></div>' : texte);
     el.addEventListener('click', function () { jouerClic(key); });

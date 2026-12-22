@@ -1,6 +1,7 @@
 /* File: index-shell.css - Coque index (tabs, panels visu/scie, footer, loader)
    Desc: Styles propres à index.html : barre d’onglets, conteneurs #visu-panel / #scie-panel, credits-footer, app-loader.
-   Version 1.5.6
+   Version 1.6.0
+   - v1.6.0: Spectrale dépliée sur le fond des fenêtres des onglets (rgba 0,88, comme Histoire).
    - v1.5.6: liste du chargement sur 4 colonnes (3, 2 puis 1 sur écran plus étroit).
    - v1.5.5: signature du pied de page sur toute sa largeur (elle se mesurait à sa propre largeur compacte et y restait).
    - v1.5.4: embarquée, plus de date au-dessus de la t° (#date-synthese : « retirer la date 2300 »).
@@ -324,6 +325,12 @@ body.terre-iss .onglet-graphe.fenetre-ouverte {
     box-sizing: border-box;
     padding-top: 32px;
     overflow: hidden;
+    background: rgba(13, 17, 26, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+}
+/* Spectrale dépliée : le même fond que les fenêtres des onglets (Histoire…), sous le canvas du spectre, qu'il ne touche pas. */
+body.terre-iss #visu-panel .plot-container-wrapper.fenetre-ouverte {
     background: rgba(13, 17, 26, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 12px;

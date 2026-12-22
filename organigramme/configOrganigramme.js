@@ -1,6 +1,8 @@
 // File: configOrganigramme.js - Configuration du diagramme de flux énergétique
 // Desc: Données de configuration (nœuds et arcs) pour le diagramme de flux énergétique
 // Version 1.1.75
+// - v1.1.77: disposition par défaut réglée par l'utilisateur (Soleil, CERES, DSCOVR, EDS, éventail des gaz à 114 %, pas 0,228 rad).
+// - v1.1.76: 🧯 gaz halogénés au bout de l'éventail des gaz (rang −3) : ❄ part d'EDS, 💥 part de l'EESC, listes en ppt.
 // - v1.1.75: timeline posée ici (epochIndex), plus à la fin du chargement : le premier spectre de main.js la lisait avant.
 // - v1.1.74: DSCOVR en bas à droite de la Terre (1,07 rad), sans rotation : plus aucun satellite ne tourne.
 // - v1.1.73: l'éventail des gaz descend d'abord — il se rapproche de la Terre (jusqu'au cercle d'atmosphère), puis mord un peu
@@ -263,7 +265,7 @@ const ARROW_Z_INDEX = {
 // Mais la surface totale de la Terre est 4πR². En moyenne : 1361 × (πR²) / (4πR²) = 1361/4
 const nodes = [
     {//soleil
-     id: 'soleil', bornesPar: ['titre-bilan', 'titre-affichages'], logo: [LOGOS.SUN_ORIGIN, { text: '3.8×10<sup><b>26</b></sup> W ', dataId: 'solar_power_total' }], align: 'zorder', theta: -2.765, rayonPct: 197, radius, fillColor: 'rgba(255, 193, 7, 0)', strokeColor: 'yellow', strokeSize: 1, strokeStyle: 'solid', left: [], right: [{ text: '62.4<br>MW/m²', dataId: 'solar_surface_mw' }], top: [], bottom: [], tooltip: 'Soleil', radiation: { numCircles: 8, maxRadius: 170, openingAngle: 0, color: 'yellow' }, zIndex: 12, logoScale: 1.0, logoOffsetY: 1 
+     id: 'soleil', bornesPar: ['titre-bilan', 'titre-affichages'], logo: [LOGOS.SUN_ORIGIN, { text: '3.8×10<sup><b>26</b></sup> W ', dataId: 'solar_power_total' }], align: 'zorder', theta: 3.818, rayonPct: 179, radius, fillColor: 'rgba(255, 193, 7, 0)', strokeColor: 'yellow', strokeSize: 1, strokeStyle: 'solid', left: [], right: [{ text: '62.4<br>MW/m²', dataId: 'solar_surface_mw' }], top: [], bottom: [], tooltip: 'Soleil', radiation: { numCircles: 8, maxRadius: 170, openingAngle: 0, color: 'yellow' }, zIndex: 12, logoScale: 1.0, logoOffsetY: 1 
     },
 
     {//geometrie
@@ -272,7 +274,7 @@ const nodes = [
     },
 
     {//espace1
-     id: 'espace1', bornesPar: ['titre-affichages', 'cell-soleil', 'cell-geometrie'], logo: '', logoScale: 1.2, theta: -2.970, rayonPct: 149, radius: 20, fillColor: 'rgba(255, 255, 255, 0)', strokeColor: '', left: [], right: [], top: [], bottom: '', tooltip: 'CERES', radiation: null, zIndex: 14 
+     id: 'espace1', bornesPar: ['titre-affichages', 'cell-soleil', 'cell-geometrie'], logo: '', logoScale: 1.2, theta: 3.412, rayonPct: 148, radius: 20, fillColor: 'rgba(255, 255, 255, 0)', strokeColor: '', left: [], right: [], top: [], bottom: '', tooltip: 'CERES', radiation: null, zIndex: 14 
     },
 
     {//albedo cellule — cercle extérieur toujours blanc alpha 0.5, sans fill
@@ -700,11 +702,11 @@ const nodes = [
     },
 
     {//espace2
-     id: 'espace2', bornesPar: [], logo: '', logoScale: 1.2, theta: 1.07, rayonPct: 147, radius: 20, fillColor: 'rgba(255, 255, 255, 0)', strokeColor: '', left: '', right: [], top: '', bottom: '', tooltip: 'DSCOVR au L1', radiation: null, zIndex: 14 
+     id: 'espace2', bornesPar: [], logo: '', logoScale: 1.2, theta: 4.469, rayonPct: 143, radius: 20, fillColor: 'rgba(255, 255, 255, 0)', strokeColor: '', left: '', right: [], top: '', bottom: '', tooltip: 'DSCOVR au L1', radiation: null, zIndex: 14 
     },
     // EDS : angleInit anime l’ouverture masquée 210→340 (secteur visible 150°→20°), pas la direction. Le faisceau vise la Terre (rotation : parametrerParLeRayon).
     {//📛 reemis
-     id: 'reemis', bornesPar: ['observation-config-wrap-bas', 'titre-affichages'], logo: LOGOS.EDS, zIndex: 36, theta: 3.080, rayonPct: 148, radius: 20, logoScale: 0.7, fillColor: 'rgba(255, 0, 0, 0)', strokeColor: 'rgba(255, 0, 0, 0)', strokeSize: 1, left: [], right: '', top: '', bottom: { text: 'Effet de<br>Serre', dataId: 'forcing_label' }, tooltip: 'Effet de Serre', radiation: { numCircles: 8, maxRadius: 100, angleInit: 210, openingAngle: 340, color: 'red', strokeSize: 2 } 
+     id: 'reemis', bornesPar: ['observation-config-wrap-bas', 'titre-affichages'], logo: LOGOS.EDS, zIndex: 36, theta: 2.946, rayonPct: 152, radius: 20, logoScale: 0.7, fillColor: 'rgba(255, 0, 0, 0)', strokeColor: 'rgba(255, 0, 0, 0)', strokeSize: 1, left: [], right: '', top: '', bottom: { text: 'Effet de<br>Serre', dataId: 'forcing_label' }, tooltip: 'Effet de Serre', radiation: { numCircles: 8, maxRadius: 100, angleInit: 210, openingAngle: 340, color: 'red', strokeSize: 2 } 
     },
 
     {//co2
@@ -727,6 +729,12 @@ const nodes = [
 
     {//o3
     id: 'o3', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: 'fonts/pics/_O3.png', theta: 2.110, rayonPct: 120, left: [{ text: '0 DU', dataId: 'o3_du' }], right: [], top: [], bottom: [{ text: '0 W/m²', dataId: 'o3_forcing_wm' }], tooltip: 'O₃', zIndex: 200, radius: 27, logoScale: 0.77, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)' 
+    },
+
+    // 🧯 gaz halogénés : en haut ❄ la part d'EDS des treize du transfert (CFC, HCFC, HFC, CCl₄, SF₆), en bas 💥 la part des six de
+    // l'EESC seul (CH₃CCl₃, halons, CH₃Br, CH₃Cl) dans le chlore stratosphérique équivalent ; à droite les deux listes, en ppt.
+    {//halogenes
+    id: 'halo', bornesPar: ['bandeau-bas'], type: 'button', readOnly: true, logo: '🧯', theta: 1.630, rayonPct: 120, left: [], right: [{ text: '', dataId: 'halo_liste_ir' }, { text: '', dataId: 'halo_liste_eesc' }], top: [{ text: '❄️ 0 %', dataId: 'halo_ir_pct' }], bottom: [{ text: '💥 —', dataId: 'halo_eesc_pct' }], tooltip: 'Gaz halogénés (chlore, fluor, brome)', zIndex: 200, radius: 27, logoScale: 0.6, fillColor: 'transparent', strokeColor: 'rgba(0, 0, 0, 0)'
     },
 
     {//domSlot action
@@ -958,25 +966,27 @@ const baryEpochs = {
     const albedoCeres = { ecart: 0 };
     Object.defineProperty(N['albedo-btn'], 'theta', { enumerable: true,
         get: () => N.espace1.theta + albedoCeres.ecart, set: (v) => { albedoCeres.ecart = v - N.espace1.theta; } });
-    // Sous CERES, l'arc qui reste jusqu'au bas du cadre, de haut en bas : EDS, CO₂, H₂O, CH₄, N₂O, O₃, à intervalles égaux —
-    // CERES (son angle) en tête, O₃ au plus bas où tous les gaz tiennent dans le cadre, hors des boutons du bandeau du bas (au
+    // Sous CERES, l'arc qui reste jusqu'au bas du cadre, de haut en bas : EDS, CO₂, H₂O, CH₄, N₂O, O₃, 🧯, à intervalles égaux —
+    // CERES (son angle) en tête, 🧯 au plus bas où tous les gaz tiennent dans le cadre, hors des boutons du bandeau du bas (au
     // plus, sous la Terre) : l'éventail descend d'abord, quitte à se rapprocher de la Terre (jusqu'au cercle d'atmosphère),
     // et ne se resserre que quand il n'y a plus de place dessous ;
     // un zoom change cet arc, tout s'y répartit de nouveau. Les gaz sont un éventail : CH₄ en est le pied, chaque rang
-    // un écart (H₂O 1, CO₂ 2, l'EDS 3 ; N₂O −1, O₃ −2), une seule distance pour les cinq ; l'EDS garde la sienne.
+    // un écart (H₂O 1, CO₂ 2, l'EDS 3 ; N₂O −1, O₃ −2, 🧯 −3), une seule distance pour les six ; l'EDS garde la sienne.
     // Réglé à la main (glisser, ou disposition de la page hôte, static/ui/embarque.js : methane puis co2), l'éventail garde
     // ce réglage : glisser CH₄ le tourne, un autre gaz l'ouvre ou le referme ; l'EDS glissé ou placé garde son angle.
-    const RANGS = { reemis: 3, co2: 2, h2o: 1, methane: 0, n2o: -1, o3: -2 };
-    const eventail = { regle: null, rayonPct: N.methane.rayonPct, angleEds: null };   // regle : { pied, ecart, rayonPct, tolerance } posé à la main ; rayonPct : la distance voulue
+    const RANGS = { reemis: 3, co2: 2, h2o: 1, methane: 0, n2o: -1, o3: -2, halo: -3 };
+    // Disposition par défaut : celle que l'utilisateur a réglée à la main (22 décembre) — pied CH₄ 2,312 rad, pas 0,228 rad, 114 % ;
+    // EDS à 2,946 rad. Glisser un gaz la change, comme avant.
+    const eventail = { regle: { pied: 2.312, ecart: 0.228, rayonPct: 114, tolerance: 0 }, rayonPct: 114, angleEds: 2.946 };   // regle : { pied, ecart, rayonPct, tolerance } posé à la main ; rayonPct : la distance voulue
     // Angle le plus bas de l'arc (celui d'O₃) et distance de l'éventail : le plus bas où chaque gaz, à sa place sur l'arc ainsi
     // réparti, tient dans le cadre (son emprise du bas) sans toucher ses obstacles (bornesPar : les boutons du bandeau du bas),
     // entre CERES et le dessous de la Terre (theta = π/2) ; à cet angle, la plus grande distance qui tient, de celle qui est
     // réglée (eventail.rayonPct) au cercle d'atmosphère (100 %), par pas de 2 % ; à défaut, au même angle, en mordant un peu
     // sur les boutons du bas (MORSURE px) — descendre passe avant se resserrer.
-    const GAZ = ['co2', 'h2o', 'methane', 'n2o', 'o3'];
+    const GAZ = ['co2', 'h2o', 'methane', 'n2o', 'o3', 'halo'];
     const placesSur = (debut, fin) => {
-        const ecart = (debut - fin) / 6;
-        return { pied: fin + 2 * ecart, ecart: ecart };
+        const ecart = (debut - fin) / 7;
+        return { pied: fin + 3 * ecart, ecart: ecart };
     };
     const MORSURE = 24;   // [px] ce qu'un gaz peut recouvrir d'un bouton du bandeau du bas, faute de place
     const arcBas = (debut) => {
@@ -1002,7 +1012,7 @@ const baryEpochs = {
         }
         return { fin: debut, rayonPct: eventail.rayonPct, tolerance: 0 };
     };
-    // Six places sur l'arc (EDS … O₃) : écart = arc / 6 ; O₃ au rang −2, sur l'angle le plus bas. Angle de CERES ramené
+    // Sept places sur l'arc (EDS … 🧯) : écart = arc / 7 ; 🧯 au rang −3, sur l'angle le plus bas. Angle de CERES ramené
     // dans ]π/2, 5π/2] (la gauche de la Terre, où vont ces boutons, autour de π).
     const reparti = () => {
         const debut = Math.PI / 2 + ((N.espace1.theta - Math.PI / 2) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
@@ -1024,7 +1034,7 @@ const baryEpochs = {
     Object.defineProperty(N.reemis, 'theta', { enumerable: true,
         get: () => { const r = reglage(); return eventail.angleEds === null ? r.pied + RANGS.reemis * r.ecart : eventail.angleEds; },
         set: (v) => { eventail.angleEds = v; } });
-    ['reemis', 'co2', 'h2o', 'methane', 'n2o', 'o3', 'albedo-btn'].forEach((id) => autourDeLaTerre(N[id]));
+    ['reemis', 'co2', 'h2o', 'methane', 'n2o', 'o3', 'halo', 'albedo-btn'].forEach((id) => autourDeLaTerre(N[id]));
     // Ondes : leur secteur suit la flèche qu'elles accompagnent, recalculé à chaque dessin [°, 0 = droite, 90 = bas].
     const angleVers = (de, vers) => Math.atan2(vers.y - de.y, vers.x - de.x) * 180 / Math.PI;
     const orienter = (rad, de, vers) => Object.defineProperty(rad, 'rotation', { enumerable: true, get: () => angleVers(de, vers) });

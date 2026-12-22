@@ -18,7 +18,7 @@
 // Logs: v1.0.124 nuages : nombre de gouttes affiché (ALBEDO.nombreGouttesCm3), « ✈ N /cm³ » ; écart de CCN à 2000 en infobulle.
 // Logs: v1.0.123 « ✈ CCN » = ALBEDO.rapportCCN() sur le DATA de la page (même fonction que le moteur) au lieu de min(0,35 ; sulfate × 500) inventé.
 // Logs: v1.0.122 sens de chaque jauge (TUNING.sensJauge : 🔺 monter réchauffe, 🔻 refroidit, ↕️ ambigu) dans les rangées et l'infobulle.
-// Version 1.0.121
+// Version 1.0.122 — 🧯 gaz halogénés dans l'éventail des gaz (❄ part d'EDS, 💥 part de l'EESC, familles en ppt).
 // - v1.0.121: plus de CONFIG_COMPUTE.convergencePrecisionK (le moteur ne la lisait pas) : DATA 🔘🔬.
 // - v1.0.120: survol d'une époque de la frise = sa bulle seule (l'aperçu de config et de graine dans DATA est retiré).
 // © 2025 DNAvatar.org - Arnaud Maignan
@@ -59,7 +59,7 @@ const TERRE_MAX_RADIUS_PX = 99;                                       // référ
    savedPlanetRotationY), et reprises telles quelles au changement d'époque. */
 const PLANET_DEFAULT_TILT_DEG = 45;
 const PLANET_DEFAULT_ROT_Y_DEG = 105;
-const NON_CHECKABLE_NODE_IDS = new Set(["co2", "methane", "h2o", "n2o", "o3", "albedo-btn"]);
+const NON_CHECKABLE_NODE_IDS = new Set(["co2", "methane", "h2o", "n2o", "o3", "halo", "albedo-btn"]);
 
 // Source unique UI : window.DATA['🔘']['🔘🔬'] pour la précision (ui/precision.js), window.DATA['🔘']['🔘🎞'] pour l'animation.
 // Variable globale pour contrôler l'animation Three.js (false = animée, true = pause)
@@ -6058,6 +6058,23 @@ ORG.updateFluxLabels = function (eventId) {
   updateLabel("n2o_forcing_wm", DATA["📛"]["🧲📛🍳"]);
   updateLabel("o3_du", Math.round(DATA["🫧"]["🛡"] * 1000) + " DU", "text");
   updateLabel("o3_forcing_wm", DATA["📛"]["🧲📛🛡"]);
+  // 🧯 gaz halogénés (chimie/halogenes.js) : ❄ part d'EDS par retrait des treize du transfert (🍰📛🧯), 💥 part des six de l'EESC
+  // seul dans le chlore stratosphérique équivalent (🍰🧯💥, — hors du domaine de leur mesure) ; à droite les treize par famille
+  // (fractions de la date, 🍰🫧🧯, en ppt) puis les six.
+  updateLabel("halo_ir_pct", "❄️ " + (DATA["📛"]["🍰📛🧯"] * 100).toFixed(1) + " %", "text");
+  updateLabel("halo_eesc_pct", "💥 " + (DATA["🫧"]["🍰🧯💥"] === null ? "—" : Math.round(DATA["🫧"]["🍰🧯💥"] * 100) + " %"), "text");
+  // à droite, deux blocs, un composant par ligne : les treize par famille (CFC-11 → CFC), puis les six de l'EESC (halons ensemble),
+  // en ppt ; chiffres des formules en indice ; les six sans mesure avant 2018 (🍰🫧💥 null) : leurs noms seuls
+  const famille = (nom) => nom.replace(/-\d+[a-z]*$/, "").replace("Halon", "halons");
+  const formule = (f) => f.replace(/(\D)(\d)/g, "$1<sub>$2</sub>");
+  const blocPpt = (fractions) => {
+    const somme = {};
+    for (const [nom, x] of Object.entries(fractions)) somme[famille(nom)] = (famille(nom) in somme ? somme[famille(nom)] : 0) + x * 1e12;
+    return Object.entries(somme).map(([f, ppt]) => formule(f) + " " + (ppt < 10 ? ppt.toFixed(1) : Math.round(ppt)) + " ppt").join("<br>");
+  };
+  updateLabel("halo_liste_ir", blocPpt(DATA["🫧"]["🍰🫧🧯"]), "text");
+  updateLabel("halo_liste_eesc", DATA["🫧"]["🍰🫧💥"] === null
+    ? [...new Set(window.HALOGENES.nomsEesc.map(famille))].map(formule).join("<br>") : blocPpt(DATA["🫧"]["🍰🫧💥"]), "text");
 
   // Albédo
   const albedo_percent_value = albedo_num * 100;

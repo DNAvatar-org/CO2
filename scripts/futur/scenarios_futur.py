@@ -15,6 +15,7 @@
 #       moyenne 2005–2014.
 #       Usage (depuis CO2/) : python3 -I scripts/futur/scenarios_futur.py ../_donnees_brutes/rcmip_v5_1_0/rcmip-emissions-annual-means-v5-1-0.csv
 #                             ../_donnees_brutes/ceds_v2024_07_08/CEDS_v_2024_07_08_aggregate.zip ../API_BILAN/config/scenarios_futur.js
+# Version 1.4.0 — ⚗ SSP0 : ⛽ → 🏡 → 🌈 → 🌐, puis 🌐 et 100 GtCO₂ retirées de plus par clic (CHEMIN, BASE, RETRAIT_CO2_GT_AN ; non publié).
 # Version 1.3.0 — émissions du CH₃CCl₃, des halons, du CH₃Br et du CH₃Cl (EESC, ozone stratosphérique).
 # Version 1.2.0 — cinquième scénario, SSP4-6.0 (🏡).
 # Version 1.1.0 — émissions des gaz halogénés (kt/an par gaz).
@@ -26,6 +27,12 @@ rcmip_csv, ceds_zip, sortie = sys.argv[1:4]
 
 # Couleur de la courbe d'Histoire et du glow du bouton (lue par static/histoire/rendu.js et static/timeline/events.js).
 COULEURS = {'🌐': '#7bed9f', '🌈': '#ff9f43', '🏡': '#ff5e3a', '⛽': '#c23616', '🛢': '#a55eea'}
+# ⚗ SSP0 : pas un scénario publié — choix de l'utilisateur (22 décembre 2026), « pour voir » : un CHEMIN de clic en clic, ⛽ de 2025
+# à 2050, 🏡 jusqu'en 2075, 🌈 jusqu'en 2100, 🌐 jusqu'en 2125, puis la science en boucle (⚗) : les émissions de 🌐 et 100 GtCO₂
+# retirées de l'air de plus par clic de 25 ans. Écrit sans émissions propres (CHEMIN, BASE, RETRAIT_CO2_GT_AN), lu par chimie/emissions.js.
+# Science : le premier clic retire 100 Gt de plus que 🌐 (−75 Gt) ; chaque clic de science qui suit un clic de science seul retire
+# FACTEUR_SCIENCE fois le précédent (chimie/emissions.js co2Clic, selon l'état et non la date).
+DERIVES = [('⚗', 'SSP0', "[[2025, '⛽'], [2050, '🏡'], [2075, '🌈'], [2100, '🌐'], [2125, '⚗']]", '⛽ → 🏡 → 🌈 → 🌐 → ⚗ (🌐 − 100 Gt par clic, × 2 à chaque clic de science)', '🌐', 100.0 / 25.0, 2.0, '#2e86de')]
 BOUTONS = [('🌐', 'ssp126', 'SSP1-2.6'), ('🌈', 'ssp245', 'SSP2-4.5'), ('🏡', 'ssp460', 'SSP4-6.0'), ('⛽', 'ssp370', 'SSP3-7.0'), ('🛢', 'ssp585', 'SSP5-8.5')]
 # Grandeur du fichier engendré → (variable RCMIP, unité attendue dans la colonne Unit, diviseur vers l'unité écrite)
 GRANDEURS = [('CO2_GT', 'Emissions|CO2', 'Mt CO2/yr', 1000.0),                                   # [GtCO₂/an] fossile + industrie + usage des sols
@@ -133,7 +140,8 @@ n2o_inv = H['Emissions|N2O'][AN_HIST] * C_N2O[AN_CEDS] / C_N2O[AN_HIST]
 entete = """// File: API_BILAN/config/scenarios_futur.js
 // Desc: ÉMISSIONS anthropiques PUBLIÉES des quatre scénarios que posent les boutons de 📱 après %(an)d (🌐 🌈 🏡 ⛽ 🛢), en unités
 //       publiées, aux années publiées (NOEUDS, linéaire entre deux) — CO₂, CH₄, N₂O, SO₂ et treize gaz halogénés —, et
-//       inventaire de %(an)d du CH₄ et du N₂O. Aucune
+//       inventaire de %(an)d du CH₄ et du N₂O. ⚗ SSP0 n'est pas publié : un CHEMIN de boutons, puis sa BASE moins RETRAIT_CO2_GT_AN
+//       de CO₂ (choix de l'utilisateur, chimie/emissions.js). Aucune
 //       concentration, aucune donnée du moteur : les concentrations sortent des équations (chimie/, puits de carbone) ; le
 //       raccord à l'inventaire de %(an)d est écrit une fois, dans chimie/emissions.js. Des SCÉNARIOS : hypothèses d'entrée,
 //       pas des prévisions ni des mesures.
@@ -153,7 +161,9 @@ window.SCENARIOS_FUTUR = {
     // et chaque gaz halogéné sous son nom (data/halogenes.js) [kt/an]
     EMISSIONS: {
 """ % {'an': AN, 'an_ceds': AN_CEDS, 'sha_r': sha256(rcmip_csv), 'sha_c': sha256(ceds_zip), 'noeuds': ', '.join(map(str, NOEUDS)),
-       'boutons': ', '.join("'%s': { NOM: '%s', MODELE: '%s', COULEUR: '%s' }" % (b, nom, modeles[b], COULEURS[b]) for b, _, nom in BOUTONS)}
+       'boutons': ', '.join(["'%s': { NOM: '%s', MODELE: '%s', COULEUR: '%s', CHEMIN: %s, BASE: '%s', RETRAIT_CO2_GT_AN: %s, FACTEUR_SCIENCE: %s }" % (b, nom, modele, c, chemin, base, num(r), num(f))
+                             for b, nom, chemin, modele, base, r, f, c in DERIVES]
+                            + ["'%s': { NOM: '%s', MODELE: '%s', COULEUR: '%s' }" % (b, nom, modeles[b], COULEURS[b]) for b, _, nom in BOUTONS])}
 pied = """
     },
     // Inventaire de %(an)d : RCMIP « historical » de %(ah)d × total CEDS de %(ac)d / %(ah)d, tenu ensuite.
