@@ -3,6 +3,7 @@
 //       (#visu-panel), son interface (titre, organigramme, frise) par-dessus. Les panneaux ne sont pas déplacés dans le DOM
 //       (une iframe déplacée se recharge, et l'iframe scie perdrait sa synchro) : ils sont en position fixe, recalés quand
 //       la zone change de taille, au redimensionnement et au défilement (c'est le body qui défile, index-shell.css).
+// Version 1.16.0 — vue Terre de l’onglet ISS par défaut : vueBiais=93.2,50.4 (Soleil à 93° de la visée, caméra à 50,4° de latitude).
 // Version 1.15.0 — la page ISS part de plus loin (distanceRef=310 : Terre plus petite).
 // Version 1.14.0
 // - v1.14.0: page ISS sans Temps ni satellites, à ×300 (temps=0, satellites=0, vitesse=300).
@@ -138,7 +139,7 @@
         // Ouverte avant le premier calcul (demarrage.js), elle n'a pas encore d'époque : sa propre Terre, sans cartes ni
         // atmosphère ; le premier calcul les lui envoie (iss:cartes).
         if (iframe.getAttribute('src') === null) {
-            iframe.src = ISS_PAGE + '?noISS_mode=true&fenetresHote=true&zoomEnchaine=true&distanceRef=310&vuesAuZoom=1&vueBiais=true&atmGrossie=true&vitesse=300&temps=0&satellites=0&sat=iridium&vue=terre&onglet'
+            iframe.src = ISS_PAGE + '?noISS_mode=true&fenetresHote=true&zoomEnchaine=true&distanceRef=310&vuesAuZoom=1&vueBiais=93.2,50.4&atmGrossie=true&vitesse=300&temps=0&satellites=0&sat=iridium&vue=terre&onglet'
                 + (window.DEMARRAGE.lance() ? '&atm=' + atmISS() + cartesISS() + '&notIR=' + notIRISS() + '&pays=' + (anneeFrise() >= AN_PAYS) : '');
             return;
         }
