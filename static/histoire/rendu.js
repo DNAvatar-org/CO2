@@ -4,6 +4,7 @@
 //       courbes du MODÈLE en segments de point à point — chaîne de clics (orange, pleine), frise de chaque époque
 //       (violette, tirets) —, insolation d'été à 65° N en retrait sur son axe à droite, logos d'époque en bandeau au début
 //       de leur époque. H.survol() donne la source de ce qui est sous le curseur.
+// Version 1.34.0 — légende et étiquettes : logos dans la police emoji du système comme les boutons, ⚗ seul en Noto Color Emoji.
 // Version 1.33.0 — étiquettes de la verte et des branches au survol d'un de leurs points seulement (la cyan garde les siennes).
 // Version 1.32.0 — étiquettes : ⚗ suivi du bouton qu'il recopie à ce clic (⚗⛽ … ⚗🌐) ; logos en Noto Color Emoji.
 // Version 1.31.0 — légende : plus de fond derrière les traits des scénarios (fond null, pris pour une couleur) ; logos en Noto Color Emoji.
@@ -48,8 +49,24 @@
     const LEG_ECART = 24;   // px entre deux entrées de la légende
     // Logos des scénarios en couleur, dans la police de la page des logos (pages/utf8/_utf8-display.html) : ⚗, absent de Tahoma,
     // sortait en glyphe de texte. Noto Color Emoji : static/css/emoji-fonts.css (histoire.html), attendue par main.js.
-    const FONTE_LEGENDE = "12px Tahoma, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji'";
-    const FONTE_ETIQUETTE = "10px Tahoma, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji'";   // étiquettes des clics de 📱
+    // Les logos comme sur les boutons de 📱 (static/timeline/events.js) : la police emoji du système, et ⚗ seul en Noto Color Emoji
+    // (organigramme.css, pages/utf8/_utf8-display.html) — en Noto, 🛢 est un baril bleu, rouge sur les boutons.
+    const fonte = (px) => px + "px Tahoma, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'";
+    const fonteAlambic = (px) => px + "px 'Noto Color Emoji'";
+    const MORCEAUX = /(⚗)/;
+    /** Largeur [px] d'un texte écrit par ecrireTexte. */
+    function largeurTexte(ctx, texte, px) {
+        return texte.split(MORCEAUX).reduce((a, m) => { ctx.font = m === '⚗' ? fonteAlambic(px) : fonte(px); return a + ctx.measureText(m).width; }, 0);
+    }
+    /** Écrit un texte aligné à gauche, ⚗ dans sa police à lui ; la police de texte reste posée. */
+    function ecrireTexte(ctx, texte, x, y, px) {
+        texte.split(MORCEAUX).forEach((m) => {
+            ctx.font = m === '⚗' ? fonteAlambic(px) : fonte(px);
+            ctx.fillText(m, x, y);
+            x += ctx.measureText(m).width;
+        });
+        ctx.font = fonte(px);
+    }
     // Formats du survol de l'insolation, créés une fois : toLocaleString avec options en recrée un à chaque appel
     // (≈ 40 µs la paire, ≈ 20 ms par image pour les ≈ 500 zones d'une vue large ; ≈ 1 µs ainsi).
     const FMT_W = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -181,7 +198,7 @@
         const pts = M.points.slice().sort((a, b) => b.t - a.t);
         pts.forEach((p) => pointsCourbes.push({ id: id, x: px(p.t), y: py(p.T) }));   // survolables, étiquettes montrées ou non
         if (id !== H.courbeSurvolee) return;   // une courbe montre ses étiquettes au survol d'un de ses points (la cyan, les siennes toujours)
-        ctx.font = FONTE_ETIQUETTE; ctx.textAlign = 'left'; ctx.lineWidth = 1;
+        ctx.font = fonte(10); ctx.textAlign = 'left'; ctx.lineWidth = 1;
         let xLibre = -Infinity;   // bord droit de la dernière bulle posée
         pts.forEach((p, i) => {
             if (p.ep !== MODERNE || (sansDepart && i === 0)) return;
@@ -191,7 +208,7 @@
             if (clic) lignes.push('🏭 ' + FMT_GT.format(gt) + ' Gt CO₂');
             lignes.push('🫧 ' + FMT_PPM.format(p.ppm) + ' ppm CO₂');
             lignes.push('🌡️ ' + FMT_DEG.format(p.T) + ' °C');
-            const l = Math.max(...lignes.map((t) => ctx.measureText(t).width)) + 2 * B.marge;
+            const l = Math.max(...lignes.map((t) => largeurTexte(ctx, t, 10))) + 2 * B.marge;
             const h = lignes.length * B.ligne + B.marge;
             const x = px(p.t), yPointe = py(p.T) - 5, y0 = yPointe - B.pointe - h, x0 = x - l / 2;
             if (x0 < xLibre + B.ecart || x0 + l < 0 || x0 > v.width) return;
@@ -204,7 +221,7 @@
             ctx.beginPath(); ctx.moveTo(x - B.pointe / 2, y0 + h - 1); ctx.lineTo(x, yPointe); ctx.lineTo(x + B.pointe / 2, y0 + h - 1); ctx.fill();
             ctx.beginPath(); ctx.moveTo(x - B.pointe / 2, y0 + h); ctx.lineTo(x, yPointe); ctx.lineTo(x + B.pointe / 2, y0 + h); ctx.stroke();
             ctx.fillStyle = couleur;
-            lignes.forEach((t, k) => ctx.fillText(t, x0 + B.marge, y0 + B.marge / 2 + (k + 1) * B.ligne - 3));
+            lignes.forEach((t, k) => ecrireTexte(ctx, t, x0 + B.marge, y0 + B.marge / 2 + (k + 1) * B.ligne - 3, 10));
             zones.push({ x0, x1: x0 + l, y0, y1: yPointe,
                 texte: (AN - p.t) + ' — ' + (clic ? logoClic(p) + ' : ' + FMT_GT.format(gt) + ' Gt de CO₂ émis par ce clic, ' : p.etape + ' : ')
                     + FMT_GT.format(p.emis / 1e12) + ' Gt émis depuis 2000, ' + FMT_PPM.format(p.ppm) + ' ppm de CO₂ dans l\'air sec, T calculée '
@@ -302,8 +319,7 @@
 
     /** Légende rangée en autant de lignes qu'il faut pour tenir dans la largeur : { lignes: [[indices de LEGENDE]], largeurs }. */
     function rangerLegende(ctx) {
-        ctx.font = FONTE_LEGENDE;
-        const largeurs = LEGENDE.map((l) => ctx.measureText(l.texte).width), place = H.vue.width - 2 * LEG_ECART;
+        const largeurs = LEGENDE.map((l) => largeurTexte(ctx, l.texte, 12)), place = H.vue.width - 2 * LEG_ECART;
         const lignes = [[]];
         LEGENDE.forEach((l, i) => {
             const ligne = lignes[lignes.length - 1];
@@ -396,14 +412,14 @@
 
         // Légende (rangerLegende) : centrée en X, en bas (au-dessus des dates de l'axe, à v.height − 20), la dernière ligne
         // juste au-dessus des dates, les autres au-dessus d'elle.
-        ctx.textAlign = 'left'; ctx.font = FONTE_LEGENDE;
+        ctx.textAlign = 'left'; ctx.font = fonte(12);
         leg.lignes.forEach((ligne, r) => {
             let xLeg = (v.width - ligne.reduce((a, k) => a + leg.largeurs[k], 0) - LEG_ECART * (ligne.length - 1)) / 2;
             const yLeg = yLegende(r, leg.lignes.length);
             ligne.forEach((k) => {
                 const l = LEGENDE[k];
-                if (l.fond !== undefined) { ctx.fillStyle = l.fond; ctx.fillRect(xLeg - 2, yLeg - 11, ctx.measureText(l.symbole).width + 4, 15); }
-                ctx.fillStyle = l.couleur; ctx.fillText(l.texte, xLeg, yLeg);
+                if (l.fond !== undefined) { ctx.fillStyle = l.fond; ctx.fillRect(xLeg - 2, yLeg - 11, largeurTexte(ctx, l.symbole, 12) + 4, 15); }
+                ctx.fillStyle = l.couleur; ecrireTexte(ctx, l.texte, xLeg, yLeg, 12);
                 xLeg += leg.largeurs[k] + LEG_ECART;
             });
         });

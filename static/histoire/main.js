@@ -80,7 +80,7 @@
     });
     H.brancherInteractions(canvas, redessiner);
     resize();
-    // La police des logos de la légende (rendu.js FONTE_LEGENDE) se charge à la demande : redessiner quand elle est là.
-    document.fonts.load("12px 'Noto Color Emoji'", Object.keys(window.SCENARIOS_FUTUR.BOUTONS).join('')).then(() => { if (v.width > 0) redessiner(); });
+    // La police des logos de la légende (rendu.js fonteAlambic : ⚗) se charge à la demande : redessiner quand elle est là.
+    document.fonts.load("12px 'Noto Color Emoji'", '⚗').then(() => { if (v.width > 0) redessiner(); });
     window.parent.postMessage({ type: 'histoire:pret' }, '*');   // l'index répond par le réglage en cours (tuning_fenetre.js)
 })();

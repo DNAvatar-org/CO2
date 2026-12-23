@@ -1,6 +1,6 @@
 // File: CO2/static/histoire/scenarios_reglages.js
 // Desc: ENGENDRÉ par CO2/scripts/bench_headless/branches_reglages.py, ne pas éditer. Les cinq branches des scénarios
-//       (2025 → 2300) de chaque réglage : 📐 (jauges par défaut) et 📡 CERES ; depart = le point de 2025.
+//       (2025 → 2300, ⚗ jusqu'en 2325) de chaque réglage : 📐 (jauges par défaut) et 📡 CERES ; depart = le point de 2025.
 // Copyright 2026 DNAvatar.org - Arnaud Maignan
 window.HISTOIRE = window.HISTOIRE || {};
 window.HISTOIRE.scenariosReglages = {
@@ -409,6 +409,38 @@ window.HISTOIRE.scenariosReglages = {
      "TW": 27.06,
      "solidif": 4509697281,
      "t": -275,
+     "st": "converged",
+     "scenario": "⚗"
+    },
+    {
+     "etape": "📱 ⚗ (0.0003 Ma écoulés)",
+     "cle": "⚗",
+     "dt": 2.500000000000001e-05,
+     "mode": "clic",
+     "ep": "📱",
+     "T": -1.34,
+     "albedo": 0.3597,
+     "eds": 0.2506,
+     "nuages": [
+      0.659,
+      0.46
+     ],
+     "glace": [
+      0.273,
+      0.7
+     ],
+     "h2o": 3937,
+     "ch4": 0.6969,
+     "n2o": 374.2,
+     "o3": 296,
+     "ppm": 0,
+     "emis": -7139395826127487,
+     "Tint": 1259.6,
+     "geo": 0.05311,
+     "ocean": 13.87,
+     "TW": 27.06,
+     "solidif": 4509697281,
+     "t": -300,
      "st": "converged",
      "scenario": "⚗"
     }
@@ -2184,7 +2216,7 @@ window.HISTOIRE.scenariosReglages = {
     }
    ]
   },
-  "genere": "2026-12-22"
+  "genere": "2026-12-23"
  },
  "📡": {
   "bary": {
@@ -2591,6 +2623,38 @@ window.HISTOIRE.scenariosReglages = {
      "TW": 27.06,
      "solidif": 4509697112,
      "t": -275,
+     "st": "converged",
+     "scenario": "⚗"
+    },
+    {
+     "etape": "📱 ⚗ (0.0003 Ma écoulés)",
+     "cle": "⚗",
+     "dt": 2.500000000000001e-05,
+     "mode": "clic",
+     "ep": "📱",
+     "T": -1.54,
+     "albedo": 0.3576,
+     "eds": 0.2459,
+     "nuages": [
+      0.656,
+      0.46
+     ],
+     "glace": [
+      0.278,
+      0.7
+     ],
+     "h2o": 3857,
+     "ch4": 0.697,
+     "n2o": 374.2,
+     "o3": 296,
+     "ppm": 0,
+     "emis": -7141265995092209,
+     "Tint": 1259.6,
+     "geo": 0.05311,
+     "ocean": 13.96,
+     "TW": 27.06,
+     "solidif": 4509697281,
+     "t": -300,
      "st": "converged",
      "scenario": "⚗"
     }

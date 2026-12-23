@@ -3,7 +3,8 @@
 //       rien sous −300 °C (le zéro absolu, −273,15 °C, et une petite marge).
 //       Le temps t est en années avant 2025 ; le bord gauche de l'écran est t = xOffset, le bord droit
 //       t = xOffset − largeur / xScale.
-// Version 1.3.0
+// Version 1.4.0
+// - v1.4.0: bord droit = TIMELINE_FUTUR ◀⚗ (2325) : la branche ⚗ continue après 2300.
 // - v1.3.0: plancher de température H.T_PLANCHER = −300 °C : ni glissement ni dézoom vertical en dessous.
 // - v1.2.3: départ au dézoom maximal : toute la durée, et la marge vide à droite de 2300.
 // - v1.2.2: marge à droite de 2300 (H.MARGE_PX) : la pointe des scénarios ne colle plus au bord quand on zoome dessus.
@@ -14,7 +15,7 @@
     'use strict';
     const H = window.HISTOIRE;
     H.T_MAX_AGO = 5.0e9;   // bord gauche le plus ancien : −5000 Ma
-    H.AN_FIN = window.TIMELINE_FUTUR['◀'];       // bord droit le plus récent : la borne de la frise (axe ; aucune donnée après 2025)
+    H.AN_FIN = window.TIMELINE_FUTUR['◀⚗'];      // bord droit le plus récent : la borne de ⚗, qui seul continue après la frise (2325)
     H.T_MIN_AGO = H.AN_PRESENT - H.AN_FIN;       // en années avant 2025 (négatif)
     H.SPAN_MIN = 10;       // zoom maximal : 10 ans sur toute la largeur
     H.MARGE_PX = 120;      // vide à droite de 2300, en pixels quel que soit le zoom : la pointe reste lisible

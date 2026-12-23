@@ -1,6 +1,7 @@
 // File: CO2/static/texts/epochs_alt2sec.js - Récits alt2sec des époques et des événements
 // Desc: En français, dans l'architecture, je suis le TEXTE (histoire de la Terre) affiché en bulle longue (~2 s)
 //       sur les boutons d'époque de la frise et sur les boutons d'événement.
+// Version 1.9.0 — dernier clic de ⚗ : 2325 (TIMELINE_FUTUR ◀⚗).
 // Version 1.8.0 — scénario : ni « le clic part des émissions de 2025… » ni « le bouton pose des émissions, rien d'autre ».
 // Date: [December 16, 2026]
 // logs :
@@ -624,7 +625,7 @@ function recitTranche(eventKey) {
             + 'l\'ozone de la basse atmosphère par le méthane. Restent à leur état de ' + S.AN + ' : l\'ozone de la haute atmosphère, '
             + 'l\'effet direct des oxydes d\'azote sur l\'ozone, les durées de vie du méthane et des gaz halogénés.');
     }
-    if (window.CLICS.dernierClic(eventKey)) blocks.push('Dernier clic : la simulation s\'arrête en ' + window.TIMELINE_FUTUR['◀'] + '.');
+    if (window.CLICS.dernierClic(eventKey)) blocks.push('Dernier clic : la simulation s\'arrête en ' + window.TIMELINE_FUTUR[eventKey === '⚗' ? '◀⚗' : '◀'] + '.');
     return blocks.join('\n\n');
 }
 
